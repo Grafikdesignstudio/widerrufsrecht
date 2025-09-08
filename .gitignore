@@ -1,0 +1,9 @@
+.DS_Store
+.ddev/.import-cache/
+.ddev/.downloads/
+node_modules/
+vendor/
+public/wp-content/uploads/
+public/wp-content/cache/
+public/wp-content/upgrade/
+.env
