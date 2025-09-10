@@ -50,18 +50,33 @@ class ButtonRenderer {
 
 		wp_register_script(
 			'widerrufsrecht-button',
-			WIDERRUFSRECHT_BUTTON_URL . 'assets/js/frontend.js',
+			WIDERRUFSRECHT_BUTTON_URL . 'assets/js/withdrawal.js',
 			array( 'jquery' ),
 			WIDERRUFSRECHT_BUTTON_VERSION,
 			true
 		);
 
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		
 		wp_localize_script(
 			'widerrufsrecht-button',
-			'widerrufsrecht_ajax',
+			'widerrufsrechtData',
 			array(
-				'url'   => rest_url( 'widerruf/v1/request' ),
-				'nonce' => wp_create_nonce( 'wp_rest' ),
+				'apiUrl'              => rest_url( 'widerruf/v1/request' ),
+				'nonce'               => wp_create_nonce( 'widerruf_request' ),
+				'confirmHeadline'     => $options['confirm_headline'] ?? __( 'Confirm Withdrawal', 'widerrufsrecht-button' ),
+				'confirmBody'         => $options['confirm_body'] ?? __( 'Are you sure you want to withdraw from this contract? This action cannot be undone.', 'widerrufsrecht-button' ),
+				'confirmText'         => __( 'Confirm Withdrawal', 'widerrufsrecht-button' ),
+				'cancelText'          => __( 'Cancel', 'widerrufsrecht-button' ),
+				'submitText'          => __( 'Submit Withdrawal', 'widerrufsrecht-button' ),
+				'submittingText'      => __( 'Submitting...', 'widerrufsrecht-button' ),
+				'successHeadline'     => $options['confirm_headline'] ?? __( 'Withdrawal successfully submitted', 'widerrufsrecht-button' ),
+				'successText'         => $options['confirm_body'] ?? __( 'Your withdrawal request has been received successfully.', 'widerrufsrecht-button' ),
+				'errorText'           => __( 'An error occurred. Please try again later.', 'widerrufsrecht-button' ),
+				'requiredFieldsText'  => __( 'Name and email are required.', 'widerrufsrecht-button' ),
+				'invalidEmailText'    => __( 'Please enter a valid email address.', 'widerrufsrecht-button' ),
+				'requestIdText'       => __( 'Request ID', 'widerrufsrecht-button' ),
+				'timestampText'       => __( 'Submitted at', 'widerrufsrecht-button' ),
 			)
 		);
 	}
@@ -237,8 +252,9 @@ class ButtonRenderer {
 
 		$html  = '<div class="widerrufsrecht-button-wrapper">';
 		$html .= sprintf(
-			'<button type="button" class="widerrufsrecht-button button" %s>%s</button>',
+			'<button type="button" class="widerrufsrecht-button button" %s aria-label="%s" role="button">%s</button>',
 			implode( ' ', $data_attrs ),
+			esc_attr( sprintf( __( 'Open withdrawal form for %s', 'widerrufsrecht-button' ), $button_label ) ),
 			esc_html( $button_label )
 		);
 		$html .= '<div class="widerrufsrecht-modal" style="display:none;">';

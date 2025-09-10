@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace DKT\Widerrufsrecht\Api;
 
+use DKT\Widerrufsrecht\Emails\Acknowledgement;
+
 class Routes {
 
 	private const NAMESPACE = 'widerruf/v1';
@@ -24,7 +26,7 @@ class Routes {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'handle_request' ),
-				'permission_callback' => '__return_true',
+				'permission_callback' => array( $this, 'verify_nonce' ),
 				'args'                => array(
 					'name'     => array(
 						'required'          => true,
@@ -63,6 +65,14 @@ class Routes {
 		);
 	}
 
+	/**
+	 * Verify nonce for REST API requests
+	 */
+	public function verify_nonce( \WP_REST_Request $request ): bool {
+		$nonce = $request->get_header( 'X-WP-Nonce' );
+		return wp_verify_nonce( $nonce, 'widerruf_request' );
+	}
+
 	public function handle_request( \WP_REST_Request $request ): \WP_REST_Response|\WP_Error {
 		$name     = $request->get_param( 'name' );
 		$email    = $request->get_param( 'email' );
@@ -89,6 +99,10 @@ class Routes {
 		$request_id = wp_generate_uuid4();
 		$timestamp  = current_time( 'mysql' );
 
+		// Send acknowledgement email to customer
+		$acknowledgement = new Acknowledgement();
+		$email_sent = $acknowledgement->send_acknowledgement( $email, (int) $order_id, $name, $email, $timestamp );
+
 		$log_entry = array(
 			'id'       => $request_id,
 			'ts'       => $timestamp,
@@ -98,6 +112,7 @@ class Routes {
 			'reason'   => $reason,
 			'channel'  => $channel,
 			'ip'       => $this->get_client_ip(),
+			'sent_ok'  => $email_sent,
 		);
 
 		$log   = get_option( 'widerrufsrecht_button_log', array() );

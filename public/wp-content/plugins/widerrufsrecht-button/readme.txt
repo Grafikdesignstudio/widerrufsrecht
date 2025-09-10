@@ -16,12 +16,16 @@ The Widerrufsrecht Button plugin adds a customizable withdrawal (Widerruf) butto
 
 = Features =
 
-* **Flexible Button Placement**: Display the withdrawal button on product pages, order details, or via shortcode
-* **REST API Integration**: Full REST API support for programmatic withdrawal submissions
-* **Comprehensive Logging**: Track all withdrawal requests with detailed logging
-* **Email Notifications**: Automatic email notifications for both admin and customers
+* **Multiple Button Placements**: Thank you page, My Account orders, single order view, and email integration
+* **Frontend Confirmation Flow**: JavaScript-powered modal with confirmation step before submission
+* **Immediate Acknowledgement Emails**: Automatic HTML/plain text emails sent to customers upon withdrawal
+* **REST API Integration**: Full REST API support with nonce security for withdrawal submissions
+* **Comprehensive Logging**: Track all withdrawal requests with email delivery status
+* **Email Notifications**: Automatic notifications for both admin and customers with customizable templates
 * **WP-CLI Support**: Test and manage withdrawal requests via command line
-* **Customizable Messages**: Configure button labels and confirmation messages
+* **Internationalization**: German and English locale support with automatic text defaults
+* **Accessibility**: Keyboard-accessible modals with proper ARIA attributes
+* **Security**: Nonce-protected URLs and REST endpoints for maximum security
 * **License System Ready**: Built-in license validation framework for pro features
 
 = Usage =
@@ -31,18 +35,36 @@ Use `[withdrawal_button]` to display the button anywhere in your content.
 
 **Automatic Placement**
 Configure automatic button placement in WooCommerce → Widerrufsrecht Button settings:
-- Product pages
-- Order details pages
-- Shortcode only (manual placement)
+- Thank you pages after order completion
+- My Account orders list with action buttons
+- Single order view in My Account
+- Customer email notifications (Processing, Completed, On-Hold, Invoice)
+
+**Frontend Confirmation Flow**
+1. Customer clicks withdrawal button
+2. Form modal opens for name, email, and optional reason
+3. Confirmation modal appears with customizable message
+4. Upon confirmation, withdrawal is submitted via secure REST API
+5. Success message displays with request ID and timestamp
+6. Immediate acknowledgement email sent to customer
 
 **REST API**
 Submit withdrawal requests programmatically:
 `POST /wp-json/widerruf/v1/request`
+Requires `X-WP-Nonce` header with `widerruf_request` nonce.
 
 **WP-CLI Commands**
 - `wp widerruf test` - Test the REST API with mock data
 - `wp widerruf log` - View withdrawal request log
 - `wp widerruf clear-log` - Clear the request log
+
+**Email Templates**
+Customize acknowledgement emails with variable substitution:
+- `{name}` - Customer name
+- `{order_id}` - Order number  
+- `{timestamp}` - Submission timestamp
+- `{site_name}` - Website name
+- `{site_url}` - Website URL
 
 == Installation ==
 
