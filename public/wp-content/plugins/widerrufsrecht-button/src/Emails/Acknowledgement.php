@@ -19,9 +19,10 @@ class Acknowledgement {
 	 * @param string $name Customer name.
 	 * @param string $email Customer email.
 	 * @param string $timestamp Formatted timestamp.
+	 * @param array  $attachment_ids Optional array of attachment IDs.
 	 * @return bool True if email sent successfully.
 	 */
-	public function send_acknowledgement( string $to, int $order_id, string $name, string $email, string $timestamp ): bool {
+	public function send_acknowledgement( string $to, int $order_id, string $name, string $email, string $timestamp, array $attachment_ids = array() ): bool {
 		$options = get_option( 'widerrufsrecht_button_options', array() );
 
 		// Check if acknowledgement emails are enabled
@@ -36,19 +37,29 @@ class Acknowledgement {
 		$from_name  = $options['email_from_name'] ?? get_option( 'blogname' );
 		$from_email = $options['email_from_address'] ?? get_option( 'admin_email' );
 
-		// Create multipart email with HTML and plain text
-		$boundary = wp_generate_uuid4();
-
 		$headers = array(
 			'From: ' . $from_name . ' <' . $from_email . '>',
 			'Reply-To: ' . $from_email,
-			'MIME-Version: 1.0',
-			'Content-Type: multipart/alternative; boundary="' . $boundary . '"',
 		);
 
-		$message = $this->create_multipart_message( $html_body, $text_body, $boundary );
-
-		$sent = wp_mail( $to, $subject, $message, $headers );
+		// If we have attachments, use wp_mail with attachments array
+		if ( ! empty( $attachment_ids ) ) {
+			$attachments = $this->get_attachment_paths( $attachment_ids );
+			
+			// Use wp_mail with attachments - it will handle multipart automatically
+			add_filter( 'wp_mail_content_type', array( $this, 'set_html_mail_content_type' ) );
+			$sent = wp_mail( $to, $subject, $html_body, $headers, $attachments );
+			remove_filter( 'wp_mail_content_type', array( $this, 'set_html_mail_content_type' ) );
+		} else {
+			// Create multipart email with HTML and plain text
+			$boundary = wp_generate_uuid4();
+			
+			$headers[] = 'MIME-Version: 1.0';
+			$headers[] = 'Content-Type: multipart/alternative; boundary="' . $boundary . '"';
+			
+			$message = $this->create_multipart_message( $html_body, $text_body, $boundary );
+			$sent = wp_mail( $to, $subject, $message, $headers );
+		}
 
 		return $sent;
 	}
@@ -187,5 +198,33 @@ class Acknowledgement {
 	 */
 	private function is_german_locale(): bool {
 		return strpos( get_locale(), 'de_' ) === 0;
+	}
+
+	/**
+	 * Get attachment file paths from attachment IDs
+	 *
+	 * @param array $attachment_ids Array of attachment IDs.
+	 * @return array Array of file paths.
+	 */
+	private function get_attachment_paths( array $attachment_ids ): array {
+		$paths = array();
+		
+		foreach ( $attachment_ids as $id ) {
+			$file_path = get_attached_file( $id );
+			if ( $file_path && file_exists( $file_path ) ) {
+				$paths[] = $file_path;
+			}
+		}
+		
+		return $paths;
+	}
+
+	/**
+	 * Set HTML content type for wp_mail
+	 *
+	 * @return string HTML content type.
+	 */
+	public function set_html_mail_content_type(): string {
+		return 'text/html';
 	}
 }

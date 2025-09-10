@@ -1,0 +1,571 @@
+/**
+ * Withdrawal form styles
+ */
+
+/* Form Container */
+.withdrawal-form-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+}
+
+.withdrawal-form-header {
+    background: #0073aa;
+    color: #fff;
+    padding: 1.5rem 2rem;
+    text-align: center;
+}
+
+.withdrawal-form-header h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.withdrawal-form-header p {
+    margin: 0.5rem 0 0;
+    opacity: 0.9;
+}
+
+/* Form Messages */
+.form-messages {
+    margin: 0;
+    padding: 0;
+}
+
+.form-message {
+    padding: 1rem 2rem;
+    margin: 0;
+    border-left: 4px solid;
+    font-size: 0.95rem;
+}
+
+.form-message.success {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+}
+
+.form-message.error {
+    background: #f8d7da;
+    border-color: #dc3545;
+    color: #721c24;
+}
+
+.form-message strong {
+    font-weight: 600;
+}
+
+/* Form Layout */
+.withdrawal-form {
+    padding: 2rem;
+}
+
+.form-section {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    border: 1px solid #e1e1e1;
+    border-radius: 6px;
+    background: #fafafa;
+}
+
+.form-section:last-child {
+    margin-bottom: 1rem;
+}
+
+.form-section h3 {
+    margin: 0 0 1rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #0073aa;
+    padding-bottom: 0.5rem;
+}
+
+.form-section.verification {
+    background: #fff8e1;
+    border-color: #ffc107;
+}
+
+.form-section.verification h3 {
+    border-color: #ffc107;
+    color: #856404;
+}
+
+/* Form Fields */
+.form-field {
+    margin-bottom: 1.5rem;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.form-field:last-child {
+    margin-bottom: 0;
+}
+
+.form-field label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.form-field .required {
+    color: #dc3545;
+    margin-left: 0.25rem;
+}
+
+.form-field input[type="text"],
+.form-field input[type="email"],
+.form-field select,
+.form-field textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    background: #fff;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+    outline: none;
+    border-color: #0073aa;
+    box-shadow: 0 0 0 3px rgba(0, 115, 170, 0.1);
+}
+
+.form-field.error input,
+.form-field.error select,
+.form-field.error textarea {
+    border-color: #dc3545;
+}
+
+.form-field.error input:focus,
+.form-field.error select:focus,
+.form-field.error textarea:focus {
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+}
+
+.form-field textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.form-field select {
+    cursor: pointer;
+}
+
+/* Form Grid */
+.form-row {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.form-row .form-field {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+    
+    .form-row .form-field {
+        margin-bottom: 1.5rem;
+    }
+}
+
+/* Order Verification */
+.order-verification {
+    background: #e8f4fd;
+    border: 1px solid #bee5eb;
+    border-radius: 4px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.order-verification h4 {
+    margin: 0 0 0.5rem;
+    color: #0c5460;
+    font-size: 1rem;
+}
+
+.order-verification p {
+    margin: 0.25rem 0;
+    color: #0c5460;
+    font-size: 0.9rem;
+}
+
+.verification-note {
+    background: #fff3cd;
+    border: 1px solid #ffeeba;
+    border-radius: 4px;
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+    color: #856404;
+    font-size: 0.9rem;
+}
+
+/* File Upload */
+.file-upload-section {
+    background: #f8f9fa;
+}
+
+.file-drop-zone {
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    padding: 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: #fff;
+    position: relative;
+}
+
+.file-drop-zone:hover,
+.file-drop-zone:focus {
+    border-color: #0073aa;
+    background: #f8f9fa;
+}
+
+.file-drop-zone.drag-over {
+    border-color: #0073aa;
+    background: #e8f4fd;
+    transform: scale(1.02);
+}
+
+.file-drop-zone.max-files-reached {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.file-drop-zone.max-files-reached:hover {
+    border-color: #ccc;
+    background: #fff;
+    transform: none;
+}
+
+.upload-icon {
+    font-size: 3rem;
+    color: #ccc;
+    margin-bottom: 1rem;
+}
+
+.file-drop-zone h4 {
+    margin: 0 0 0.5rem;
+    font-size: 1.1rem;
+    color: #333;
+}
+
+.file-drop-zone p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.file-upload-info {
+    margin-top: 1rem;
+    font-size: 0.85rem;
+    color: #666;
+}
+
+.file-count-info {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: #0073aa;
+    color: #fff;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* File Previews */
+.file-previews {
+    margin-top: 1.5rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.file-preview {
+    background: #fff;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 1rem;
+    position: relative;
+    transition: box-shadow 0.3s ease;
+}
+
+.file-preview:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.file-thumbnail {
+    width: 100%;
+    height: 120px;
+    background: #f8f9fa;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+}
+
+.file-thumbnail img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.file-thumbnail .loading {
+    color: #666;
+    font-style: italic;
+}
+
+.file-thumbnail.pdf-icon {
+    font-size: 2rem;
+    color: #dc3545;
+}
+
+.file-info {
+    text-align: center;
+}
+
+.file-name {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 0.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 0.9rem;
+}
+
+.file-size {
+    color: #666;
+    font-size: 0.8rem;
+}
+
+.file-remove {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: #dc3545;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    transition: background-color 0.3s ease;
+}
+
+.file-remove:hover {
+    background: #c82333;
+}
+
+.file-remove:focus {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+
+/* Hidden file input */
+#file-uploads {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+}
+
+/* Submit Section */
+.form-submit {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid #e1e1e1;
+    text-align: center;
+}
+
+.submit-button {
+    background: #0073aa;
+    color: #fff;
+    border: none;
+    padding: 1rem 2rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 200px;
+}
+
+.submit-button:hover:not(:disabled) {
+    background: #005a87;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 115, 170, 0.3);
+}
+
+.submit-button:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.submit-button:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(0, 115, 170, 0.3);
+}
+
+/* Success State */
+.form-success {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.form-success .success-icon {
+    font-size: 4rem;
+    color: #28a745;
+    margin-bottom: 1rem;
+}
+
+.form-success h3 {
+    color: #28a745;
+    margin-bottom: 1rem;
+}
+
+.form-success .request-details {
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+    border-radius: 4px;
+    padding: 1rem;
+    margin: 1.5rem 0;
+    text-align: left;
+}
+
+.form-success .request-details dt {
+    font-weight: 600;
+    color: #155724;
+    margin-bottom: 0.25rem;
+}
+
+.form-success .request-details dd {
+    margin: 0 0 0.75rem 0;
+    color: #155724;
+    font-family: monospace;
+    background: #fff;
+    padding: 0.5rem;
+    border-radius: 3px;
+    word-break: break-all;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .withdrawal-form-container {
+        margin: 1rem;
+        border-radius: 0;
+    }
+    
+    .withdrawal-form-header,
+    .withdrawal-form {
+        padding: 1.5rem;
+    }
+    
+    .form-section {
+        padding: 1rem;
+    }
+    
+    .file-previews {
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    }
+    
+    .submit-button {
+        width: 100%;
+        min-width: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .withdrawal-form-header,
+    .withdrawal-form {
+        padding: 1rem;
+    }
+    
+    .file-previews {
+        grid-template-columns: 1fr;
+    }
+    
+    .file-drop-zone {
+        padding: 1.5rem 1rem;
+    }
+    
+    .upload-icon {
+        font-size: 2rem;
+    }
+}
+
+/* Accessibility */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Focus indicators */
+.file-drop-zone:focus {
+    outline: 2px solid #0073aa;
+    outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+        border-width: 2px;
+    }
+    
+    .file-drop-zone {
+        border-width: 3px;
+    }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+    .form-field,
+    .file-drop-zone,
+    .submit-button,
+    .file-preview {
+        transition: none;
+    }
+    
+    .file-drop-zone.drag-over {
+        transform: none;
+    }
+    
+    .submit-button:hover:not(:disabled) {
+        transform: none;
+    }
+}

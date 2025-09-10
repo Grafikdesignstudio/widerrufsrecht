@@ -96,15 +96,32 @@ class ButtonRenderer {
 	 * @return string Secure URL.
 	 */
 	public function get_withdrawal_url( int $order_id ): string {
-		$nonce = wp_create_nonce( 'withdrawal_' . $order_id );
-		$url   = add_query_arg(
-			array(
-				'withdrawal_action' => 'show',
-				'order_id'          => $order_id,
-				'nonce'             => $nonce,
-			),
-			home_url( '/' )
-		);
+		// Check if there's a dedicated withdrawal form page
+		$form_page_id = get_option( 'widerrufsrecht_form_page_id' );
+		
+		if ( $form_page_id && get_post_status( $form_page_id ) === 'publish' ) {
+			// Link to dedicated page with order parameters
+			$nonce = wp_create_nonce( 'withdrawal_form_' . $order_id );
+			$url = add_query_arg(
+				array(
+					'order_id' => $order_id,
+					'nonce'    => $nonce,
+				),
+				get_permalink( $form_page_id )
+			);
+		} else {
+			// Fallback to modal/inline approach
+			$nonce = wp_create_nonce( 'withdrawal_' . $order_id );
+			$url   = add_query_arg(
+				array(
+					'withdrawal_action' => 'show',
+					'order_id'          => $order_id,
+					'nonce'             => $nonce,
+				),
+				home_url( '/' )
+			);
+		}
+		
 		return esc_url( $url );
 	}
 
@@ -208,9 +225,14 @@ class ButtonRenderer {
 			return;
 		}
 
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$button_label = $options['button_label'] ?? __( 'Withdraw from contract', 'widerrufsrecht-button' );
+		$withdrawal_url = $this->get_withdrawal_url( $order_id );
+
 		echo '<div class="widerrufsrecht-thankyou-section">';
 		echo '<h2>' . esc_html__( 'Withdrawal Right', 'widerrufsrecht-button' ) . '</h2>';
-		echo $this->render_button( 0, $order_id );
+		echo '<p>' . esc_html__( 'You have the right to withdraw from this contract within the statutory period.', 'widerrufsrecht-button' ) . '</p>';
+		echo '<p><a href="' . esc_url( $withdrawal_url ) . '" class="button widerrufsrecht-form-link">' . esc_html( $button_label ) . '</a></p>';
 		echo '</div>';
 
 		self::$rendered_on_thankyou = true;
@@ -230,9 +252,14 @@ class ButtonRenderer {
 			return;
 		}
 
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$button_label = $options['button_label'] ?? __( 'Withdraw from contract', 'widerrufsrecht-button' );
+		$withdrawal_url = $this->get_withdrawal_url( $order->get_id() );
+
 		echo '<div class="widerrufsrecht-myaccount-section">';
 		echo '<h2>' . esc_html__( 'Withdrawal Right', 'widerrufsrecht-button' ) . '</h2>';
-		echo $this->render_button( 0, $order->get_id() );
+		echo '<p>' . esc_html__( 'You have the right to withdraw from this contract within the statutory period.', 'widerrufsrecht-button' ) . '</p>';
+		echo '<p><a href="' . esc_url( $withdrawal_url ) . '" class="button widerrufsrecht-form-link">' . esc_html( $button_label ) . '</a></p>';
 		echo '</div>';
 	}
 

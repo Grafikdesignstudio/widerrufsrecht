@@ -17,6 +17,7 @@ class SettingsPage {
 	public function init(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu_page' ) );
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 	}
 
 	public function add_menu_page(): void {
@@ -324,25 +325,87 @@ class SettingsPage {
 		return $sanitized;
 	}
 
+	public function enqueue_admin_assets( string $hook_suffix ): void {
+		if ( 'woocommerce_page_widerrufsrecht-button' !== $hook_suffix ) {
+			return;
+		}
+
+		wp_enqueue_style( 'widerrufsrecht-admin', WIDERRUFSRECHT_BUTTON_URL . 'assets/css/admin.css', array(), WIDERRUFSRECHT_BUTTON_VERSION );
+		wp_enqueue_script( 'widerrufsrecht-admin', WIDERRUFSRECHT_BUTTON_URL . 'assets/js/admin.js', array( 'jquery' ), WIDERRUFSRECHT_BUTTON_VERSION, true );
+	}
+
 	public function render_page(): void {
 		if ( ! current_user_can( self::CAPABILITY ) ) {
 			return;
 		}
 
+		$active_tab = $_GET['tab'] ?? 'general';
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
 		?>
-		<div class="wrap">
+		<div class="wrap widerrufsrecht-admin">
 			<h1><?php echo esc_html( get_admin_page_title() ); ?></h1>
 			
 			<?php settings_errors( 'widerrufsrecht_button_messages' ); ?>
 			
-			<form method="post" action="options.php">
+			<nav class="nav-tab-wrapper">
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=general' ) ); ?>" 
+				   class="nav-tab <?php echo $active_tab === 'general' ? 'nav-tab-active' : ''; ?>">
+					<?php esc_html_e( 'General', 'widerrufsrecht-button' ); ?>
+				</a>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=placements' ) ); ?>" 
+				   class="nav-tab <?php echo $active_tab === 'placements' ? 'nav-tab-active' : ''; ?>">
+					<?php esc_html_e( 'Placements', 'widerrufsrecht-button' ); ?>
+				</a>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=emails' ) ); ?>" 
+				   class="nav-tab <?php echo $active_tab === 'emails' ? 'nav-tab-active' : ''; ?>">
+					<?php esc_html_e( 'Emails', 'widerrufsrecht-button' ); ?>
+				</a>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=form' ) ); ?>" 
+				   class="nav-tab <?php echo $active_tab === 'form' ? 'nav-tab-active' : ''; ?>">
+					<?php esc_html_e( 'Form Settings', 'widerrufsrecht-button' ); ?>
+				</a>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=privacy' ) ); ?>" 
+				   class="nav-tab <?php echo $active_tab === 'privacy' ? 'nav-tab-active' : ''; ?>">
+					<?php esc_html_e( 'Privacy', 'widerrufsrecht-button' ); ?>
+				</a>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=logs' ) ); ?>" 
+				   class="nav-tab <?php echo $active_tab === 'logs' ? 'nav-tab-active' : ''; ?>">
+					<?php esc_html_e( 'Logs', 'widerrufsrecht-button' ); ?>
+				</a>
+				<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=license' ) ); ?>" 
+				   class="nav-tab <?php echo $active_tab === 'license' ? 'nav-tab-active' : ''; ?>">
+					<?php esc_html_e( 'License', 'widerrufsrecht-button' ); ?>
+				</a>
+			</nav>
+			
+			<div class="tab-content">
 				<?php
-				settings_fields( 'widerrufsrecht_button_settings' );
-				do_settings_sections( 'widerrufsrecht-button' );
-				submit_button();
+				switch ( $active_tab ) {
+					case 'placements':
+						$this->render_placements_tab();
+						break;
+					case 'emails':
+						$this->render_emails_tab();
+						break;
+					case 'form':
+						$this->render_form_tab();
+						break;
+					case 'privacy':
+						$this->render_privacy_tab();
+						break;
+					case 'logs':
+						$this->render_logs_tab();
+						break;
+					case 'license':
+						$this->render_license_tab();
+						break;
+					case 'general':
+					default:
+						$this->render_general_tab();
+						break;
+				}
 				?>
-			</form>
+			</div>
 		</div>
 		<?php
 	}
@@ -543,5 +606,235 @@ class SettingsPage {
 
 	private function get_default_text_template_english(): string {
 		return "Dear {name},\n\nWe confirm receipt of your withdrawal request.\n\nOrder Number: {order_id}\nSubmitted on: {timestamp}\n\nWe will process your withdrawal request as soon as possible and inform you about the next steps.\n\nBest regards\n{site_name}\n\n---\nThis email was generated automatically.";
+	}
+
+	private function render_general_tab(): void {
+		?>
+		<form method="post" action="options.php">
+			<?php settings_fields( 'widerrufsrecht_button_settings' ); ?>
+			<table class="form-table">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Button Label', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_button_label_field(); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Confirmation Headline', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_confirm_headline_field(); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Confirmation Message', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_confirm_body_field(); ?></td>
+				</tr>
+			</table>
+			<?php submit_button(); ?>
+		</form>
+		<?php
+	}
+
+	private function render_placements_tab(): void {
+		?>
+		<form method="post" action="options.php">
+			<?php settings_fields( 'widerrufsrecht_button_settings' ); ?>
+			<p><?php esc_html_e( 'Choose where the withdrawal button should be displayed.', 'widerrufsrecht-button' ); ?></p>
+			<table class="form-table">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Thank You Page', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_checkbox_field( array( 'field' => 'enable_thankyou', 'label' => __( 'Show button on order thank you page', 'widerrufsrecht-button' ) ) ); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'My Account Orders', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_checkbox_field( array( 'field' => 'enable_myaccount_orders', 'label' => __( 'Show action button in My Account orders list', 'widerrufsrecht-button' ) ) ); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'My Account Order View', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_checkbox_field( array( 'field' => 'enable_myaccount_single', 'label' => __( 'Show button in My Account single order view', 'widerrufsrecht-button' ) ) ); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Customer Emails', 'widerrufsrecht-button' ); ?></th>
+					<td>
+						<?php $this->render_checkbox_field( array( 'field' => 'enable_emails', 'label' => __( 'Include withdrawal link in customer emails', 'widerrufsrecht-button' ) ) ); ?>
+						<div class="email-types" style="margin-top: 10px; padding-left: 20px;">
+							<?php $this->render_checkbox_field( array( 'field' => 'enable_in_processing', 'label' => __( 'Processing emails', 'widerrufsrecht-button' ) ) ); ?><br>
+							<?php $this->render_checkbox_field( array( 'field' => 'enable_in_completed', 'label' => __( 'Completed emails', 'widerrufsrecht-button' ) ) ); ?><br>
+							<?php $this->render_checkbox_field( array( 'field' => 'enable_in_on_hold', 'label' => __( 'On-hold emails', 'widerrufsrecht-button' ) ) ); ?><br>
+							<?php $this->render_checkbox_field( array( 'field' => 'enable_in_invoice', 'label' => __( 'Invoice emails', 'widerrufsrecht-button' ) ) ); ?>
+						</div>
+					</td>
+				</tr>
+			</table>
+			<?php submit_button(); ?>
+		</form>
+		<?php
+	}
+
+	private function render_emails_tab(): void {
+		?>
+		<form method="post" action="options.php">
+			<?php settings_fields( 'widerrufsrecht_button_settings' ); ?>
+			<h3><?php esc_html_e( 'Email Settings', 'widerrufsrecht-button' ); ?></h3>
+			<table class="form-table">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'From Name', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_email_from_name_field(); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'From Address', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_email_from_address_field(); ?></td>
+				</tr>
+			</table>
+			
+			<h3><?php esc_html_e( 'Acknowledgement Emails', 'widerrufsrecht-button' ); ?></h3>
+			<p><?php esc_html_e( 'Configure automatic acknowledgement emails sent to customers after withdrawal submission.', 'widerrufsrecht-button' ); ?></p>
+			<p><?php esc_html_e( 'Available variables: {name}, {order_id}, {timestamp}, {site_name}, {site_url}', 'widerrufsrecht-button' ); ?></p>
+			<table class="form-table">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Enable Acknowledgement', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_checkbox_field( array( 'field' => 'enable_acknowledgement', 'label' => __( 'Send acknowledgement emails to customers', 'widerrufsrecht-button' ) ) ); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Subject', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_acknowledgement_subject_field(); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'HTML Template', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_acknowledgement_html_field(); ?></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Plain Text Template', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_acknowledgement_text_field(); ?></td>
+				</tr>
+			</table>
+			<?php submit_button(); ?>
+		</form>
+		<?php
+	}
+
+	private function render_form_tab(): void {
+		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		?>
+		<form method="post" action="options.php">
+			<?php settings_fields( 'widerrufsrecht_button_settings' ); ?>
+			<h3><?php esc_html_e( 'Form Configuration', 'widerrufsrecht-button' ); ?></h3>
+			<table class="form-table">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Maximum Files', 'widerrufsrecht-button' ); ?></th>
+					<td>
+						<input type="number" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[max_files]" 
+							   value="<?php echo esc_attr( $options['max_files'] ?? 5 ); ?>" 
+							   min="1" max="10" class="small-text" />
+						<p class="description"><?php esc_html_e( 'Maximum number of files customers can upload per withdrawal request.', 'widerrufsrecht-button' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Maximum File Size (MB)', 'widerrufsrecht-button' ); ?></th>
+					<td>
+						<input type="number" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[max_file_size_mb]" 
+							   value="<?php echo esc_attr( $options['max_file_size_mb'] ?? 10 ); ?>" 
+							   min="1" max="50" class="small-text" />
+						<p class="description"><?php esc_html_e( 'Maximum file size in megabytes.', 'widerrufsrecht-button' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Allowed File Types', 'widerrufsrecht-button' ); ?></th>
+					<td>
+						<fieldset>
+							<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[allowed_types][images]" value="1" 
+								<?php checked( ! empty( $options['allowed_types']['images'] ) ); ?> /> <?php esc_html_e( 'Images (JPG, PNG, GIF)', 'widerrufsrecht-button' ); ?></label><br>
+							<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[allowed_types][pdf]" value="1" 
+								<?php checked( ! empty( $options['allowed_types']['pdf'] ) ); ?> /> <?php esc_html_e( 'PDF Documents', 'widerrufsrecht-button' ); ?></label>
+						</fieldset>
+					</td>
+				</tr>
+			</table>
+			<?php submit_button(); ?>
+		</form>
+		<?php
+	}
+
+	private function render_privacy_tab(): void {
+		?>
+		<h3><?php esc_html_e( 'Data Privacy Information', 'widerrufsrecht-button' ); ?></h3>
+		<div class="privacy-info">
+			<h4><?php esc_html_e( 'Data Collection', 'widerrufsrecht-button' ); ?></h4>
+			<p><?php esc_html_e( 'This plugin collects and stores the following personal data when customers submit withdrawal requests:', 'widerrufsrecht-button' ); ?></p>
+			<ul>
+				<li><?php esc_html_e( 'Customer name and email address', 'widerrufsrecht-button' ); ?></li>
+				<li><?php esc_html_e( 'Order ID (if provided)', 'widerrufsrecht-button' ); ?></li>
+				<li><?php esc_html_e( 'Withdrawal reason (optional)', 'widerrufsrecht-button' ); ?></li>
+				<li><?php esc_html_e( 'IP address', 'widerrufsrecht-button' ); ?></li>
+				<li><?php esc_html_e( 'Submission timestamp', 'widerrufsrecht-button' ); ?></li>
+				<li><?php esc_html_e( 'Uploaded files/attachments (if provided)', 'widerrufsrecht-button' ); ?></li>
+			</ul>
+			
+			<h4><?php esc_html_e( 'Data Storage', 'widerrufsrecht-button' ); ?></h4>
+			<p><?php esc_html_e( 'All data is stored in your WordPress database and is retained according to your data retention policies and legal requirements.', 'widerrufsrecht-button' ); ?></p>
+			
+			<h4><?php esc_html_e( 'Data Processing', 'widerrufsrecht-button' ); ?></h4>
+			<p><?php esc_html_e( 'The collected data is used solely for processing withdrawal requests in compliance with consumer protection laws.', 'widerrufsrecht-button' ); ?></p>
+		</div>
+		<?php
+	}
+
+	private function render_logs_tab(): void {
+		$logs = get_option( 'widerrufsrecht_button_log', array() );
+		$logs = array_reverse( $logs ); // Show newest first
+		?>
+		<h3><?php esc_html_e( 'Withdrawal Request Log', 'widerrufsrecht-button' ); ?></h3>
+		<p><?php printf( esc_html__( 'Total requests: %d', 'widerrufsrecht-button' ), count( $logs ) ); ?></p>
+		
+		<?php if ( ! empty( $logs ) ) : ?>
+		<table class="wp-list-table widefat fixed striped">
+			<thead>
+				<tr>
+					<th><?php esc_html_e( 'Date', 'widerrufsrecht-button' ); ?></th>
+					<th><?php esc_html_e( 'Name', 'widerrufsrecht-button' ); ?></th>
+					<th><?php esc_html_e( 'Email', 'widerrufsrecht-button' ); ?></th>
+					<th><?php esc_html_e( 'Order ID', 'widerrufsrecht-button' ); ?></th>
+					<th><?php esc_html_e( 'Channel', 'widerrufsrecht-button' ); ?></th>
+					<th><?php esc_html_e( 'Email Status', 'widerrufsrecht-button' ); ?></th>
+				</tr>
+			</thead>
+			<tbody>
+				<?php foreach ( array_slice( $logs, 0, 50 ) as $log ) : ?>
+				<tr>
+					<td><?php echo esc_html( $log['ts'] ?? '' ); ?></td>
+					<td><?php echo esc_html( $log['name'] ?? '' ); ?></td>
+					<td><?php echo esc_html( $log['email'] ?? '' ); ?></td>
+					<td><?php echo esc_html( $log['order_id'] ?: 'N/A' ); ?></td>
+					<td><?php echo esc_html( $log['channel'] ?? 'unknown' ); ?></td>
+					<td>
+						<?php if ( isset( $log['sent_ok'] ) && $log['sent_ok'] ) : ?>
+							<span style="color: green;">✓ <?php esc_html_e( 'Sent', 'widerrufsrecht-button' ); ?></span>
+						<?php else : ?>
+							<span style="color: red;">✗ <?php esc_html_e( 'Failed', 'widerrufsrecht-button' ); ?></span>
+						<?php endif; ?>
+					</td>
+				</tr>
+				<?php endforeach; ?>
+			</tbody>
+		</table>
+		<?php if ( count( $logs ) > 50 ) : ?>
+		<p><em><?php printf( esc_html__( 'Showing latest 50 of %d total requests.', 'widerrufsrecht-button' ), count( $logs ) ); ?></em></p>
+		<?php endif; ?>
+		<?php else : ?>
+		<p><?php esc_html_e( 'No withdrawal requests yet.', 'widerrufsrecht-button' ); ?></p>
+		<?php endif; ?>
+		<?php
+	}
+
+	private function render_license_tab(): void {
+		?>
+		<form method="post" action="options.php">
+			<?php settings_fields( 'widerrufsrecht_button_settings' ); ?>
+			<h3><?php esc_html_e( 'License Key', 'widerrufsrecht-button' ); ?></h3>
+			<table class="form-table">
+				<tr>
+					<th scope="row"><?php esc_html_e( 'License Key', 'widerrufsrecht-button' ); ?></th>
+					<td><?php $this->render_license_key_field(); ?></td>
+				</tr>
+			</table>
+			<?php submit_button(); ?>
+		</form>
+		<?php
 	}
 }

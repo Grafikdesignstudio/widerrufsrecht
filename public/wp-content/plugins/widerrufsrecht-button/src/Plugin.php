@@ -11,6 +11,7 @@ namespace DKT\Widerrufsrecht;
 
 use DKT\Widerrufsrecht\Admin\SettingsPage;
 use DKT\Widerrufsrecht\Frontend\ButtonRenderer;
+use DKT\Widerrufsrecht\Frontend\FormRenderer;
 use DKT\Widerrufsrecht\Api\Routes;
 use DKT\Widerrufsrecht\Cli\TestCommand;
 use DKT\Widerrufsrecht\Emails\EmailHooks;
@@ -19,6 +20,7 @@ class Plugin {
 
 	private static ?Plugin $instance = null;
 	private ?ButtonRenderer $button_renderer = null;
+	private ?FormRenderer $form_renderer = null;
 
 	public function __construct() {
 		self::$instance = $this;
@@ -37,6 +39,9 @@ class Plugin {
 		$this->button_renderer = new ButtonRenderer();
 		$this->button_renderer->init();
 
+		$this->form_renderer = new FormRenderer();
+		$this->form_renderer->init();
+
 		$email_hooks = new EmailHooks( $this->button_renderer );
 		$email_hooks->init();
 
@@ -50,6 +55,10 @@ class Plugin {
 
 	public function get_button_renderer(): ?ButtonRenderer {
 		return $this->button_renderer;
+	}
+
+	public function get_form_renderer(): ?FormRenderer {
+		return $this->form_renderer;
 	}
 
 	public static function activate(): void {
@@ -109,6 +118,11 @@ class Plugin {
 				'enable_in_completed'      => false,
 				'enable_in_on_hold'        => false,
 				'enable_in_invoice'        => false,
+				'enable_acknowledgement'   => true,
+				'acknowledgement_subject'  => 'Bestätigung Ihres Widerrufs - {site_name}',
+				'max_files'                => 5,
+				'max_file_size_mb'         => 10,
+				'allowed_types'            => array( 'images' => 1, 'pdf' => 1 ),
 			);
 		} else {
 			return array(
@@ -126,6 +140,11 @@ class Plugin {
 				'enable_in_completed'      => false,
 				'enable_in_on_hold'        => false,
 				'enable_in_invoice'        => false,
+				'enable_acknowledgement'   => true,
+				'acknowledgement_subject'  => 'Bestätigung Ihres Widerrufs - {site_name}',
+				'max_files'                => 5,
+				'max_file_size_mb'         => 10,
+				'allowed_types'            => array( 'images' => 1, 'pdf' => 1 ),
 			);
 		}
 	}
