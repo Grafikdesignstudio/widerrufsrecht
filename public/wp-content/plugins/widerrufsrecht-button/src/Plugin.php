@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace DKT\Widerrufsrecht;
 
 use DKT\Widerrufsrecht\Admin\SettingsPage;
+use DKT\Widerrufsrecht\Admin\LogListPage;
 use DKT\Widerrufsrecht\Frontend\ButtonRenderer;
 use DKT\Widerrufsrecht\Frontend\FormRenderer;
 use DKT\Widerrufsrecht\Api\Routes;
@@ -34,6 +35,9 @@ class Plugin {
 		if ( is_admin() ) {
 			$settings = new SettingsPage();
 			$settings->init();
+			
+			$log_list_page = new LogListPage();
+			$log_list_page->init();
 		}
 
 		$this->button_renderer = new ButtonRenderer();

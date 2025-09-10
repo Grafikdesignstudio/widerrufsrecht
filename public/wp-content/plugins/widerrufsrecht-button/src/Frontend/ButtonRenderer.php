@@ -97,11 +97,12 @@ class ButtonRenderer {
 	 */
 	public function get_withdrawal_url( int $order_id ): string {
 		// Check if there's a dedicated withdrawal form page
-		$form_page_id = get_option( 'widerrufsrecht_form_page_id' );
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$form_page_id = $options['form_page_id'] ?? 0;
 		
 		if ( $form_page_id && get_post_status( $form_page_id ) === 'publish' ) {
 			// Link to dedicated page with order parameters
-			$nonce = wp_create_nonce( 'withdrawal_form_' . $order_id );
+			$nonce = wp_create_nonce( 'widerruf_request_' . $order_id );
 			$url = add_query_arg(
 				array(
 					'order_id' => $order_id,
@@ -263,11 +264,43 @@ class ButtonRenderer {
 		echo '</div>';
 	}
 
+	/**
+	 * Generate URL for withdrawal button
+	 *
+	 * @param int $order_id Optional order ID.
+	 * @return string URL for withdrawal button.
+	 */
+	private function get_button_url( int $order_id = 0 ): string {
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$form_page_id = $options['form_page_id'] ?? 0;
+		
+		// If form page is set and valid, build redirect URL
+		if ( $form_page_id && get_permalink( $form_page_id ) ) {
+			$url = get_permalink( $form_page_id );
+			
+			$args = array(
+				'_wpnonce' => wp_create_nonce( 'widerruf_request' ),
+			);
+			
+			if ( $order_id > 0 ) {
+				$args['order_id'] = $order_id;
+			}
+			
+			return add_query_arg( $args, $url );
+		}
+		
+		// Fallback to # if no form page is configured
+		return '#';
+	}
+
 	private function render_button( int $product_id = 0, int $order_id = 0 ): string {
 		$this->enqueue_assets();
 
 		$options      = get_option( 'widerrufsrecht_button_options', array() );
 		$button_label = $options['button_label'] ?? __( 'Withdraw from contract', 'widerrufsrecht-button' );
+		
+		// Generate link to form page or fallback to #
+		$url = $this->get_button_url( $order_id );
 
 		$data_attrs = array();
 		if ( $product_id > 0 ) {
@@ -279,7 +312,8 @@ class ButtonRenderer {
 
 		$html  = '<div class="widerrufsrecht-button-wrapper">';
 		$html .= sprintf(
-			'<button type="button" class="widerrufsrecht-button button" %s aria-label="%s" role="button">%s</button>',
+			'<a href="%s" class="widerrufsrecht-button button" %s aria-label="%s" role="button">%s</a>',
+			esc_url( $url ),
 			implode( ' ', $data_attrs ),
 			esc_attr( sprintf( __( 'Open withdrawal form for %s', 'widerrufsrecht-button' ), $button_label ) ),
 			esc_html( $button_label )

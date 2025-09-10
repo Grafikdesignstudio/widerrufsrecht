@@ -20,6 +20,27 @@ class SettingsPage {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 	}
 
+	public function enqueue_admin_assets( string $hook_suffix ): void {
+		if ( 'woocommerce_page_widerrufsrecht-button' !== $hook_suffix ) {
+			return;
+		}
+
+		wp_enqueue_style( 
+			'widerrufsrecht-admin', 
+			WIDERRUFSRECHT_BUTTON_URL . 'assets/css/admin.css', 
+			array(), 
+			WIDERRUFSRECHT_BUTTON_VERSION 
+		);
+		
+		wp_enqueue_script( 
+			'widerrufsrecht-admin', 
+			WIDERRUFSRECHT_BUTTON_URL . 'assets/js/admin.js', 
+			array( 'jquery' ), 
+			WIDERRUFSRECHT_BUTTON_VERSION, 
+			true 
+		);
+	}
+
 	public function add_menu_page(): void {
 		add_submenu_page(
 			'woocommerce',
@@ -59,6 +80,14 @@ class SettingsPage {
 			'button_label',
 			__( 'Button Label', 'widerrufsrecht-button' ),
 			array( $this, 'render_button_label_field' ),
+			'widerrufsrecht-button',
+			'widerrufsrecht_button_general'
+		);
+
+		add_settings_field(
+			'form_page_id',
+			__( 'Withdrawal Form Page', 'widerrufsrecht-button' ),
+			array( $this, 'render_form_page_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_general'
 		);
@@ -301,6 +330,7 @@ class SettingsPage {
 		$sanitized['email_from_name']    = sanitize_text_field( $input['email_from_name'] ?? $defaults['email_from_name'] );
 		$sanitized['email_from_address'] = sanitize_email( $input['email_from_address'] ?? $defaults['email_from_address'] );
 		$sanitized['button_label']       = sanitize_text_field( $input['button_label'] ?? $defaults['button_label'] );
+		$sanitized['form_page_id']       = absint( $input['form_page_id'] ?? 0 );
 		$sanitized['confirm_headline']   = sanitize_text_field( $input['confirm_headline'] ?? $defaults['confirm_headline'] );
 		$sanitized['confirm_body']       = wp_kses_post( $input['confirm_body'] ?? $defaults['confirm_body'] );
 
@@ -322,16 +352,14 @@ class SettingsPage {
 		$sanitized['acknowledgement_html']     = wp_kses_post( $input['acknowledgement_html'] ?? $defaults['acknowledgement_html'] );
 		$sanitized['acknowledgement_text']     = sanitize_textarea_field( $input['acknowledgement_text'] ?? $defaults['acknowledgement_text'] );
 
+		// Form settings
+		$sanitized['max_files']                = max( 1, min( 10, absint( $input['max_files'] ?? 3 ) ) );
+		$sanitized['max_file_size_mb']         = max( 1, min( 50, absint( $input['max_file_size_mb'] ?? 5 ) ) );
+		$sanitized['allowed_mime']             = sanitize_text_field( $input['allowed_mime'] ?? 'image/jpeg,image/png,image/webp' );
+		$sanitized['require_guest_verification'] = ! empty( $input['require_guest_verification'] );
+		$sanitized['email_attach_uploads']     = ! empty( $input['email_attach_uploads'] );
+
 		return $sanitized;
-	}
-
-	public function enqueue_admin_assets( string $hook_suffix ): void {
-		if ( 'woocommerce_page_widerrufsrecht-button' !== $hook_suffix ) {
-			return;
-		}
-
-		wp_enqueue_style( 'widerrufsrecht-admin', WIDERRUFSRECHT_BUTTON_URL . 'assets/css/admin.css', array(), WIDERRUFSRECHT_BUTTON_VERSION );
-		wp_enqueue_script( 'widerrufsrecht-admin', WIDERRUFSRECHT_BUTTON_URL . 'assets/js/admin.js', array( 'jquery' ), WIDERRUFSRECHT_BUTTON_VERSION, true );
 	}
 
 	public function render_page(): void {
@@ -362,7 +390,7 @@ class SettingsPage {
 				</a>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=form' ) ); ?>" 
 				   class="nav-tab <?php echo $active_tab === 'form' ? 'nav-tab-active' : ''; ?>">
-					<?php esc_html_e( 'Form Settings', 'widerrufsrecht-button' ); ?>
+					<?php esc_html_e( 'Form', 'widerrufsrecht-button' ); ?>
 				</a>
 				<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=privacy' ) ); ?>" 
 				   class="nav-tab <?php echo $active_tab === 'privacy' ? 'nav-tab-active' : ''; ?>">
@@ -463,6 +491,25 @@ class SettingsPage {
 				name="<?php echo esc_attr( self::OPTION_NAME ); ?>[button_label]" 
 				value="<?php echo esc_attr( $value ); ?>" 
 				class="regular-text" />
+		<?php
+	}
+
+	public function render_form_page_field(): void {
+		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$form_page_id = $options['form_page_id'] ?? 0;
+		$pages = get_pages( array( 'post_status' => 'publish' ) );
+		?>
+		<select name="<?php echo esc_attr( self::OPTION_NAME ); ?>[form_page_id]" class="regular-text">
+			<option value=""><?php esc_html_e( 'Use modal popup (default)', 'widerrufsrecht-button' ); ?></option>
+			<?php foreach ( $pages as $page ) : ?>
+				<option value="<?php echo esc_attr( $page->ID ); ?>" <?php selected( $form_page_id, $page->ID ); ?>>
+					<?php echo esc_html( $page->post_title ); ?>
+				</option>
+			<?php endforeach; ?>
+		</select>
+		<p class="description">
+			<?php esc_html_e( 'Select a page containing the [withdrawal_form] shortcode to redirect users when they click the withdrawal button. If not set, the button will use a modal popup.', 'widerrufsrecht-button' ); ?>
+		</p>
 		<?php
 	}
 
@@ -720,7 +767,7 @@ class SettingsPage {
 					<th scope="row"><?php esc_html_e( 'Maximum Files', 'widerrufsrecht-button' ); ?></th>
 					<td>
 						<input type="number" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[max_files]" 
-							   value="<?php echo esc_attr( $options['max_files'] ?? 5 ); ?>" 
+							   value="<?php echo esc_attr( $options['max_files'] ?? 3 ); ?>" 
 							   min="1" max="10" class="small-text" />
 						<p class="description"><?php esc_html_e( 'Maximum number of files customers can upload per withdrawal request.', 'widerrufsrecht-button' ); ?></p>
 					</td>
@@ -729,20 +776,40 @@ class SettingsPage {
 					<th scope="row"><?php esc_html_e( 'Maximum File Size (MB)', 'widerrufsrecht-button' ); ?></th>
 					<td>
 						<input type="number" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[max_file_size_mb]" 
-							   value="<?php echo esc_attr( $options['max_file_size_mb'] ?? 10 ); ?>" 
+							   value="<?php echo esc_attr( $options['max_file_size_mb'] ?? 5 ); ?>" 
 							   min="1" max="50" class="small-text" />
 						<p class="description"><?php esc_html_e( 'Maximum file size in megabytes.', 'widerrufsrecht-button' ); ?></p>
 					</td>
 				</tr>
 				<tr>
-					<th scope="row"><?php esc_html_e( 'Allowed File Types', 'widerrufsrecht-button' ); ?></th>
+					<th scope="row"><?php esc_html_e( 'Allowed MIME Types', 'widerrufsrecht-button' ); ?></th>
 					<td>
-						<fieldset>
-							<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[allowed_types][images]" value="1" 
-								<?php checked( ! empty( $options['allowed_types']['images'] ) ); ?> /> <?php esc_html_e( 'Images (JPG, PNG, GIF)', 'widerrufsrecht-button' ); ?></label><br>
-							<label><input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[allowed_types][pdf]" value="1" 
-								<?php checked( ! empty( $options['allowed_types']['pdf'] ) ); ?> /> <?php esc_html_e( 'PDF Documents', 'widerrufsrecht-button' ); ?></label>
-						</fieldset>
+						<input type="text" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[allowed_mime]" 
+							   value="<?php echo esc_attr( $options['allowed_mime'] ?? 'image/jpeg,image/png,image/webp' ); ?>" 
+							   class="large-text" />
+						<p class="description"><?php esc_html_e( 'Comma-separated list of allowed MIME types. Default: image/jpeg,image/png,image/webp', 'widerrufsrecht-button' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Guest Verification', 'widerrufsrecht-button' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[require_guest_verification]" value="1" 
+								   <?php checked( $options['require_guest_verification'] ?? true ); ?> />
+							<?php esc_html_e( 'Require order verification for guest users', 'widerrufsrecht-button' ); ?>
+						</label>
+						<p class="description"><?php esc_html_e( 'When enabled, users without a valid nonce must verify their identity with order ID and billing email.', 'widerrufsrecht-button' ); ?></p>
+					</td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Email Attachments', 'widerrufsrecht-button' ); ?></th>
+					<td>
+						<label>
+							<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[email_attach_uploads]" value="1" 
+								   <?php checked( $options['email_attach_uploads'] ?? false ); ?> />
+							<?php esc_html_e( 'Attach uploaded files to acknowledgement emails', 'widerrufsrecht-button' ); ?>
+						</label>
+						<p class="description"><?php esc_html_e( 'When enabled, uploaded files will be attached to emails (up to 10MB total). Otherwise, filenames will be listed in the email body.', 'widerrufsrecht-button' ); ?></p>
 					</td>
 				</tr>
 			</table>

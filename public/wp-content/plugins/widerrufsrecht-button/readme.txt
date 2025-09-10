@@ -25,6 +25,7 @@ The Widerrufsrecht Button plugin adds a customizable withdrawal (Widerruf) butto
 * **Immediate Acknowledgement Emails**: Automatic HTML/plain text emails sent to customers upon withdrawal with attachment support
 * **REST API Integration**: Full REST API support with nonce security for withdrawal submissions
 * **Comprehensive Logging**: Track all withdrawal requests with email delivery status and attachment information
+* **Admin Log List and CSV Export**: Advanced admin interface for viewing, filtering, and exporting withdrawal logs
 * **Email Notifications**: Automatic notifications for both admin and customers with customizable templates
 * **WP-CLI Support**: Test and manage withdrawal requests via command line
 * **Internationalization**: German and English locale support with automatic text defaults
@@ -92,6 +93,14 @@ The plugin provides a comprehensive tabbed admin interface:
 - **Privacy**: Data collection and storage information
 - **Logs**: View all withdrawal requests and email status
 - **License**: Pro version license key management
+
+**Withdrawal Logs Admin**
+Access comprehensive withdrawal logs via WooCommerce → Withdrawal Logs:
+- **Paginated List View**: 20 entries per page with sortable columns (ID, Date/Time, Name, Email, Order ID, Channel, IP, Attachments, Email Status)
+- **Advanced Filtering**: Filter by date range, channel, email sent status, and search by name/email/order ID
+- **Secure Detail Views**: Click "View" to see complete withdrawal details including attachment links
+- **CSV Export**: Export filtered log data with all submission details in CSV format
+- **Persistent Filters**: Filters are maintained across page navigation and detail views
 
 == Installation ==
 

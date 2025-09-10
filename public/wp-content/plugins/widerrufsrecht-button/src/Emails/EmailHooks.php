@@ -107,11 +107,9 @@ class EmailHooks {
 		echo str_repeat( '=', 60 ) . "\n\n";
 
 		if ( $this->is_german_locale() ) {
-			echo "Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen\n";
-			echo "diesen Vertrag zu widerrufen.\n\n";
+			echo __( 'Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.', 'widerrufsrecht-button' ) . "\n\n";
 		} else {
-			echo "You have the right to withdraw from this contract within 14 days\n";
-			echo "without giving any reason.\n\n";
+			echo __( 'You have the right to withdraw from this contract within 14 days without giving any reason.', 'widerrufsrecht-button' ) . "\n\n";
 		}
 
 		echo $button_label . ': ' . $withdrawal_url . "\n\n";

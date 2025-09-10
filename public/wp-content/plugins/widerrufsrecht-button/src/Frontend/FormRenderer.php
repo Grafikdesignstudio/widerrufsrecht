@@ -1,6 +1,6 @@
 <?php
 /**
- * Full withdrawal form renderer
+ * Full withdrawal form renderer with prefill and image uploads
  *
  * @package DKT\Widerrufsrecht\Frontend
  */
@@ -20,10 +20,6 @@ class FormRenderer {
 		// Handle form submissions
 		add_action( 'admin_post_widerruf_submit', array( $this, 'handle_form_submission' ) );
 		add_action( 'admin_post_nopriv_widerruf_submit', array( $this, 'handle_form_submission' ) );
-		
-		// Handle AJAX submissions
-		add_action( 'wp_ajax_widerruf_submit', array( $this, 'handle_ajax_submission' ) );
-		add_action( 'wp_ajax_nopriv_widerruf_submit', array( $this, 'handle_ajax_submission' ) );
 	}
 
 	public function register_assets(): void {
@@ -43,33 +39,36 @@ class FormRenderer {
 		);
 
 		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$locale = get_locale();
+		$is_german = strpos( $locale, 'de_' ) === 0;
 		
 		wp_localize_script(
 			'widerrufsrecht-form',
 			'withdrawalFormData',
 			array(
 				'ajaxUrl'            => admin_url( 'admin-ajax.php' ),
-				'nonce'              => wp_create_nonce( 'widerruf_form_submit' ),
-				'maxFiles'           => (int) ( $options['max_files'] ?? 5 ),
-				'maxFileSizeMB'      => (int) ( $options['max_file_size_mb'] ?? 10 ),
-				'allowedTypes'       => $this->get_allowed_mime_types( $options ),
-				'maxFilesError'      => sprintf( __( 'Maximum %d files allowed.', 'widerrufsrecht-button' ), (int) ( $options['max_files'] ?? 5 ) ),
-				'fileSizeError'      => __( 'File "%s" is too large. Maximum size allowed is %s MB.', 'widerrufsrecht-button' ),
-				'fileTypeError'      => __( 'File "%s" type is not allowed.', 'widerrufsrecht-button' ),
-				'removeFileText'     => __( 'Remove file', 'widerrufsrecht-button' ),
-				'submittingText'     => __( 'Submitting...', 'widerrufsrecht-button' ),
-				'validationError'    => __( 'Please fill in all required fields correctly.', 'widerrufsrecht-button' ),
-				'genericError'       => __( 'An error occurred. Please try again.', 'widerrufsrecht-button' ),
-				'successTitle'       => __( 'Success!', 'widerrufsrecht-button' ),
-				'errorTitle'         => __( 'Error:', 'widerrufsrecht-button' ),
+				'maxFiles'           => (int) ( $options['max_files'] ?? 3 ),
+				'maxFileSizeMB'      => (int) ( $options['max_file_size_mb'] ?? 5 ),
+				'allowedMimes'       => $this->get_allowed_mimes( $options ),
+				'errorMessages'      => array(
+					'maxFiles'       => $is_german 
+						? __( 'Maximal 3 Bilder erlaubt.', 'widerrufsrecht-button' )
+						: __( 'Maximum 3 images allowed.', 'widerrufsrecht-button' ),
+					'fileType'       => $is_german
+						? __( 'Dateityp nicht erlaubt.', 'widerrufsrecht-button' )
+						: __( 'Invalid file type.', 'widerrufsrecht-button' ),
+					'fileSize'       => $is_german
+						? __( 'Datei ist zu groß.', 'widerrufsrecht-button' )
+						: __( 'File is too large.', 'widerrufsrecht-button' ),
+					'uploadFailed'   => __( 'Upload failed. Please try again.', 'widerrufsrecht-button' ),
+					'required'       => __( 'This field is required.', 'widerrufsrecht-button' ),
+					'invalidEmail'   => __( 'Please enter a valid email address.', 'widerrufsrecht-button' ),
+				),
 				'strings'            => array(
-					'dragDropText'    => __( 'Drag and drop images here or click to select files', 'widerrufsrecht-button' ),
-					'addImageText'    => __( 'Add Image', 'widerrufsrecht-button' ),
-					'removeText'      => __( 'Remove', 'widerrufsrecht-button' ),
-					'fileTooBig'      => sprintf( __( 'File is too large. Maximum size: %d MB', 'widerrufsrecht-button' ), (int) ( $options['max_file_size_mb'] ?? 5 ) ),
-					'tooManyFiles'    => sprintf( __( 'Too many files. Maximum: %d files', 'widerrufsrecht-button' ), (int) ( $options['max_files'] ?? 3 ) ),
-					'invalidFileType' => __( 'Invalid file type. Only images are allowed.', 'widerrufsrecht-button' ),
-					'uploadError'     => __( 'Upload error occurred.', 'widerrufsrecht-button' ),
+					'addImage'       => __( 'Add Image', 'widerrufsrecht-button' ),
+					'dragDrop'       => __( 'Drag and drop images here or click to select', 'widerrufsrecht-button' ),
+					'removeImage'    => __( 'Remove image', 'widerrufsrecht-button' ),
+					'submitting'     => __( 'Submitting...', 'widerrufsrecht-button' ),
 				),
 			)
 		);
@@ -83,530 +82,387 @@ class FormRenderer {
 		}
 	}
 
-	/**
-	 * Generate secure withdrawal form URL with order ID and nonce
-	 */
-	public function get_withdrawal_form_url( int $order_id = 0 ): string {
-		$form_page = get_option( 'widerrufsrecht_form_page' );
-		if ( ! $form_page ) {
-			$form_page = home_url( '/' );
-		}
-
-		if ( $order_id > 0 ) {
-			$nonce = wp_create_nonce( 'widerruf_request_' . $order_id );
-			$url = add_query_arg(
-				array(
-					'order_id' => $order_id,
-					'_wpnonce' => $nonce,
-				),
-				$form_page
-			);
-		} else {
-			$url = $form_page;
-		}
-
-		return esc_url( $url );
-	}
-
 	public function render_form_shortcode( array $atts = array() ): string {
 		$this->enqueue_assets();
-
-		$atts = shortcode_atts(
-			array(
-				'show_title' => 'yes',
-			),
-			$atts,
-			'withdrawal_form'
-		);
-
-		ob_start();
-
+		
 		// Check for success message
 		if ( isset( $_GET['withdrawal_success'] ) && wp_verify_nonce( $_GET['_wpnonce'] ?? '', 'withdrawal_success' ) ) {
-			$this->render_success_message();
-			return ob_get_clean();
+			return $this->render_success_message();
 		}
 
 		$prefill_data = $this->get_prefill_data();
-		$verification_required = $this->requires_guest_verification( $prefill_data );
+		$show_guest_verification = $this->should_show_guest_verification( $prefill_data );
 
+		ob_start();
 		?>
-		<div class="widerrufsrecht-form-wrapper">
-			<?php if ( 'yes' === $atts['show_title'] ) : ?>
+		<div class="wr-form-container">
+			<div class="withdrawal-form-header">
 				<h2><?php esc_html_e( 'Withdrawal Request', 'widerrufsrecht-button' ); ?></h2>
-			<?php endif; ?>
+				<p><?php esc_html_e( 'Submit your withdrawal request with optional supporting documents.', 'widerrufsrecht-button' ); ?></p>
+			</div>
 
-			<?php $this->render_form( $prefill_data, $verification_required ); ?>
+			<form class="withdrawal-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" enctype="multipart/form-data">
+				<?php wp_nonce_field( 'widerruf_submit', 'widerruf_nonce' ); ?>
+				<input type="hidden" name="action" value="widerruf_submit">
+
+				<div class="form-messages" style="display: none;" role="alert"></div>
+
+				<?php if ( $show_guest_verification ) : ?>
+				<fieldset class="form-section guest-verification">
+					<legend><?php esc_html_e( 'Order Verification', 'widerrufsrecht-button' ); ?></legend>
+					<p class="form-description">
+						<?php esc_html_e( 'Please enter your order details to verify your identity.', 'widerrufsrecht-button' ); ?>
+					</p>
+					
+					<div class="wr-field">
+						<label for="guest_order_id">
+							<?php esc_html_e( 'Order Number', 'widerrufsrecht-button' ); ?>
+							<span class="required">*</span>
+						</label>
+						<input type="number" id="guest_order_id" name="guest_order_id" class="wr-input" required 
+							   value="<?php echo esc_attr( $prefill_data['order_id'] ?? '' ); ?>"
+							   placeholder="<?php esc_attr_e( 'Enter order number', 'widerrufsrecht-button' ); ?>"
+							   data-placeholder="<?php esc_attr_e( 'Enter order number', 'widerrufsrecht-button' ); ?>" />
+					</div>
+					<div class="wr-field">
+						<label for="guest_billing_email">
+							<?php esc_html_e( 'Billing Email', 'widerrufsrecht-button' ); ?>
+							<span class="required">*</span>
+						</label>
+						<input type="email" id="guest_billing_email" name="guest_billing_email" class="wr-input" required 
+							   placeholder="<?php esc_attr_e( 'Enter billing email', 'widerrufsrecht-button' ); ?>"
+							   data-placeholder="<?php esc_attr_e( 'Enter billing email', 'widerrufsrecht-button' ); ?>" />
+					</div>
+				</fieldset>
+				<?php endif; ?>
+
+				<fieldset class="form-section contact-info">
+					<legend><?php esc_html_e( 'Contact Information', 'widerrufsrecht-button' ); ?></legend>
+					
+					<div class="wr-field">
+						<label for="customer_name">
+							<?php esc_html_e( 'Full Name', 'widerrufsrecht-button' ); ?>
+							<span class="required">*</span>
+						</label>
+						<input type="text" id="customer_name" name="customer_name" class="wr-input" required 
+							   value="<?php echo esc_attr( $prefill_data['name'] ?? '' ); ?>"
+							   placeholder="<?php esc_attr_e( 'Enter your full name', 'widerrufsrecht-button' ); ?>"
+							   data-placeholder="<?php esc_attr_e( 'Enter your full name', 'widerrufsrecht-button' ); ?>" />
+					</div>
+					<div class="wr-field">
+						<label for="customer_email">
+							<?php esc_html_e( 'Email Address', 'widerrufsrecht-button' ); ?>
+							<span class="required">*</span>
+						</label>
+						<input type="email" id="customer_email" name="customer_email" class="wr-input" required 
+							   value="<?php echo esc_attr( $prefill_data['email'] ?? '' ); ?>"
+							   placeholder="<?php esc_attr_e( 'Enter your email address', 'widerrufsrecht-button' ); ?>"
+							   data-placeholder="<?php esc_attr_e( 'Enter your email address', 'widerrufsrecht-button' ); ?>" />
+					</div>
+				</fieldset>
+
+				<?php if ( ! empty( $prefill_data['order_id'] ) && ! $show_guest_verification ) : ?>
+				<input type="hidden" name="order_id" value="<?php echo esc_attr( $prefill_data['order_id'] ); ?>" />
+				
+				<fieldset class="form-section order-details">
+					<legend><?php esc_html_e( 'Order Details', 'widerrufsrecht-button' ); ?></legend>
+					<div class="order-summary">
+						<p><strong><?php esc_html_e( 'Order Number:', 'widerrufsrecht-button' ); ?></strong> #<?php echo esc_html( $prefill_data['order_id'] ); ?></p>
+						<?php if ( ! empty( $prefill_data['order_date'] ) ) : ?>
+						<p><strong><?php esc_html_e( 'Order Date:', 'widerrufsrecht-button' ); ?></strong> <?php echo esc_html( $prefill_data['order_date'] ); ?></p>
+						<?php endif; ?>
+					</div>
+				</fieldset>
+				<?php endif; ?>
+
+				<fieldset class="form-section withdrawal-reason">
+					<legend><?php esc_html_e( 'Withdrawal Reason', 'widerrufsrecht-button' ); ?></legend>
+					<div class="wr-field">
+						<label for="withdrawal_reason">
+							<?php esc_html_e( 'Reason (optional)', 'widerrufsrecht-button' ); ?>
+						</label>
+						<textarea id="withdrawal_reason" name="withdrawal_reason" class="wr-input" rows="4" 
+								  placeholder="<?php esc_attr_e( 'Please describe your reason for withdrawal...', 'widerrufsrecht-button' ); ?>"
+								  data-placeholder="<?php esc_attr_e( 'Please describe your reason for withdrawal...', 'widerrufsrecht-button' ); ?>"></textarea>
+					</div>
+				</fieldset>
+
+				<fieldset class="form-section file-uploads">
+					<legend><?php esc_html_e( 'Supporting Documents', 'widerrufsrecht-button' ); ?></legend>
+					<p class="form-description">
+						<?php printf( 
+							esc_html__( 'Upload up to %d images (max %dMB each) to support your withdrawal request.', 'widerrufsrecht-button' ),
+							(int) ( get_option( 'widerrufsrecht_button_options', array() )['max_files'] ?? 3 ),
+							(int) ( get_option( 'widerrufsrecht_button_options', array() )['max_file_size_mb'] ?? 5 )
+						); ?>
+					</p>
+					
+					<div class="wr-field">
+						<label for="wr_image_1" class="wr-upload-btn">
+							<?php esc_html_e( 'Upload Image 1', 'widerrufsrecht-button' ); ?>
+						</label>
+						<input type="file" id="wr_image_1" name="withdrawal_files[]" accept="image/*" style="position: absolute; left: -9999px;" />
+						<div class="wr-upload-preview" id="wr_preview_1"></div>
+					</div>
+					
+					<div class="wr-field">
+						<label for="wr_image_2" class="wr-upload-btn">
+							<?php esc_html_e( 'Upload Image 2', 'widerrufsrecht-button' ); ?>
+						</label>
+						<input type="file" id="wr_image_2" name="withdrawal_files[]" accept="image/*" style="position: absolute; left: -9999px;" />
+						<div class="wr-upload-preview" id="wr_preview_2"></div>
+					</div>
+					
+					<div class="wr-field">
+						<label for="wr_image_3" class="wr-upload-btn">
+							<?php esc_html_e( 'Upload Image 3', 'widerrufsrecht-button' ); ?>
+						</label>
+						<input type="file" id="wr_image_3" name="withdrawal_files[]" accept="image/*" style="position: absolute; left: -9999px;" />
+						<div class="wr-upload-preview" id="wr_preview_3"></div>
+					</div>
+					
+					<div id="file-requirements" class="file-requirements">
+						<?php
+						$options = get_option( 'widerrufsrecht_button_options', array() );
+						$allowed_mimes = $this->get_allowed_mimes( $options );
+						$allowed_types = array_map( function( $mime ) {
+							return strtoupper( str_replace( 'image/', '', $mime ) );
+						}, $allowed_mimes );
+						?>
+						<small>
+							<?php printf(
+								esc_html__( 'Supported formats: %s. Maximum size: %dMB per file.', 'widerrufsrecht-button' ),
+								implode( ', ', $allowed_types ),
+								(int) ( $options['max_file_size_mb'] ?? 5 )
+							); ?>
+						</small>
+					</div>
+				</fieldset>
+
+				<div class="form-submit">
+					<button type="submit" class="submit-button">
+						<?php esc_html_e( 'Submit Withdrawal Request', 'widerrufsrecht-button' ); ?>
+					</button>
+					<p class="submit-notice">
+						<small><?php esc_html_e( 'You will receive a confirmation email after submitting your request.', 'widerrufsrecht-button' ); ?></small>
+					</p>
+				</div>
+			</form>
 		</div>
 		<?php
-
 		return ob_get_clean();
 	}
 
 	private function get_prefill_data(): array {
 		$data = array(
-			'order_id'      => 0,
-			'name'          => '',
-			'email'         => '',
-			'verified'      => false,
-			'readonly_order' => false,
+			'name' => '',
+			'email' => '',
+			'order_id' => '',
+			'order_date' => '',
 		);
 
-		// Check for URL parameters with nonce
+		// Check for order_id and nonce in URL
 		$order_id = absint( $_GET['order_id'] ?? 0 );
-		$nonce = sanitize_text_field( $_GET['_wpnonce'] ?? '' );
+		$nonce = sanitize_text_field( $_GET['nonce'] ?? '' );
 
 		if ( $order_id && wp_verify_nonce( $nonce, 'widerruf_request_' . $order_id ) ) {
 			$order = wc_get_order( $order_id );
 			if ( $order ) {
-				$data['order_id'] = $order_id;
 				$data['name'] = $order->get_billing_first_name() . ' ' . $order->get_billing_last_name();
 				$data['email'] = $order->get_billing_email();
-				$data['verified'] = true;
-				$data['readonly_order'] = true;
+				$data['order_id'] = $order_id;
+				$data['order_date'] = $order->get_date_created()->date_i18n( get_option( 'date_format' ) );
 			}
-		}
-
-		// If logged in but no verified order, check if current user owns an order
-		if ( ! $data['verified'] && is_user_logged_in() ) {
-			$user = wp_get_current_user();
-			$data['name'] = $user->first_name . ' ' . $user->last_name;
-			$data['email'] = $user->user_email;
+		} elseif ( $order_id ) {
+			// Order ID provided but no valid nonce - will show guest verification
+			$data['order_id'] = $order_id;
 		}
 
 		return $data;
 	}
 
-	private function requires_guest_verification( array $prefill_data ): bool {
+	private function should_show_guest_verification( array $prefill_data ): bool {
 		$options = get_option( 'widerrufsrecht_button_options', array() );
-		$require_verification = ! empty( $options['require_guest_verification'] );
+		$require_guest_verification = $options['require_guest_verification'] ?? true;
 
-		return $require_verification && ! $prefill_data['verified'] && ! is_user_logged_in();
-	}
-
-	private function render_form( array $prefill_data, bool $verification_required ): void {
-		$form_action = admin_url( 'admin-post.php' );
-		$nonce = wp_create_nonce( 'widerruf_request' );
-
-		?>
-		<form id="widerrufsrecht-form" 
-			  class="widerrufsrecht-form" 
-			  method="post" 
-			  action="<?php echo esc_url( $form_action ); ?>" 
-			  enctype="multipart/form-data"
-			  novalidate>
-
-			<input type="hidden" name="action" value="widerruf_submit">
-			<input type="hidden" name="_wpnonce" value="<?php echo esc_attr( $nonce ); ?>">
-			
-			<?php if ( $prefill_data['readonly_order'] ) : ?>
-				<input type="hidden" name="verified_order" value="<?php echo esc_attr( $prefill_data['order_id'] ); ?>">
-			<?php endif; ?>
-
-			<div class="form-errors" id="form-errors" role="alert" style="display: none;">
-				<h3><?php esc_html_e( 'Please correct the following errors:', 'widerrufsrecht-button' ); ?></h3>
-				<ul></ul>
-			</div>
-
-			<?php if ( $verification_required ) : ?>
-				<fieldset class="verification-section">
-					<legend><?php esc_html_e( 'Order Verification', 'widerrufsrecht-button' ); ?></legend>
-					<p class="description">
-						<?php esc_html_e( 'Please provide your order details to verify your identity.', 'widerrufsrecht-button' ); ?>
-					</p>
-
-					<div class="form-row">
-						<label for="verify_order_id">
-							<?php esc_html_e( 'Order Number', 'widerrufsrecht-button' ); ?> <span class="required">*</span>
-						</label>
-						<input type="text" 
-							   id="verify_order_id" 
-							   name="verify_order_id" 
-							   required 
-							   aria-describedby="verify_order_id_help">
-						<p id="verify_order_id_help" class="help-text">
-							<?php esc_html_e( 'Enter your order number without the # symbol.', 'widerrufsrecht-button' ); ?>
-						</p>
-					</div>
-
-					<div class="form-row">
-						<label for="verify_billing_email">
-							<?php esc_html_e( 'Billing Email', 'widerrufsrecht-button' ); ?> <span class="required">*</span>
-						</label>
-						<input type="email" 
-							   id="verify_billing_email" 
-							   name="verify_billing_email" 
-							   required 
-							   aria-describedby="verify_billing_email_help">
-						<p id="verify_billing_email_help" class="help-text">
-							<?php esc_html_e( 'Enter the email address used for billing in your order.', 'widerrufsrecht-button' ); ?>
-						</p>
-					</div>
-				</fieldset>
-			<?php endif; ?>
-
-			<fieldset class="contact-section">
-				<legend><?php esc_html_e( 'Contact Information', 'widerrufsrecht-button' ); ?></legend>
-
-				<div class="form-row">
-					<label for="customer_name">
-						<?php esc_html_e( 'Full Name', 'widerrufsrecht-button' ); ?> <span class="required">*</span>
-					</label>
-					<input type="text" 
-						   id="customer_name" 
-						   name="customer_name" 
-						   value="<?php echo esc_attr( $prefill_data['name'] ); ?>" 
-						   required>
-				</div>
-
-				<div class="form-row">
-					<label for="customer_email">
-						<?php esc_html_e( 'Email Address', 'widerrufsrecht-button' ); ?> <span class="required">*</span>
-					</label>
-					<input type="email" 
-						   id="customer_email" 
-						   name="customer_email" 
-						   value="<?php echo esc_attr( $prefill_data['email'] ); ?>" 
-						   required>
-				</div>
-
-				<?php if ( ! $verification_required && ! $prefill_data['readonly_order'] ) : ?>
-					<div class="form-row">
-						<label for="order_id">
-							<?php esc_html_e( 'Order Number (optional)', 'widerrufsrecht-button' ); ?>
-						</label>
-						<input type="text" 
-							   id="order_id" 
-							   name="order_id" 
-							   value="<?php echo esc_attr( $prefill_data['order_id'] ); ?>"
-							   <?php echo $prefill_data['readonly_order'] ? 'readonly' : ''; ?>>
-					</div>
-				<?php endif; ?>
-			</fieldset>
-
-			<fieldset class="details-section">
-				<legend><?php esc_html_e( 'Withdrawal Details', 'widerrufsrecht-button' ); ?></legend>
-
-				<div class="form-row">
-					<label for="reason">
-						<?php esc_html_e( 'Reason for Withdrawal (optional)', 'widerrufsrecht-button' ); ?>
-					</label>
-					<textarea id="reason" 
-							  name="reason" 
-							  rows="4" 
-							  aria-describedby="reason_help"></textarea>
-					<p id="reason_help" class="help-text">
-						<?php esc_html_e( 'Please provide any additional details about your withdrawal request.', 'widerrufsrecht-button' ); ?>
-					</p>
-				</div>
-
-				<div class="form-row">
-					<fieldset class="file-upload-section">
-						<legend><?php esc_html_e( 'Supporting Documents (optional)', 'widerrufsrecht-button' ); ?></legend>
-						<div id="file-upload-area" class="file-upload-area" role="button" tabindex="0" aria-describedby="file_upload_help">
-							<div class="upload-prompt">
-								<span class="upload-icon">📎</span>
-								<p class="upload-text"><?php esc_html_e( 'Drag and drop images here or click to select files', 'widerrufsrecht-button' ); ?></p>
-								<button type="button" class="upload-button"><?php esc_html_e( 'Add Images', 'widerrufsrecht-button' ); ?></button>
-							</div>
-						</div>
-						<input type="file" 
-							   id="file-input" 
-							   name="attachments[]" 
-							   multiple 
-							   accept="<?php echo esc_attr( implode( ',', $this->get_allowed_mime_types() ) ); ?>"
-							   style="display: none;">
-						<div id="file-previews" class="file-previews"></div>
-						<p id="file_upload_help" class="help-text">
-							<?php
-							$options = get_option( 'widerrufsrecht_button_options', array() );
-							$max_files = (int) ( $options['max_files'] ?? 3 );
-							$max_size = (int) ( $options['max_file_size_mb'] ?? 5 );
-							printf(
-								esc_html__( 'Maximum %1$d images, %2$d MB each. Allowed formats: JPG, PNG, WebP.', 'widerrufsrecht-button' ),
-								$max_files,
-								$max_size
-							);
-							?>
-						</p>
-					</fieldset>
-				</div>
-			</fieldset>
-
-			<div class="form-actions">
-				<button type="submit" class="submit-button" id="submit-button">
-					<?php
-					$options = get_option( 'widerrufsrecht_button_options', array() );
-					echo esc_html( $options['button_label'] ?? __( 'Submit Withdrawal Request', 'widerrufsrecht-button' ) );
-					?>
-				</button>
-				<div class="loading-indicator" id="loading-indicator" style="display: none;">
-					<span class="spinner"></span>
-					<?php esc_html_e( 'Processing your request...', 'widerrufsrecht-button' ); ?>
-				</div>
-			</div>
-		</form>
-		<?php
-	}
-
-	private function render_success_message(): void {
-		$request_id = sanitize_text_field( $_GET['request_id'] ?? '' );
-		$timestamp = sanitize_text_field( $_GET['timestamp'] ?? '' );
-		
-		?>
-		<div class="widerrufsrecht-success">
-			<div class="success-icon">✓</div>
-			<h2><?php esc_html_e( 'Withdrawal Request Submitted Successfully', 'widerrufsrecht-button' ); ?></h2>
-			<p><?php esc_html_e( 'Your withdrawal request has been received and will be processed according to our terms and conditions.', 'widerrufsrecht-button' ); ?></p>
-			
-			<?php if ( $request_id ) : ?>
-				<div class="request-details">
-					<p><strong><?php esc_html_e( 'Request ID:', 'widerrufsrecht-button' ); ?></strong> <?php echo esc_html( $request_id ); ?></p>
-					<?php if ( $timestamp ) : ?>
-						<p><strong><?php esc_html_e( 'Submitted at:', 'widerrufsrecht-button' ); ?></strong> <?php echo esc_html( $timestamp ); ?></p>
-					<?php endif; ?>
-				</div>
-			<?php endif; ?>
-
-			<div class="next-steps">
-				<h3><?php esc_html_e( 'What happens next?', 'widerrufsrecht-button' ); ?></h3>
-				<ul>
-					<li><?php esc_html_e( 'You will receive an acknowledgement email shortly.', 'widerrufsrecht-button' ); ?></li>
-					<li><?php esc_html_e( 'We will review your request within 1-2 business days.', 'widerrufsrecht-button' ); ?></li>
-					<li><?php esc_html_e( 'Further instructions will be sent to your email address.', 'widerrufsrecht-button' ); ?></li>
-				</ul>
-			</div>
-		</div>
-		<?php
+		// Show guest verification if:
+		// 1. It's enabled in settings AND
+		// 2. We have an order_id but no pre-filled name (no valid nonce)
+		return $require_guest_verification && ! empty( $prefill_data['order_id'] ) && empty( $prefill_data['name'] );
 	}
 
 	public function handle_form_submission(): void {
 		// Verify nonce
-		if ( ! wp_verify_nonce( $_POST['_wpnonce'] ?? '', 'widerruf_request' ) ) {
-			wp_die( esc_html__( 'Security verification failed.', 'widerrufsrecht-button' ) );
+		if ( ! wp_verify_nonce( $_POST['widerruf_nonce'] ?? '', 'widerruf_submit' ) ) {
+			wp_die( esc_html__( 'Security check failed.', 'widerrufsrecht-button' ), 400 );
 		}
 
 		// Rate limiting
-		if ( ! $this->check_rate_limit() ) {
-			wp_die( esc_html__( 'Too many requests. Please try again later.', 'widerrufsrecht-button' ) );
-		}
-
-		// Process the form data
-		$submission_data = $this->process_form_data( $_POST, $_FILES );
-		
-		if ( is_wp_error( $submission_data ) ) {
-			wp_die( esc_html( $submission_data->get_error_message() ) );
-		}
-
-		// Create log entry
-		$log_entry = $this->create_log_entry( $submission_data );
-
-		// Send acknowledgement email if enabled
-		$email_sent = $this->send_acknowledgement_email( $log_entry );
-		$log_entry['sent_ok'] = $email_sent;
-
-		// Save to log
-		$this->save_to_log( $log_entry );
-
-		// Redirect to success page
-		$this->redirect_to_success( $log_entry );
-	}
-
-	private function get_allowed_mime_types( array $options = null ): array {
-		if ( null === $options ) {
-			$options = get_option( 'widerrufsrecht_button_options', array() );
-		}
-		
-		$allowed = $options['allowed_mime'] ?? 'image/jpeg,image/png,image/webp';
-		return array_map( 'trim', explode( ',', $allowed ) );
-	}
-
-	private function check_rate_limit(): bool {
 		$ip = $this->get_client_ip();
-		$key = 'widerrufsrecht_rate_limit_' . md5( $ip );
-		$attempts = get_transient( $key );
-		
-		if ( false === $attempts ) {
-			set_transient( $key, 1, 10 * MINUTE_IN_SECONDS );
-			return true;
+		$rate_key = 'withdrawal_rate_' . md5( $ip );
+		$submissions = get_transient( $rate_key ) ?: 0;
+
+		if ( $submissions >= 3 ) {
+			wp_die( esc_html__( 'Too many submissions. Please try again in 10 minutes.', 'widerrufsrecht-button' ), 429 );
 		}
-		
-		if ( $attempts >= 3 ) {
-			return false;
+
+		try {
+			$submission_data = $this->validate_and_sanitize_submission( $_POST );
+			$attachment_ids = $this->process_file_uploads( $_FILES );
+
+			// Create log entry
+			$log_entry = array(
+				'id'             => wp_generate_uuid4(),
+				'ts'             => current_time( 'mysql' ),
+				'name'           => $submission_data['name'],
+				'email'          => $submission_data['email'],
+				'order_id'       => $submission_data['order_id'],
+				'reason'         => $submission_data['reason'],
+				'channel'        => 'online_form',
+				'ip'             => $ip,
+				'attachment_ids' => $attachment_ids,
+				'sent_ok'        => false,
+			);
+
+			// Send acknowledgement email
+			$acknowledgement = new \DKT\Widerrufsrecht\Emails\Acknowledgement();
+			$email_sent = $acknowledgement->send_acknowledgement(
+				$submission_data['email'],
+				$submission_data['order_id'],
+				$submission_data['name'],
+				$submission_data['email'],
+				$log_entry['ts'],
+				$attachment_ids
+			);
+
+			$log_entry['sent_ok'] = $email_sent;
+
+			// Save to log
+			$this->save_to_log( $log_entry );
+
+			// Update rate limit
+			set_transient( $rate_key, $submissions + 1, 10 * MINUTE_IN_SECONDS );
+
+			// Redirect to success
+			$this->redirect_to_success( $log_entry );
+
+		} catch ( \Exception $e ) {
+			error_log( 'Withdrawal form error: ' . $e->getMessage() );
+			wp_die( esc_html__( 'An error occurred. Please try again.', 'widerrufsrecht-button' ), 500 );
 		}
-		
-		set_transient( $key, $attempts + 1, 10 * MINUTE_IN_SECONDS );
-		return true;
 	}
 
-	private function get_client_ip(): string {
-		if ( function_exists( 'wc_get_customer_ip_address' ) ) {
-			return wc_get_customer_ip_address();
-		}
-		return $_SERVER['REMOTE_ADDR'] ?? '';
-	}
-
-	private function process_form_data( array $post_data, array $files ): array|\WP_Error {
+	private function validate_and_sanitize_submission( array $post_data ): array {
 		$data = array();
 
-		// Sanitize basic fields
+		// Basic fields
 		$data['name'] = sanitize_text_field( $post_data['customer_name'] ?? '' );
 		$data['email'] = sanitize_email( $post_data['customer_email'] ?? '' );
-		$data['reason'] = sanitize_textarea_field( $post_data['reason'] ?? '' );
+		$data['reason'] = sanitize_textarea_field( $post_data['withdrawal_reason'] ?? '' );
+		$data['order_id'] = absint( $post_data['order_id'] ?? $post_data['guest_order_id'] ?? 0 );
 
-		// Validate required fields
-		if ( empty( $data['name'] ) || empty( $data['email'] ) ) {
-			return new \WP_Error( 'missing_required', __( 'Name and email are required.', 'widerrufsrecht-button' ) );
+		// Validation
+		if ( empty( $data['name'] ) ) {
+			throw new \InvalidArgumentException( __( 'Name is required.', 'widerrufsrecht-button' ) );
 		}
 
 		if ( ! is_email( $data['email'] ) ) {
-			return new \WP_Error( 'invalid_email', __( 'Please enter a valid email address.', 'widerrufsrecht-button' ) );
+			throw new \InvalidArgumentException( __( 'Valid email is required.', 'widerrufsrecht-button' ) );
 		}
 
-		// Handle order verification
-		$data['order_id'] = $this->verify_order_access( $post_data );
-
-		// Process file uploads
-		$data['attachment_ids'] = $this->process_file_uploads( $files );
+		// Guest verification if needed
+		if ( ! empty( $post_data['guest_order_id'] ) && ! empty( $post_data['guest_billing_email'] ) ) {
+			$guest_email = sanitize_email( $post_data['guest_billing_email'] );
+			$order = wc_get_order( $data['order_id'] );
+			
+			if ( ! $order || $order->get_billing_email() !== $guest_email ) {
+				throw new \InvalidArgumentException( __( 'Order verification failed.', 'widerrufsrecht-button' ) );
+			}
+		}
 
 		return $data;
 	}
 
-	private function verify_order_access( array $post_data ): int {
-		// If verified order from URL
-		if ( ! empty( $post_data['verified_order'] ) ) {
-			return absint( $post_data['verified_order'] );
-		}
-
-		// Guest verification required
-		if ( ! empty( $post_data['verify_order_id'] ) && ! empty( $post_data['verify_billing_email'] ) ) {
-			$order_id = absint( $post_data['verify_order_id'] );
-			$billing_email = sanitize_email( $post_data['verify_billing_email'] );
-			
-			$order = wc_get_order( $order_id );
-			if ( $order && $order->get_billing_email() === $billing_email ) {
-				return $order_id;
-			}
-		}
-
-		// Optional order ID (no verification)
-		if ( ! empty( $post_data['order_id'] ) ) {
-			return absint( $post_data['order_id'] );
-		}
-
-		return 0;
-	}
-
 	private function process_file_uploads( array $files ): array {
-		if ( empty( $files['attachments'] ) ) {
-			return array();
+		$attachment_ids = array();
+		
+		if ( empty( $files['withdrawal_files'] ) || ! is_array( $files['withdrawal_files']['name'] ) ) {
+			return $attachment_ids;
 		}
 
 		$options = get_option( 'widerrufsrecht_button_options', array() );
 		$max_files = (int) ( $options['max_files'] ?? 3 );
-		$max_size = (int) ( $options['max_file_size_mb'] ?? 5 ) * 1024 * 1024; // Convert to bytes
-		$allowed_types = $this->get_allowed_mime_types( $options );
-		
-		$attachment_ids = array();
-		$upload_files = $files['attachments'];
-		
-		// Normalize file array structure
-		if ( ! is_array( $upload_files['name'] ) ) {
-			$upload_files = array(
-				'name'     => array( $upload_files['name'] ),
-				'type'     => array( $upload_files['type'] ),
-				'tmp_name' => array( $upload_files['tmp_name'] ),
-				'error'    => array( $upload_files['error'] ),
-				'size'     => array( $upload_files['size'] ),
-			);
-		}
+		$max_size = (int) ( $options['max_file_size_mb'] ?? 5 ) * 1024 * 1024;
+		$allowed_mimes = $this->get_allowed_mimes( $options );
 
-		$file_count = count( array_filter( $upload_files['name'] ) );
+		require_once ABSPATH . 'wp-admin/includes/image.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/media.php';
+
+		$file_count = count( array_filter( $files['withdrawal_files']['name'] ) );
 		if ( $file_count > $max_files ) {
-			return array(); // Skip all files if too many
+			throw new \InvalidArgumentException( sprintf( 
+				__( 'Maximum %d files allowed.', 'widerrufsrecht-button' ), 
+				$max_files 
+			) );
 		}
 
-		foreach ( $upload_files['name'] as $key => $name ) {
-			if ( empty( $name ) || $upload_files['error'][ $key ] !== UPLOAD_ERR_OK ) {
+		foreach ( $files['withdrawal_files']['name'] as $key => $name ) {
+			if ( empty( $name ) || $files['withdrawal_files']['error'][$key] !== UPLOAD_ERR_OK ) {
 				continue;
 			}
 
 			// Validate file size
-			if ( $upload_files['size'][ $key ] > $max_size ) {
-				continue;
+			if ( $files['withdrawal_files']['size'][$key] > $max_size ) {
+				throw new \InvalidArgumentException( __( 'File is too large.', 'widerrufsrecht-button' ) );
 			}
 
 			// Validate file type
 			$file_type = wp_check_filetype( $name );
-			if ( ! in_array( $file_type['type'], $allowed_types, true ) ) {
-				continue;
+			if ( ! in_array( $file_type['type'], $allowed_mimes, true ) ) {
+				throw new \InvalidArgumentException( __( 'Invalid file type.', 'widerrufsrecht-button' ) );
 			}
 
-			// Upload file
-			$upload = wp_handle_upload(
-				array(
-					'name'     => $upload_files['name'][ $key ],
-					'type'     => $upload_files['type'][ $key ],
-					'tmp_name' => $upload_files['tmp_name'][ $key ],
-					'error'    => $upload_files['error'][ $key ],
-					'size'     => $upload_files['size'][ $key ],
-				),
-				array( 'test_form' => false )
+			// Process upload
+			$file_array = array(
+				'name'     => $files['withdrawal_files']['name'][$key],
+				'type'     => $files['withdrawal_files']['type'][$key],
+				'tmp_name' => $files['withdrawal_files']['tmp_name'][$key],
+				'error'    => $files['withdrawal_files']['error'][$key],
+				'size'     => $files['withdrawal_files']['size'][$key],
 			);
 
-			if ( ! isset( $upload['error'] ) ) {
-				$attachment_id = wp_insert_attachment(
-					array(
-						'post_mime_type' => $upload['type'],
-						'post_title'     => sanitize_file_name( $name ),
-						'post_content'   => '',
-						'post_status'    => 'inherit',
-					),
-					$upload['file']
-				);
+			$upload = wp_handle_upload( $file_array, array( 'test_form' => false ) );
+			
+			if ( isset( $upload['error'] ) ) {
+				throw new \InvalidArgumentException( $upload['error'] );
+			}
 
-				if ( $attachment_id ) {
-					require_once ABSPATH . 'wp-admin/includes/image.php';
-					wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $upload['file'] ) );
-					$attachment_ids[] = $attachment_id;
-				}
+			$attachment_id = wp_insert_attachment(
+				array(
+					'guid'           => $upload['url'],
+					'post_mime_type' => $upload['type'],
+					'post_title'     => sanitize_file_name( $name ),
+					'post_content'   => '',
+					'post_status'    => 'inherit',
+				),
+				$upload['file']
+			);
+
+			if ( $attachment_id ) {
+				wp_update_attachment_metadata( $attachment_id, wp_generate_attachment_metadata( $attachment_id, $upload['file'] ) );
+				$attachment_ids[] = $attachment_id;
 			}
 		}
 
 		return $attachment_ids;
 	}
 
-	private function create_log_entry( array $submission_data ): array {
-		return array(
-			'id'             => wp_generate_uuid4(),
-			'ts'             => current_time( 'mysql' ),
-			'name'           => $submission_data['name'],
-			'email'          => $submission_data['email'],
-			'order_id'       => $submission_data['order_id'],
-			'reason'         => $submission_data['reason'],
-			'channel'        => 'online_form',
-			'ip'             => $this->get_client_ip(),
-			'attachment_ids' => $submission_data['attachment_ids'],
-			'sent_ok'        => false, // Will be updated after email attempt
-		);
-	}
-
-	private function send_acknowledgement_email( array $log_entry ): bool {
-		$acknowledgement = new \DKT\Widerrufsrecht\Emails\Acknowledgement();
-		return $acknowledgement->send_acknowledgement( 
-			$log_entry['email'], 
-			$log_entry['order_id'], 
-			$log_entry['name'], 
-			$log_entry['email'], 
-			$log_entry['ts'],
-			$log_entry['attachment_ids']
-		);
-	}
-
 	private function save_to_log( array $log_entry ): void {
 		$log = get_option( 'widerrufsrecht_button_log', array() );
 		$log[] = $log_entry;
 
+		// Keep only last 10,000 entries
 		if ( count( $log ) > 10000 ) {
 			$log = array_slice( $log, -10000 );
 		}
@@ -629,54 +485,76 @@ class FormRenderer {
 		exit;
 	}
 
+	private function render_success_message(): string {
+		$request_id = sanitize_text_field( $_GET['request_id'] ?? '' );
+		$timestamp = sanitize_text_field( $_GET['timestamp'] ?? '' );
+
+		ob_start();
+		?>
+		<div class="wr-form-container success">
+			<div class="success-message">
+				<div class="success-icon" aria-hidden="true">✓</div>
+				<h2><?php esc_html_e( 'Withdrawal Request Submitted', 'widerrufsrecht-button' ); ?></h2>
+				<p><?php esc_html_e( 'Your withdrawal request has been successfully submitted. You will receive a confirmation email shortly.', 'widerrufsrecht-button' ); ?></p>
+				
+				<?php if ( $request_id ) : ?>
+				<div class="request-details">
+					<p><strong><?php esc_html_e( 'Request ID:', 'widerrufsrecht-button' ); ?></strong> <code><?php echo esc_html( $request_id ); ?></code></p>
+					<?php if ( $timestamp ) : ?>
+					<p><strong><?php esc_html_e( 'Submitted:', 'widerrufsrecht-button' ); ?></strong> <?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), strtotime( $timestamp ) ) ); ?></p>
+					<?php endif; ?>
+				</div>
+				<?php endif; ?>
+			</div>
+		</div>
+		<?php
+		return ob_get_clean();
+	}
+
+	private function get_allowed_mimes( array $options ): array {
+		$default_mimes = array( 'image/jpeg', 'image/png', 'image/webp' );
+		
+		if ( isset( $options['allowed_mime'] ) && is_string( $options['allowed_mime'] ) ) {
+			$mimes = array_map( 'trim', explode( ',', $options['allowed_mime'] ) );
+			return array_filter( $mimes );
+		}
+
+		return $default_mimes;
+	}
+
+	private function get_client_ip(): string {
+		if ( function_exists( 'wc_get_customer_ip_address' ) ) {
+			return wc_get_customer_ip_address();
+		}
+		return $_SERVER['REMOTE_ADDR'] ?? '';
+	}
+
 	/**
-	 * Handle AJAX form submission
+	 * Generate secure withdrawal URL
 	 */
-	public function handle_ajax_submission(): void {
-		// Verify nonce
-		if ( ! check_ajax_referer( 'widerruf_form_submit', 'nonce', false ) ) {
-			wp_send_json_error( array( 'message' => __( 'Security check failed.', 'widerrufsrecht-button' ) ) );
-		}
-
-		// Rate limiting
-		$ip = $this->get_client_ip();
-		$rate_key = 'withdrawal_rate_' . md5( $ip );
-		$attempts = get_transient( $rate_key ) ?: 0;
-
-		if ( $attempts >= 5 ) {
-			wp_send_json_error( array( 'message' => __( 'Too many requests. Please try again later.', 'widerrufsrecht-button' ) ) );
-		}
-
-		// Process the submission
-		try {
-			$submission_data = $this->validate_form_data( $_POST );
-			$submission_data['attachment_ids'] = $this->process_file_uploads( $_FILES );
-
-			$log_entry = $this->create_log_entry( $submission_data );
-			$email_sent = $this->send_acknowledgement_email( $log_entry );
-			
-			$log_entry['sent_ok'] = $email_sent;
-			$this->save_to_log( $log_entry );
-
-			// Update rate limiting
-			set_transient( $rate_key, $attempts + 1, HOUR_IN_SECONDS );
-
-			wp_send_json_success( array(
-				'message' => sprintf(
-					__( 'Your withdrawal request has been submitted successfully. Request ID: %s', 'widerrufsrecht-button' ),
-					$log_entry['id']
+	public static function get_withdrawal_url( int $order_id ): string {
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$page_id = $options['form_page_id'] ?? 0;
+		
+		if ( $page_id && get_post_status( $page_id ) === 'publish' ) {
+			$nonce = wp_create_nonce( 'widerruf_request_' . $order_id );
+			return add_query_arg(
+				array(
+					'order_id' => $order_id,
+					'nonce'    => $nonce,
 				),
-				'request_id' => $log_entry['id'],
-				'timestamp' => $log_entry['ts']
-			) );
-
-		} catch ( \Exception $e ) {
-			// Log the error
-			error_log( 'Withdrawal form submission error: ' . $e->getMessage() );
-			
-			wp_send_json_error( array( 
-				'message' => __( 'An error occurred while processing your request. Please try again.', 'widerrufsrecht-button' )
-			) );
+				get_permalink( $page_id )
+			);
 		}
+
+		// Fallback to current page
+		$nonce = wp_create_nonce( 'widerruf_request_' . $order_id );
+		return add_query_arg(
+			array(
+				'order_id' => $order_id,
+				'nonce'    => $nonce,
+			),
+			home_url( '/widerruf/' )
+		);
 	}
 }

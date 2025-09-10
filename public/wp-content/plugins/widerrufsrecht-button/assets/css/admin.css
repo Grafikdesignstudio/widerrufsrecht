@@ -21,6 +21,7 @@
     border-bottom: 1px solid #e1e1e1;
     padding-bottom: 10px;
     margin-bottom: 20px;
+    color: #23282d;
 }
 
 .widerrufsrecht-admin .privacy-info {
@@ -28,22 +29,46 @@
     padding: 20px;
     border-left: 4px solid #0073aa;
     margin-bottom: 20px;
+    border-radius: 4px;
 }
 
 .widerrufsrecht-admin .privacy-info h4 {
     margin-top: 0;
     color: #0073aa;
+    font-size: 1.1em;
+}
+
+.widerrufsrecht-admin .privacy-info ul {
+    margin-left: 20px;
+}
+
+.widerrufsrecht-admin .privacy-info li {
+    margin-bottom: 0.5em;
 }
 
 .widerrufsrecht-admin .email-types {
     background: #f9f9f9;
-    padding: 10px 15px;
+    padding: 15px;
     border-radius: 4px;
+    border: 1px solid #e5e5e5;
 }
 
 .widerrufsrecht-admin .form-table th {
     width: 200px;
     font-weight: 600;
+    vertical-align: top;
+    padding-top: 15px;
+}
+
+.widerrufsrecht-admin .form-table td {
+    padding-top: 15px;
+    vertical-align: top;
+}
+
+.widerrufsrecht-admin .form-table .description {
+    margin-top: 5px;
+    color: #666;
+    font-style: italic;
 }
 
 .widerrufsrecht-admin .wp-list-table th,
@@ -58,6 +83,102 @@
 .widerrufsrecht-admin .wp-list-table .column-status {
     width: 100px;
     text-align: center;
+}
+
+.widerrufsrecht-admin .log-status-success {
+    color: #46b450;
+    font-weight: bold;
+}
+
+.widerrufsrecht-admin .log-status-failed {
+    color: #dc3232;
+    font-weight: bold;
+}
+
+.widerrufsrecht-admin .log-actions {
+    margin-top: 20px;
+}
+
+.widerrufsrecht-admin .log-export-button {
+    margin-right: 10px;
+}
+
+.widerrufsrecht-admin .shortcode-example {
+    background: #f0f0f1;
+    padding: 15px;
+    border-radius: 4px;
+    margin: 15px 0;
+    font-family: monospace;
+    border-left: 4px solid #0073aa;
+}
+
+.widerrufsrecht-admin .shortcode-example code {
+    background: transparent;
+    padding: 0;
+    color: #d63384;
+    font-weight: bold;
+}
+
+.widerrufsrecht-admin .feature-highlight {
+    background: #e7f3ff;
+    border: 1px solid #b3d9ff;
+    border-radius: 4px;
+    padding: 15px;
+    margin: 15px 0;
+}
+
+.widerrufsrecht-admin .feature-highlight h4 {
+    margin-top: 0;
+    color: #0073aa;
+}
+
+.widerrufsrecht-admin .setting-group {
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.widerrufsrecht-admin .setting-group:last-child {
+    border-bottom: none;
+}
+
+.widerrufsrecht-admin .setting-group h4 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #23282d;
+    font-size: 1.1em;
+}
+
+/* Form validation styles */
+.widerrufsrecht-admin .form-invalid {
+    border-color: #dc3232 !important;
+    box-shadow: 0 0 2px rgba(220, 50, 50, 0.5);
+}
+
+.widerrufsrecht-admin .validation-message {
+    color: #dc3232;
+    font-size: 12px;
+    margin-top: 5px;
+    display: block;
+}
+
+/* Loading states */
+.widerrufsrecht-admin .button.loading::after {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    border-top-color: transparent;
+    animation: spin 0.8s linear infinite;
+    margin-left: 8px;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* Responsive adjustments */
@@ -89,5 +210,49 @@
         border-bottom: none;
         font-weight: 600;
         margin-bottom: 5px;
+    }
+    
+    .widerrufsrecht-admin .wp-list-table {
+        font-size: 14px;
+    }
+    
+    .widerrufsrecht-admin .wp-list-table th,
+    .widerrufsrecht-admin .wp-list-table td {
+        padding: 8px 5px;
+    }
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+    .widerrufsrecht-admin .privacy-info {
+        background: #2c3338;
+        border-color: #72aee6;
+        color: #e2e4e7;
+    }
+    
+    .widerrufsrecht-admin .privacy-info h4 {
+        color: #72aee6;
+    }
+    
+    .widerrufsrecht-admin .email-types {
+        background: #2c3338;
+        border-color: #5a6068;
+        color: #e2e4e7;
+    }
+    
+    .widerrufsrecht-admin .shortcode-example {
+        background: #2c3338;
+        border-color: #72aee6;
+        color: #e2e4e7;
+    }
+    
+    .widerrufsrecht-admin .feature-highlight {
+        background: #2c3338;
+        border-color: #72aee6;
+        color: #e2e4e7;
+    }
+    
+    .widerrufsrecht-admin .feature-highlight h4 {
+        color: #72aee6;
     }
 }

@@ -30,9 +30,20 @@ class Acknowledgement {
 			return false;
 		}
 
-		$subject  = $this->get_subject( $options );
-		$html_body = $this->get_html_body( $options, $name, $order_id, $timestamp );
-		$text_body = $this->get_text_body( $options, $name, $order_id, $timestamp );
+		// Determine whether to attach files or list them in the email body
+		$should_attach_files = ! empty( $options['email_attach_uploads'] ) && ! empty( $attachment_ids );
+		$attachments = array();
+		$file_list = array();
+
+		if ( ! empty( $attachment_ids ) ) {
+			$attachment_data = $this->process_attachments( $attachment_ids, $should_attach_files );
+			$attachments = $attachment_data['attachments'];
+			$file_list = $attachment_data['file_list'];
+		}
+
+		$subject   = $this->get_subject( $options );
+		$html_body = $this->get_html_body( $options, $name, $order_id, $timestamp, $file_list );
+		$text_body = $this->get_text_body( $options, $name, $order_id, $timestamp, $file_list );
 
 		$from_name  = $options['email_from_name'] ?? get_option( 'blogname' );
 		$from_email = $options['email_from_address'] ?? get_option( 'admin_email' );
@@ -42,10 +53,8 @@ class Acknowledgement {
 			'Reply-To: ' . $from_email,
 		);
 
-		// If we have attachments, use wp_mail with attachments array
-		if ( ! empty( $attachment_ids ) ) {
-			$attachments = $this->get_attachment_paths( $attachment_ids );
-			
+		// If we have attachments to include, use wp_mail with attachments array
+		if ( ! empty( $attachments ) ) {
 			// Use wp_mail with attachments - it will handle multipart automatically
 			add_filter( 'wp_mail_content_type', array( $this, 'set_html_mail_content_type' ) );
 			$sent = wp_mail( $to, $subject, $html_body, $headers, $attachments );
@@ -79,31 +88,50 @@ class Acknowledgement {
 	/**
 	 * Get HTML email body with variable substitution
 	 */
-	private function get_html_body( array $options, string $name, int $order_id, string $timestamp ): string {
+	private function get_html_body( array $options, string $name, int $order_id, string $timestamp, array $file_list = array() ): string {
 		$template = $options['acknowledgement_html'] ?? $this->get_default_html_template();
 		
-		return $this->replace_variables( $template, $name, $order_id, $timestamp );
+		return $this->replace_variables( $template, $name, $order_id, $timestamp, $file_list );
 	}
 
 	/**
 	 * Get plain text email body with variable substitution
 	 */
-	private function get_text_body( array $options, string $name, int $order_id, string $timestamp ): string {
+	private function get_text_body( array $options, string $name, int $order_id, string $timestamp, array $file_list = array() ): string {
 		$template = $options['acknowledgement_text'] ?? $this->get_default_text_template();
 		
-		return $this->replace_variables( $template, $name, $order_id, $timestamp );
+		return $this->replace_variables( $template, $name, $order_id, $timestamp, $file_list );
 	}
 
 	/**
 	 * Replace template variables
 	 */
-	private function replace_variables( string $template, string $name, int $order_id, string $timestamp ): string {
+	private function replace_variables( string $template, string $name, int $order_id, string $timestamp, array $file_list = array() ): string {
+		$file_list_html = '';
+		$file_list_text = '';
+
+		if ( ! empty( $file_list ) ) {
+			$file_list_html = '<div style="background: #f8f9fa; padding: 15px; border-radius: 4px; margin: 20px 0;">';
+			$file_list_html .= '<p style="margin: 0 0 10px; font-weight: bold;">' . esc_html__( 'Uploaded Files:', 'widerrufsrecht-button' ) . '</p>';
+			$file_list_html .= '<ul style="margin: 0; padding-left: 20px;">';
+			foreach ( $file_list as $file_info ) {
+				$file_list_html .= '<li>' . esc_html( $file_info['name'] ) . ' (' . esc_html( $file_info['size'] ) . ')</li>';
+			}
+			$file_list_html .= '</ul></div>';
+
+			$file_list_text = "\n" . __( 'Uploaded Files:', 'widerrufsrecht-button' ) . "\n";
+			foreach ( $file_list as $file_info ) {
+				$file_list_text .= '- ' . $file_info['name'] . ' (' . $file_info['size'] . ")\n";
+			}
+		}
+
 		$replacements = array(
 			'{name}'      => $name,
 			'{order_id}'  => $order_id > 0 ? '#' . $order_id : __( 'N/A', 'widerrufsrecht-button' ),
 			'{timestamp}' => $timestamp,
 			'{site_name}' => get_option( 'blogname' ),
 			'{site_url}'  => home_url(),
+			'{file_list}' => strpos( $template, '<' ) !== false ? $file_list_html : $file_list_text,
 		);
 
 		return str_replace( array_keys( $replacements ), array_values( $replacements ), $template );
@@ -158,6 +186,7 @@ class Acknowledgement {
 						<p style="margin: 5px 0 0;"><strong>Eingereicht am:</strong> {timestamp}</p>
 					</div>
 					<p>Wir werden Ihren Widerruf schnellstmöglich bearbeiten und Sie über die weiteren Schritte informieren.</p>
+					{file_list}
 					<p>Mit freundlichen Grüßen<br>{site_name}</p>
 					<hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">
 					<p style="font-size: 12px; color: #666;">Diese E-Mail wurde automatisch generiert.</p>
@@ -175,6 +204,7 @@ class Acknowledgement {
 					<p style="margin: 5px 0 0;"><strong>Submitted on:</strong> {timestamp}</p>
 				</div>
 				<p>We will process your withdrawal request as soon as possible and inform you about the next steps.</p>
+				{file_list}
 				<p>Best regards<br>{site_name}</p>
 				<hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">
 				<p style="font-size: 12px; color: #666;">This email was generated automatically.</p>
@@ -187,10 +217,10 @@ class Acknowledgement {
 	 */
 	private function get_default_text_template(): string {
 		if ( $this->is_german_locale() ) {
-			return "Sehr geehrte/r {name},\n\nwir bestätigen den Erhalt Ihres Widerrufs.\n\nBestellnummer: {order_id}\nEingereicht am: {timestamp}\n\nWir werden Ihren Widerruf schnellstmöglich bearbeiten und Sie über die weiteren Schritte informieren.\n\nMit freundlichen Grüßen\n{site_name}\n\n---\nDiese E-Mail wurde automatisch generiert.";
+			return "Sehr geehrte/r {name},\n\nwir bestätigen den Erhalt Ihres Widerrufs.\n\nBestellnummer: {order_id}\nEingereicht am: {timestamp}\n\nWir werden Ihren Widerruf schnellstmöglich bearbeiten und Sie über die weiteren Schritte informieren.{file_list}\n\nMit freundlichen Grüßen\n{site_name}\n\n---\nDiese E-Mail wurde automatisch generiert.";
 		}
 		
-		return "Dear {name},\n\nWe confirm receipt of your withdrawal request.\n\nOrder Number: {order_id}\nSubmitted on: {timestamp}\n\nWe will process your withdrawal request as soon as possible and inform you about the next steps.\n\nBest regards\n{site_name}\n\n---\nThis email was generated automatically.";
+		return "Dear {name},\n\nWe confirm receipt of your withdrawal request.\n\nOrder Number: {order_id}\nSubmitted on: {timestamp}\n\nWe will process your withdrawal request as soon as possible and inform you about the next steps.{file_list}\n\nBest regards\n{site_name}\n\n---\nThis email was generated automatically.";
 	}
 
 	/**
@@ -198,6 +228,64 @@ class Acknowledgement {
 	 */
 	private function is_german_locale(): bool {
 		return strpos( get_locale(), 'de_' ) === 0;
+	}
+
+	/**
+	 * Process attachments based on settings and size limits
+	 *
+	 * @param array $attachment_ids Array of attachment IDs.
+	 * @param bool  $should_attach Whether files should be attached to email.
+	 * @return array Array with 'attachments' (file paths) and 'file_list' (file info).
+	 */
+	private function process_attachments( array $attachment_ids, bool $should_attach ): array {
+		$attachments = array();
+		$file_list = array();
+		$total_size = 0;
+		$max_size = 10 * 1024 * 1024; // 10MB in bytes
+
+		foreach ( $attachment_ids as $id ) {
+			$file_path = get_attached_file( $id );
+			if ( ! $file_path || ! file_exists( $file_path ) ) {
+				continue;
+			}
+
+			$file_size = filesize( $file_path );
+			$file_name = basename( $file_path );
+			
+			// Always add to file list for email body
+			$file_list[] = array(
+				'name' => $file_name,
+				'size' => $this->format_file_size( $file_size ),
+			);
+
+			// Only add to attachments if we should attach and within size limit
+			if ( $should_attach && ( $total_size + $file_size ) <= $max_size ) {
+				$attachments[] = $file_path;
+				$total_size += $file_size;
+			}
+		}
+
+		return array(
+			'attachments' => $attachments,
+			'file_list'   => $file_list,
+		);
+	}
+
+	/**
+	 * Format file size for human readability
+	 *
+	 * @param int $bytes File size in bytes.
+	 * @return string Formatted file size.
+	 */
+	private function format_file_size( int $bytes ): string {
+		if ( $bytes === 0 ) {
+			return '0 B';
+		}
+
+		$units = array( 'B', 'KB', 'MB', 'GB' );
+		$i = floor( log( $bytes ) / log( 1024 ) );
+		
+		return round( $bytes / pow( 1024, $i ), 2 ) . ' ' . $units[ $i ];
 	}
 
 	/**
