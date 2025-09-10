@@ -12,18 +12,28 @@ namespace DKT\Widerrufsrecht\Frontend;
 class ButtonRenderer {
 
 	private bool $styles_enqueued = false;
+	private static bool $rendered_on_thankyou = false;
 
 	public function init(): void {
 		add_shortcode( 'withdrawal_button', array( $this, 'render_shortcode' ) );
 
-		$options   = get_option( 'widerrufsrecht_button_options', array() );
-		$placement = $options['placement'] ?? 'shortcode_only';
+		$options = get_option( 'widerrufsrecht_button_options', array() );
 
-		if ( 'product_page' === $placement ) {
-			add_action( 'woocommerce_single_product_summary', array( $this, 'render_on_product_page' ), 25 );
-		} elseif ( 'order_details' === $placement ) {
-			add_action( 'woocommerce_order_details_after_order_table', array( $this, 'render_on_order_details' ) );
+		// Register hooks based on enabled placements
+		if ( ! empty( $options['enable_thankyou'] ) ) {
+			add_action( 'woocommerce_thankyou', array( $this, 'render_on_thankyou' ), 20 );
 		}
+
+		if ( ! empty( $options['enable_myaccount_orders'] ) ) {
+			add_filter( 'woocommerce_my_account_my_orders_actions', array( $this, 'add_myaccount_orders_action' ), 10, 2 );
+		}
+
+		if ( ! empty( $options['enable_myaccount_single'] ) ) {
+			add_action( 'woocommerce_order_details_after_order_table', array( $this, 'render_on_myaccount_single' ) );
+		}
+
+		// Handle withdrawal URL visits
+		add_action( 'init', array( $this, 'handle_withdrawal_url' ) );
 
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_assets' ) );
 		add_action( 'wp_ajax_widerrufsrecht_submit', array( $this, 'handle_ajax_submit' ) );
@@ -64,6 +74,102 @@ class ButtonRenderer {
 		}
 	}
 
+	/**
+	 * Generate secure withdrawal URL with order ID and nonce
+	 *
+	 * @param int $order_id Order ID.
+	 * @return string Secure URL.
+	 */
+	public function get_withdrawal_url( int $order_id ): string {
+		$nonce = wp_create_nonce( 'withdrawal_' . $order_id );
+		$url   = add_query_arg(
+			array(
+				'withdrawal_action' => 'show',
+				'order_id'          => $order_id,
+				'nonce'             => $nonce,
+			),
+			home_url( '/' )
+		);
+		return esc_url( $url );
+	}
+
+	/**
+	 * Handle withdrawal URL visits
+	 */
+	public function handle_withdrawal_url(): void {
+		if ( ! isset( $_GET['withdrawal_action'] ) || $_GET['withdrawal_action'] !== 'show' ) {
+			return;
+		}
+
+		$order_id = absint( $_GET['order_id'] ?? 0 );
+		$nonce    = sanitize_text_field( $_GET['nonce'] ?? '' );
+
+		if ( ! $order_id || ! wp_verify_nonce( $nonce, 'withdrawal_' . $order_id ) ) {
+			return;
+		}
+
+		// Show a page with the withdrawal form
+		add_action( 'template_redirect', function() use ( $order_id ) {
+			$this->display_withdrawal_page( $order_id );
+			exit;
+		} );
+	}
+
+	/**
+	 * Display standalone withdrawal page
+	 */
+	private function display_withdrawal_page( int $order_id ): void {
+		$order = wc_get_order( $order_id );
+		if ( ! $order ) {
+			wp_die( __( 'Invalid order.', 'widerrufsrecht-button' ) );
+		}
+
+		?>
+		<!DOCTYPE html>
+		<html <?php language_attributes(); ?>>
+		<head>
+			<meta charset="<?php bloginfo( 'charset' ); ?>">
+			<meta name="viewport" content="width=device-width, initial-scale=1">
+			<title><?php esc_html_e( 'Withdrawal Request', 'widerrufsrecht-button' ); ?></title>
+			<?php wp_head(); ?>
+			<style>
+				body {
+					padding: 40px;
+					font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+					line-height: 1.6;
+					color: #333;
+				}
+				.withdrawal-container {
+					max-width: 600px;
+					margin: 0 auto;
+				}
+				h1 {
+					color: #23282d;
+					margin-bottom: 30px;
+				}
+				.order-info {
+					background: #f9f9f9;
+					padding: 20px;
+					border-radius: 5px;
+					margin-bottom: 30px;
+				}
+			</style>
+		</head>
+		<body>
+			<div class="withdrawal-container">
+				<h1><?php esc_html_e( 'Withdrawal Request', 'widerrufsrecht-button' ); ?></h1>
+				<div class="order-info">
+					<p><strong><?php esc_html_e( 'Order Number:', 'widerrufsrecht-button' ); ?></strong> #<?php echo esc_html( $order->get_order_number() ); ?></p>
+					<p><strong><?php esc_html_e( 'Order Date:', 'widerrufsrecht-button' ); ?></strong> <?php echo esc_html( wc_format_datetime( $order->get_date_created() ) ); ?></p>
+				</div>
+				<?php echo do_shortcode( '[withdrawal_button order_id="' . $order_id . '"]' ); ?>
+			</div>
+			<?php wp_footer(); ?>
+		</body>
+		</html>
+		<?php
+	}
+
 	public function render_shortcode( array $atts = array() ): string {
 		$atts = shortcode_atts(
 			array(
@@ -77,25 +183,49 @@ class ButtonRenderer {
 		return $this->render_button( (int) $atts['product_id'], (int) $atts['order_id'] );
 	}
 
-	public function render_on_product_page(): void {
-		global $product;
+	public function render_on_thankyou( int $order_id ): void {
+		if ( self::$rendered_on_thankyou ) {
+			return; // Prevent duplicate rendering
+		}
 
-		if ( ! $product ) {
+		$order = wc_get_order( $order_id );
+		if ( ! $order ) {
 			return;
 		}
 
-		echo $this->render_button( $product->get_id(), 0 );
+		echo '<div class="widerrufsrecht-thankyou-section">';
+		echo '<h2>' . esc_html__( 'Withdrawal Right', 'widerrufsrecht-button' ) . '</h2>';
+		echo $this->render_button( 0, $order_id );
+		echo '</div>';
+
+		self::$rendered_on_thankyou = true;
 	}
 
-	public function render_on_order_details( \WC_Order $order ): void {
+	public function add_myaccount_orders_action( array $actions, \WC_Order $order ): array {
+		$actions['withdrawal'] = array(
+			'url'  => $this->get_withdrawal_url( $order->get_id() ),
+			'name' => __( 'Withdraw', 'widerrufsrecht-button' ),
+		);
+		return $actions;
+	}
+
+	public function render_on_myaccount_single( \WC_Order $order ): void {
+		// Skip if already rendered on thank you page in same request
+		if ( self::$rendered_on_thankyou && is_wc_endpoint_url( 'order-received' ) ) {
+			return;
+		}
+
+		echo '<div class="widerrufsrecht-myaccount-section">';
+		echo '<h2>' . esc_html__( 'Withdrawal Right', 'widerrufsrecht-button' ) . '</h2>';
 		echo $this->render_button( 0, $order->get_id() );
+		echo '</div>';
 	}
 
 	private function render_button( int $product_id = 0, int $order_id = 0 ): string {
 		$this->enqueue_assets();
 
 		$options      = get_option( 'widerrufsrecht_button_options', array() );
-		$button_label = $options['button_label'] ?? __( 'Vertrag widerrufen', 'widerrufsrecht-button' );
+		$button_label = $options['button_label'] ?? __( 'Withdraw from contract', 'widerrufsrecht-button' );
 
 		$data_attrs = array();
 		if ( $product_id > 0 ) {
@@ -114,20 +244,20 @@ class ButtonRenderer {
 		$html .= '<div class="widerrufsrecht-modal" style="display:none;">';
 		$html .= '<div class="widerrufsrecht-modal-content">';
 		$html .= '<span class="widerrufsrecht-close">&times;</span>';
-		$html .= '<h2>' . esc_html__( 'Widerruf einreichen', 'widerrufsrecht-button' ) . '</h2>';
+		$html .= '<h2>' . esc_html__( 'Submit Withdrawal', 'widerrufsrecht-button' ) . '</h2>';
 		$html .= '<form class="widerrufsrecht-form">';
 		$html .= '<p><label>' . esc_html__( 'Name', 'widerrufsrecht-button' ) . ' <span class="required">*</span><br>';
 		$html .= '<input type="text" name="name" required></label></p>';
-		$html .= '<p><label>' . esc_html__( 'E-Mail', 'widerrufsrecht-button' ) . ' <span class="required">*</span><br>';
+		$html .= '<p><label>' . esc_html__( 'Email', 'widerrufsrecht-button' ) . ' <span class="required">*</span><br>';
 		$html .= '<input type="email" name="email" required></label></p>';
 
 		if ( $order_id > 0 ) {
 			$html .= sprintf( '<input type="hidden" name="order_id" value="%d">', $order_id );
 		}
 
-		$html .= '<p><label>' . esc_html__( 'Grund (optional)', 'widerrufsrecht-button' ) . '<br>';
+		$html .= '<p><label>' . esc_html__( 'Reason (optional)', 'widerrufsrecht-button' ) . '<br>';
 		$html .= '<textarea name="reason" rows="4"></textarea></label></p>';
-		$html .= '<p><button type="submit" class="button button-primary">' . esc_html__( 'Widerruf absenden', 'widerrufsrecht-button' ) . '</button></p>';
+		$html .= '<p><button type="submit" class="button button-primary">' . esc_html__( 'Submit Withdrawal', 'widerrufsrecht-button' ) . '</button></p>';
 		$html .= '</form>';
 		$html .= '<div class="widerrufsrecht-message" style="display:none;"></div>';
 		$html .= '</div>';
@@ -158,7 +288,7 @@ class ButtonRenderer {
 			'order_id' => $order_id,
 			'reason'   => $reason,
 			'channel'  => 'online_button',
-			'ip'       => $_SERVER['REMOTE_ADDR'] ?? '',
+			'ip'       => $this->get_customer_ip(),
 		);
 
 		$log   = get_option( 'widerrufsrecht_button_log', array() );
@@ -170,10 +300,19 @@ class ButtonRenderer {
 		wp_send_json_success(
 			array(
 				'request_id'       => $request_id,
-				'confirm_headline' => $options['confirm_headline'] ?? __( 'Widerruf erfolgreich eingereicht', 'widerrufsrecht-button' ),
-				'confirm_body'     => $options['confirm_body'] ?? __( 'Ihr Widerruf wurde erfolgreich entgegengenommen.', 'widerrufsrecht-button' ),
+				'confirm_headline' => $options['confirm_headline'] ?? __( 'Withdrawal successfully submitted', 'widerrufsrecht-button' ),
+				'confirm_body'     => $options['confirm_body'] ?? __( 'Your withdrawal request has been received successfully.', 'widerrufsrecht-button' ),
 			)
 		);
 	}
-}
 
+	/**
+	 * Get customer IP address
+	 */
+	private function get_customer_ip(): string {
+		if ( function_exists( 'wc_get_customer_ip_address' ) ) {
+			return wc_get_customer_ip_address();
+		}
+		return $_SERVER['REMOTE_ADDR'] ?? '';
+	}
+}

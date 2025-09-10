@@ -122,21 +122,9 @@ class Routes {
 	}
 
 	private function get_client_ip(): string {
-		$ip_keys = array( 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'HTTP_CLIENT_IP', 'REMOTE_ADDR' );
-
-		foreach ( $ip_keys as $key ) {
-			if ( array_key_exists( $key, $_SERVER ) === true ) {
-				$ip = $_SERVER[ $key ];
-				if ( strpos( $ip, ',' ) !== false ) {
-					$ip = explode( ',', $ip )[0];
-				}
-				$ip = trim( $ip );
-				if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) !== false ) {
-					return $ip;
-				}
-			}
+		if ( function_exists( 'wc_get_customer_ip_address' ) ) {
+			return wc_get_customer_ip_address();
 		}
-
 		return $_SERVER['REMOTE_ADDR'] ?? '';
 	}
 

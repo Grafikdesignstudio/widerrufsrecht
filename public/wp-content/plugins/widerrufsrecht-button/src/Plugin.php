@@ -13,10 +13,12 @@ use DKT\Widerrufsrecht\Admin\SettingsPage;
 use DKT\Widerrufsrecht\Frontend\ButtonRenderer;
 use DKT\Widerrufsrecht\Api\Routes;
 use DKT\Widerrufsrecht\Cli\TestCommand;
+use DKT\Widerrufsrecht\Emails\EmailHooks;
 
 class Plugin {
 
 	private static ?Plugin $instance = null;
+	private ?ButtonRenderer $button_renderer = null;
 
 	public function __construct() {
 		self::$instance = $this;
@@ -32,8 +34,11 @@ class Plugin {
 			$settings->init();
 		}
 
-		$frontend = new ButtonRenderer();
-		$frontend->init();
+		$this->button_renderer = new ButtonRenderer();
+		$this->button_renderer->init();
+
+		$email_hooks = new EmailHooks( $this->button_renderer );
+		$email_hooks->init();
 
 		$api = new Routes();
 		$api->init();
@@ -41,6 +46,10 @@ class Plugin {
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'widerruf', TestCommand::class );
 		}
+	}
+
+	public function get_button_renderer(): ?ButtonRenderer {
+		return $this->button_renderer;
 	}
 
 	public static function activate(): void {
@@ -62,17 +71,9 @@ class Plugin {
 			);
 		}
 
-		$default_options = array(
-			'license_key'        => '',
-			'placement'          => 'shortcode_only',
-			'email_from_name'    => get_option( 'blogname' ),
-			'email_from_address' => get_option( 'admin_email' ),
-			'button_label'       => __( 'Vertrag widerrufen', 'widerrufsrecht-button' ),
-			'confirm_headline'   => __( 'Widerruf erfolgreich eingereicht', 'widerrufsrecht-button' ),
-			'confirm_body'       => __( 'Ihr Widerruf wurde erfolgreich entgegengenommen. Sie erhalten in Kürze eine Bestätigung per E-Mail.', 'widerrufsrecht-button' ),
-		);
-
-		if ( ! get_option( 'widerrufsrecht_button_options' ) ) {
+		$existing_options = get_option( 'widerrufsrecht_button_options' );
+		if ( ! $existing_options ) {
+			$default_options = self::get_default_options();
 			add_option( 'widerrufsrecht_button_options', $default_options );
 		}
 
@@ -84,5 +85,48 @@ class Plugin {
 	public static function deactivate(): void {
 		// Cleanup tasks if needed.
 	}
-}
 
+	/**
+	 * Get default options based on site locale
+	 */
+	private static function get_default_options(): array {
+		$locale = get_locale();
+		$is_german = strpos( $locale, 'de_' ) === 0;
+
+		if ( $is_german ) {
+			return array(
+				'license_key'              => '',
+				'button_label'             => 'Vertrag widerrufen',
+				'confirm_headline'         => 'Widerruf erfolgreich eingereicht',
+				'confirm_body'             => 'Ihr Widerruf wurde erfolgreich entgegengenommen. Sie erhalten in Kürze eine Bestätigung per E-Mail.',
+				'email_from_name'          => get_option( 'blogname' ),
+				'email_from_address'       => get_option( 'admin_email' ),
+				'enable_thankyou'          => false,
+				'enable_myaccount_orders'  => false,
+				'enable_myaccount_single'  => false,
+				'enable_emails'            => false,
+				'enable_in_processing'     => false,
+				'enable_in_completed'      => false,
+				'enable_in_on_hold'        => false,
+				'enable_in_invoice'        => false,
+			);
+		} else {
+			return array(
+				'license_key'              => '',
+				'button_label'             => 'Withdraw from contract',
+				'confirm_headline'         => 'Withdrawal successfully submitted',
+				'confirm_body'             => 'Your withdrawal request has been received successfully. You will receive a confirmation email shortly.',
+				'email_from_name'          => get_option( 'blogname' ),
+				'email_from_address'       => get_option( 'admin_email' ),
+				'enable_thankyou'          => false,
+				'enable_myaccount_orders'  => false,
+				'enable_myaccount_single'  => false,
+				'enable_emails'            => false,
+				'enable_in_processing'     => false,
+				'enable_in_completed'      => false,
+				'enable_in_on_hold'        => false,
+				'enable_in_invoice'        => false,
+			);
+		}
+	}
+}
