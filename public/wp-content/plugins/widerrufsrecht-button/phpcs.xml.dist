@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<ruleset name="Widerrufsrecht Button Coding Standards">
+	<description>WordPress Coding Standards for Widerrufsrecht Button plugin</description>
+
+	<!-- Scan all files in directory -->
+	<file>.</file>
+
+	<!-- Exclude paths -->
+	<exclude-pattern>/vendor/*</exclude-pattern>
+	<exclude-pattern>/node_modules/*</exclude-pattern>
+	<exclude-pattern>/tests/*</exclude-pattern>
+	<exclude-pattern>/assets/js/*.min.js</exclude-pattern>
+	<exclude-pattern>/assets/css/*.min.css</exclude-pattern>
+
+	<!-- Show colors in console -->
+	<arg name="colors"/>
+
+	<!-- Show sniff codes in all reports -->
+	<arg value="ps"/>
+
+	<!-- Check up to 8 files simultaneously -->
+	<arg name="parallel" value="8"/>
+
+	<!-- Set minimum PHP version -->
+	<config name="testVersion" value="8.1-"/>
+
+	<!-- WordPress coding standards -->
+	<rule ref="WordPress">
+		<!-- Allow short array syntax -->
+		<exclude name="Generic.Arrays.DisallowShortArraySyntax"/>
+		
+		<!-- We're using strict types -->
+		<exclude name="WordPress.PHP.StrictInArray.MissingTrueStrict"/>
+		
+		<!-- Allow use of namespaces -->
+		<exclude name="WordPress.PHP.DiscouragedPHPFunctions.system_calls_exec"/>
+	</rule>
+
+	<!-- WordPress-Extra standards -->
+	<rule ref="WordPress-Extra">
+		<!-- But exclude some rules -->
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+	</rule>
+
+	<!-- WordPress-Docs standards -->
+	<rule ref="WordPress-Docs"/>
+
+	<!-- PHP Compatibility checks -->
+	<rule ref="PHPCompatibilityWP"/>
+
+	<!-- Check for cross-version PHP compatibility -->
+	<config name="minimum_supported_wp_version" value="6.0"/>
+
+	<!-- Text domain checks -->
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="widerrufsrecht-button"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Prefix all globals -->
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="widerrufsrecht_button"/>
+				<element value="WIDERRUFSRECHT_BUTTON"/>
+				<element value="DKT\Widerrufsrecht"/>
+			</property>
+		</properties>
+	</rule>
+
+	<!-- Security checks -->
+	<rule ref="WordPress.Security.EscapeOutput"/>
+	<rule ref="WordPress.Security.NonceVerification"/>
+	<rule ref="WordPress.Security.ValidatedSanitizedInput"/>
+</ruleset>

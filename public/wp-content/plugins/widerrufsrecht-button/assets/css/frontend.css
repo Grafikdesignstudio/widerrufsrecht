@@ -1,0 +1,150 @@
+.widerrufsrecht-button-wrapper {
+	margin: 20px 0;
+}
+
+.widerrufsrecht-button {
+	background-color: #0073aa;
+	border: none;
+	border-radius: 3px;
+	color: #fff;
+	cursor: pointer;
+	display: inline-block;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1;
+	padding: 12px 24px;
+	text-align: center;
+	text-decoration: none;
+	transition: background-color 0.2s ease;
+}
+
+.widerrufsrecht-button:hover {
+	background-color: #005a87;
+	color: #fff;
+}
+
+.widerrufsrecht-button:focus {
+	box-shadow: 0 0 0 2px rgba(0, 115, 170, 0.5);
+	outline: none;
+}
+
+.widerrufsrecht-modal {
+	background-color: rgba(0, 0, 0, 0.5);
+	display: none;
+	height: 100%;
+	left: 0;
+	overflow: auto;
+	position: fixed;
+	top: 0;
+	width: 100%;
+	z-index: 999999;
+}
+
+.widerrufsrecht-modal-content {
+	background-color: #fff;
+	border-radius: 5px;
+	box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+	margin: 5% auto;
+	max-width: 500px;
+	padding: 30px;
+	position: relative;
+	width: 90%;
+}
+
+.widerrufsrecht-close {
+	color: #aaa;
+	cursor: pointer;
+	font-size: 28px;
+	font-weight: bold;
+	line-height: 20px;
+	position: absolute;
+	right: 15px;
+	top: 10px;
+	transition: color 0.2s;
+}
+
+.widerrufsrecht-close:hover,
+.widerrufsrecht-close:focus {
+	color: #000;
+}
+
+.widerrufsrecht-form label {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 15px;
+}
+
+.widerrufsrecht-form input[type="text"],
+.widerrufsrecht-form input[type="email"],
+.widerrufsrecht-form textarea {
+	border: 1px solid #ddd;
+	border-radius: 3px;
+	font-size: 14px;
+	margin-top: 5px;
+	padding: 8px 12px;
+	width: 100%;
+}
+
+.widerrufsrecht-form input[type="text"]:focus,
+.widerrufsrecht-form input[type="email"]:focus,
+.widerrufsrecht-form textarea:focus {
+	border-color: #0073aa;
+	box-shadow: 0 0 0 1px #0073aa;
+	outline: none;
+}
+
+.widerrufsrecht-form .required {
+	color: #d63638;
+}
+
+.widerrufsrecht-form button[type="submit"] {
+	background-color: #0073aa;
+	border: none;
+	border-radius: 3px;
+	color: #fff;
+	cursor: pointer;
+	font-size: 14px;
+	font-weight: 600;
+	margin-top: 10px;
+	padding: 12px 24px;
+	transition: background-color 0.2s ease;
+}
+
+.widerrufsrecht-form button[type="submit"]:hover {
+	background-color: #005a87;
+}
+
+.widerrufsrecht-form button[type="submit"]:disabled {
+	background-color: #ccc;
+	cursor: not-allowed;
+}
+
+.widerrufsrecht-message {
+	border-radius: 3px;
+	margin-top: 20px;
+	padding: 15px;
+}
+
+.widerrufsrecht-message.success {
+	background-color: #d4edda;
+	border: 1px solid #c3e6cb;
+	color: #155724;
+}
+
+.widerrufsrecht-message.error {
+	background-color: #f8d7da;
+	border: 1px solid #f5c6cb;
+	color: #721c24;
+}
+
+.widerrufsrecht-message h3 {
+	margin: 0 0 10px;
+}
+
+@media (max-width: 600px) {
+	.widerrufsrecht-modal-content {
+		margin: 10% auto;
+		padding: 20px;
+		width: 95%;
+	}
+}

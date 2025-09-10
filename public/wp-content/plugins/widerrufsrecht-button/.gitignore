@@ -1,0 +1,46 @@
+# Dependencies
+/vendor/
+/node_modules/
+
+# Build files
+*.log
+*.cache
+.DS_Store
+Thumbs.db
+
+# IDE files
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Composer
+composer.lock
+
+# NPM
+package-lock.json
+yarn.lock
+
+# WordPress
+wp-config.php
+
+# Environment files
+.env
+.env.local
+
+# Testing
+/tests/coverage/
+.phpunit.result.cache
+
+# Temporary files
+*.tmp
+*.temp
+*~
+
+# OS files
+.DS_Store
+Desktop.ini
+
+# Build artifacts
+/dist/
+/build/

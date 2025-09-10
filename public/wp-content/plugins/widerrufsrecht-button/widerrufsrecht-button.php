@@ -1,0 +1,46 @@
+<?php
+/**
+ * Plugin Name: Widerrufsrecht Button
+ * Plugin URI: https://widerrufsrecht.eu
+ * Description: Adds a withdrawal button for WooCommerce orders with REST API and logging capabilities.
+ * Version: 1.0.0
+ * Author: DKT
+ * Author URI: https://dkt.de
+ * Text Domain: widerrufsrecht-button
+ * Domain Path: /languages
+ * Requires at least: 6.0
+ * Requires PHP: 8.1
+ * License: GPL v2 or later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
+ *
+ * @package DKT\Widerrufsrecht
+ */
+
+declare(strict_types=1);
+
+namespace DKT\Widerrufsrecht;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+define( 'WIDERRUFSRECHT_BUTTON_VERSION', '1.0.0' );
+define( 'WIDERRUFSRECHT_BUTTON_FILE', __FILE__ );
+define( 'WIDERRUFSRECHT_BUTTON_PATH', plugin_dir_path( __FILE__ ) );
+define( 'WIDERRUFSRECHT_BUTTON_URL', plugin_dir_url( __FILE__ ) );
+
+require_once __DIR__ . '/vendor/autoload.php';
+
+add_action(
+	'plugins_loaded',
+	function () {
+		load_plugin_textdomain( 'widerrufsrecht-button', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+
+		$plugin = new Plugin();
+		$plugin->init();
+	}
+);
+
+register_activation_hook( __FILE__, array( Plugin::class, 'activate' ) );
+register_deactivation_hook( __FILE__, array( Plugin::class, 'deactivate' ) );
+
