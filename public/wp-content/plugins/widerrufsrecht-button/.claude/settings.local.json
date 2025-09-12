@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(composer install:*)",
+      "Bash(tree:*)",
+      "Bash(./vendor/bin/phpcs:*)",
+      "Read(//var/log/apache2/**)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

@@ -1,0 +1,55 @@
+{
+    "name": "widerrufsrecht/licensing-api",
+    "description": "Licensing API service for Widerrufsrecht Button WordPress plugin",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "slim/slim": "^4.12",
+        "nyholm/psr7": "^1.8",
+        "nyholm/psr7-server": "^1.1",
+        "php-di/php-di": "^7.0",
+        "doctrine/dbal": "^3.7",
+        "doctrine/migrations": "^3.7",
+        "firebase/php-jwt": "^6.9",
+        "monolog/monolog": "^3.5",
+        "ramsey/uuid": "^4.7",
+        "voku/anti-xss": "^4.1",
+        "vlucas/phpdotenv": "^5.6"
+    },
+    "require-dev": {
+        "pestphp/pest": "^2.24",
+        "phpunit/phpunit": "^10.4",
+        "friendsofphp/php-cs-fixer": "^3.38",
+        "psalm/plugin-phpunit": "^0.18",
+        "vimeo/psalm": "^5.16"
+    },
+    "autoload": {
+        "psr-4": {
+            "Widerrufsrecht\\Api\\": "app/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Widerrufsrecht\\Api\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "serve": "php -S 0.0.0.0:9000 -t public",
+        "lint": "php-cs-fixer fix --dry-run --diff",
+        "fix": "php-cs-fixer fix",
+        "psalm": "psalm --show-info=true",
+        "test": "vendor/bin/pest",
+        "test:unit": "vendor/bin/pest tests/Unit",
+        "test:feature": "vendor/bin/pest tests/Feature",
+        "migrate": "vendor/bin/doctrine-migrations migrate --no-interaction",
+        "migrate:status": "vendor/bin/doctrine-migrations status"
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}

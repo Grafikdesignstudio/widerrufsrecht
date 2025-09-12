@@ -11,11 +11,17 @@ namespace DKT\Widerrufsrecht;
 
 use DKT\Widerrufsrecht\Admin\SettingsPage;
 use DKT\Widerrufsrecht\Admin\LogListPage;
+use DKT\Widerrufsrecht\Admin\LicenseDashboard;
 use DKT\Widerrufsrecht\Frontend\ButtonRenderer;
 use DKT\Widerrufsrecht\Frontend\FormRenderer;
+use DKT\Widerrufsrecht\Frontend\Styles;
 use DKT\Widerrufsrecht\Api\Routes;
+use DKT\Widerrufsrecht\Api\Webhooks;
 use DKT\Widerrufsrecht\Cli\TestCommand;
+use DKT\Widerrufsrecht\Cli\LicenseProductsCommand;
 use DKT\Widerrufsrecht\Emails\EmailHooks;
+use DKT\Widerrufsrecht\Store\ProductMeta;
+use DKT\Widerrufsrecht\Store\OrderHooks;
 
 class Plugin {
 
@@ -38,6 +44,15 @@ class Plugin {
 			
 			$log_list_page = new LogListPage();
 			$log_list_page->init();
+			
+			$license_dashboard = new LicenseDashboard();
+			$license_dashboard->init();
+			
+			// WooCommerce product meta for licenses
+			if ( class_exists( 'WooCommerce' ) ) {
+				$product_meta = new ProductMeta();
+				$product_meta->init();
+			}
 		}
 
 		$this->button_renderer = new ButtonRenderer();
@@ -45,16 +60,39 @@ class Plugin {
 
 		$this->form_renderer = new FormRenderer();
 		$this->form_renderer->init();
+		
+		$styles = new Styles();
+		$styles->init();
 
 		$email_hooks = new EmailHooks( $this->button_renderer );
 		$email_hooks->init();
 
 		$api = new Routes();
 		$api->init();
+		
+		// License system components
+		if ( class_exists( 'WooCommerce' ) ) {
+			$order_hooks = new OrderHooks();
+			$order_hooks->init();
+		}
+		
+		$webhooks = new Webhooks();
+		$webhooks->init();
+		$webhooks->init_webhook_processor();
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'widerruf', TestCommand::class );
+			\WP_CLI::add_command( 'widerruf-products', LicenseProductsCommand::class );
 		}
+		
+		// Ensure withdrawal form page exists (run once during init)
+		add_action( 'init', function() {
+			static $page_check_done = false;
+			if ( ! $page_check_done ) {
+				self::create_withdrawal_form_page();
+				$page_check_done = true;
+			}
+		}, 999 );
 	}
 
 	public function get_button_renderer(): ?ButtonRenderer {
@@ -93,10 +131,52 @@ class Plugin {
 		if ( ! get_option( 'widerrufsrecht_button_log' ) ) {
 			add_option( 'widerrufsrecht_button_log', array() );
 		}
+		
+		// Create withdrawal form page if not exists
+		self::create_withdrawal_form_page();
 	}
 
 	public static function deactivate(): void {
 		// Cleanup tasks if needed.
+	}
+	
+	/**
+	 * Create withdrawal form page if not exists and configure settings
+	 */
+	private static function create_withdrawal_form_page(): void {
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		
+		// Check if form page is already set and exists
+		$form_page_id = $options['form_page_id'] ?? 0;
+		if ( $form_page_id && get_post_status( $form_page_id ) === 'publish' ) {
+			return; // Page already exists and is published
+		}
+		
+		// Determine language for page content
+		$locale = get_locale();
+		$is_german = strpos( $locale, 'de_' ) === 0;
+		
+		$page_title = $is_german ? 'Widerruf' : 'Withdrawal';
+		$page_content = $is_german ? 
+			'<h2>Widerrufsformular</h2>[withdrawal_form]' : 
+			'<h2>Withdrawal Form</h2>[withdrawal_form]';
+		
+		// Create the page
+		$page_data = array(
+			'post_title'    => $page_title,
+			'post_content'  => $page_content,
+			'post_status'   => 'publish',
+			'post_type'     => 'page',
+			'post_slug'     => $is_german ? 'widerruf' : 'withdrawal',
+		);
+		
+		$page_id = wp_insert_post( $page_data );
+		
+		if ( $page_id && ! is_wp_error( $page_id ) ) {
+			// Update plugin options with the new page ID
+			$options['form_page_id'] = $page_id;
+			update_option( 'widerrufsrecht_button_options', $options );
+		}
 	}
 
 	/**
@@ -113,7 +193,7 @@ class Plugin {
 				'confirm_headline'         => 'Widerruf erfolgreich eingereicht',
 				'confirm_body'             => 'Ihr Widerruf wurde erfolgreich entgegengenommen. Sie erhalten in Kürze eine Bestätigung per E-Mail.',
 				'email_from_name'          => get_option( 'blogname' ),
-				'email_from_address'       => get_option( 'admin_email' ),
+				'email_from_address'       => '',
 				'enable_thankyou'          => false,
 				'enable_myaccount_orders'  => false,
 				'enable_myaccount_single'  => false,
@@ -135,7 +215,7 @@ class Plugin {
 				'confirm_headline'         => 'Withdrawal successfully submitted',
 				'confirm_body'             => 'Your withdrawal request has been received successfully. You will receive a confirmation email shortly.',
 				'email_from_name'          => get_option( 'blogname' ),
-				'email_from_address'       => get_option( 'admin_email' ),
+				'email_from_address'       => '',
 				'enable_thankyou'          => false,
 				'enable_myaccount_orders'  => false,
 				'enable_myaccount_single'  => false,

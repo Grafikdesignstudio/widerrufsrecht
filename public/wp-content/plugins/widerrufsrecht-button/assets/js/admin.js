@@ -264,6 +264,26 @@ jQuery(document).ready(function($) {
     
     showSettingsHints();
 
+    // Initialize WordPress Color Picker
+    $('.wp-color-picker').wpColorPicker();
+    
+    // Highlight pages that contain the withdrawal_form shortcode in the dropdown
+    $('select[name*="[form_page_id]"] option').each(function() {
+        var $option = $(this);
+        var pageId = $option.val();
+        
+        if (pageId && pageId !== '') {
+            // Check if this option text contains hint about shortcode
+            if ($option.text().indexOf('[withdrawal_form]') === -1) {
+                // Could add AJAX check here to verify if page contains shortcode
+                // For now, just add visual hint for selected page
+                if ($option.is(':selected') && pageId !== '') {
+                    $option.text($option.text() + ' ✓');
+                }
+            }
+        }
+    });
+
     // Performance monitoring for large logs
     if ($('.wp-list-table tbody tr').length > 50) {
         console.info('Large log detected. Consider implementing pagination for better performance.');

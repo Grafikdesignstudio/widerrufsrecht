@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<psalm
+    errorLevel="6"
+    resolveFromConfigFile="true"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="https://getpsalm.org/schema/config"
+    xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
+    findUnusedBaselineEntry="true"
+    findUnusedCode="false"
+>
+    <projectFiles>
+        <directory name="app"/>
+        <directory name="config"/>
+        <directory name="database"/>
+        <directory name="routes"/>
+        <directory name="tests"/>
+        <ignoreFiles>
+            <directory name="vendor"/>
+            <directory name="storage"/>
+        </ignoreFiles>
+    </projectFiles>
+
+    <plugins>
+        <pluginClass class="Psalm\PhpUnitPlugin\Plugin"/>
+    </plugins>
+
+    <issueHandlers>
+        <LessSpecificReturnType errorLevel="info"/>
+        <MoreSpecificReturnType errorLevel="info"/>
+        <MixedAssignment errorLevel="info"/>
+        <MixedMethodCall errorLevel="info"/>
+        <MixedReturnStatement errorLevel="info"/>
+        <MixedInferredReturnType errorLevel="info"/>
+    </issueHandlers>
+</psalm>

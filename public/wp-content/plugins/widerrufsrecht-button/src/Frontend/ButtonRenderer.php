@@ -16,6 +16,7 @@ class ButtonRenderer {
 
 	public function init(): void {
 		add_shortcode( 'withdrawal_button', array( $this, 'render_shortcode' ) );
+		add_shortcode( 'widerruf_button', array( $this, 'render_shortcode' ) );
 
 		$options = get_option( 'widerrufsrecht_button_options', array() );
 
@@ -206,14 +207,62 @@ class ButtonRenderer {
 	public function render_shortcode( array $atts = array() ): string {
 		$atts = shortcode_atts(
 			array(
-				'product_id' => 0,
 				'order_id'   => 0,
+				'text'       => '',
+				'class'      => '',
+				'style'      => '',
 			),
 			$atts,
 			'withdrawal_button'
 		);
 
-		return $this->render_button( (int) $atts['product_id'], (int) $atts['order_id'] );
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$locale = get_locale();
+		$is_german = strpos( $locale, 'de_' ) === 0;
+		
+		// Use custom text or default from settings
+		if ( empty( $atts['text'] ) ) {
+			$button_text = $options['button_label'] ?? ( $is_german ? 'Vertrag widerrufen' : __( 'Withdraw from contract', 'widerrufsrecht-button' ) );
+		} else {
+			$button_text = $atts['text'];
+		}
+		
+		// Get order ID from various sources
+		$order_id = (int) $atts['order_id'];
+		if ( ! $order_id ) {
+			// Try to get order ID from current context
+			if ( is_wc_endpoint_url( 'order-received' ) ) {
+				global $wp;
+				$order_id = absint( $wp->query_vars['order-received'] );
+			} elseif ( is_wc_endpoint_url( 'view-order' ) ) {
+				global $wp;
+				$order_id = absint( $wp->query_vars['view-order'] );
+			}
+		}
+		
+		// Build button URL
+		$withdrawal_url = $order_id ? $this->get_withdrawal_url( $order_id ) : $this->get_withdrawal_url( 0 );
+		
+		// Add custom classes
+		$button_class = 'widerruf-btn';
+		if ( ! empty( $atts['class'] ) ) {
+			$button_class .= ' ' . esc_attr( $atts['class'] );
+		}
+		
+		// Add custom inline styles
+		$inline_style = '';
+		if ( ! empty( $atts['style'] ) ) {
+			$inline_style = 'style="' . esc_attr( $atts['style'] ) . '"';
+		}
+		
+		// Return button HTML
+		return sprintf(
+			'<a href="%s" class="%s" %s>%s</a>',
+			esc_url( $withdrawal_url ),
+			esc_attr( $button_class ),
+			$inline_style,
+			esc_html( $button_text )
+		);
 	}
 
 	public function render_on_thankyou( int $order_id ): void {
@@ -230,26 +279,44 @@ class ButtonRenderer {
 		$button_label = $options['button_label'] ?? __( 'Withdraw from contract', 'widerrufsrecht-button' );
 		$withdrawal_url = $this->get_withdrawal_url( $order_id );
 
+		$locale = get_locale();
+		$is_german = strpos( $locale, 'de_' ) === 0;
+		
+		$headline = $is_german ? 'Widerrufsrecht' : __( 'Withdrawal Right', 'widerrufsrecht-button' );
+		$description = $is_german ? 
+			'Sie haben das Recht, binnen der gesetzlichen Frist von diesem Vertrag zurückzutreten.' : 
+			__( 'You have the right to withdraw from this contract within the statutory period.', 'widerrufsrecht-button' );
+		
 		echo '<div class="widerrufsrecht-thankyou-section">';
-		echo '<h2>' . esc_html__( 'Withdrawal Right', 'widerrufsrecht-button' ) . '</h2>';
-		echo '<p>' . esc_html__( 'You have the right to withdraw from this contract within the statutory period.', 'widerrufsrecht-button' ) . '</p>';
-		echo '<p><a href="' . esc_url( $withdrawal_url ) . '" class="button widerrufsrecht-form-link">' . esc_html( $button_label ) . '</a></p>';
+		echo '<h2>' . esc_html( $headline ) . '</h2>';
+		echo '<p>' . esc_html( $description ) . '</p>';
+		echo '<p><a href="' . esc_url( $withdrawal_url ) . '" class="widerruf-btn">' . esc_html( $button_label ) . '</a></p>';
 		echo '</div>';
 
 		self::$rendered_on_thankyou = true;
 	}
 
 	public function add_myaccount_orders_action( array $actions, \WC_Order $order ): array {
+		$locale = get_locale();
+		$is_german = strpos( $locale, 'de_' ) === 0;
+		
+		$button_text = $is_german ? 'Widerruf beantragen' : __( 'Withdraw', 'widerrufsrecht-button' );
+		
 		$actions['withdrawal'] = array(
 			'url'  => $this->get_withdrawal_url( $order->get_id() ),
-			'name' => __( 'Withdraw', 'widerrufsrecht-button' ),
+			'name' => $button_text,
 		);
 		return $actions;
 	}
 
 	public function render_on_myaccount_single( \WC_Order $order ): void {
 		// Skip if already rendered on thank you page in same request
-		if ( self::$rendered_on_thankyou && is_wc_endpoint_url( 'order-received' ) ) {
+		if ( self::$rendered_on_thankyou ) {
+			return;
+		}
+		
+		// Skip if this is the thank you page (order-received endpoint)
+		if ( is_wc_endpoint_url( 'order-received' ) ) {
 			return;
 		}
 
@@ -257,10 +324,18 @@ class ButtonRenderer {
 		$button_label = $options['button_label'] ?? __( 'Withdraw from contract', 'widerrufsrecht-button' );
 		$withdrawal_url = $this->get_withdrawal_url( $order->get_id() );
 
+		$locale = get_locale();
+		$is_german = strpos( $locale, 'de_' ) === 0;
+		
+		$headline = $is_german ? 'Widerrufsrecht' : __( 'Withdrawal Right', 'widerrufsrecht-button' );
+		$description = $is_german ? 
+			'Sie haben das Recht, binnen der gesetzlichen Frist von diesem Vertrag zurückzutreten.' : 
+			__( 'You have the right to withdraw from this contract within the statutory period.', 'widerrufsrecht-button' );
+
 		echo '<div class="widerrufsrecht-myaccount-section">';
-		echo '<h2>' . esc_html__( 'Withdrawal Right', 'widerrufsrecht-button' ) . '</h2>';
-		echo '<p>' . esc_html__( 'You have the right to withdraw from this contract within the statutory period.', 'widerrufsrecht-button' ) . '</p>';
-		echo '<p><a href="' . esc_url( $withdrawal_url ) . '" class="button widerrufsrecht-form-link">' . esc_html( $button_label ) . '</a></p>';
+		echo '<h2>' . esc_html( $headline ) . '</h2>';
+		echo '<p>' . esc_html( $description ) . '</p>';
+		echo '<p><a href="' . esc_url( $withdrawal_url ) . '" class="widerruf-btn">' . esc_html( $button_label ) . '</a></p>';
 		echo '</div>';
 	}
 
@@ -312,7 +387,7 @@ class ButtonRenderer {
 
 		$html  = '<div class="widerrufsrecht-button-wrapper">';
 		$html .= sprintf(
-			'<a href="%s" class="widerrufsrecht-button button" %s aria-label="%s" role="button">%s</a>',
+			'<a href="%s" class="widerruf-btn" %s aria-label="%s" role="button">%s</a>',
 			esc_url( $url ),
 			implode( ' ', $data_attrs ),
 			esc_attr( sprintf( __( 'Open withdrawal form for %s', 'widerrufsrecht-button' ), $button_label ) ),
