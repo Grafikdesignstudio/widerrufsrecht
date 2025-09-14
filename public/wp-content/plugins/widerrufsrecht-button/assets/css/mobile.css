@@ -1,0 +1,120 @@
+/**
+ * Mobile-Styles für Widerrufsrecht-Plugin
+ * Optimiert für Tablets und Smartphones
+ */
+
+/* Mobile-optimierte Buttons */
+.widerrufsrecht-button {
+    display: block !important;
+    width: 100% !important;
+    padding: 15px 20px !important;
+    font-size: 16px !important;
+    text-align: center !important;
+    margin: 10px 0 !important;
+}
+
+/* Mobile Form-Container - Updated for Consistency */
+.widerrufsrecht-form-container {
+    max-width: calc(100% - 20px) !important;
+    margin: 10px !important;
+    padding: 0 !important;
+    border: none !important;
+    background: #fff !important;
+}
+
+.widerrufsrecht-form {
+    padding: 15px !important;
+}
+
+/* Mobile Form-Sections */
+.widerrufsrecht-form .form-section {
+    padding: 15px !important;
+    margin-bottom: 20px !important;
+}
+
+.widerrufsrecht-form .form-section h2 {
+    font-size: 16px !important;
+    margin-bottom: 15px !important;
+}
+
+/* Mobile Input-Felder */
+.widerrufsrecht-form input,
+.widerrufsrecht-form textarea {
+    padding: 18px 15px !important;
+    font-size: 16px !important; /* Verhindert Zoom auf iOS */
+}
+
+/* Mobile Submit-Button */
+.widerrufsrecht-form .submit-button,
+.widerrufsrecht-form .withdrawal-submit-btn {
+    width: 100% !important;
+    padding: 20px !important;
+    font-size: 18px !important;
+    margin-top: 20px !important;
+}
+
+/* Mobile Legal Checkboxes */
+.widerrufsrecht-form .checkbox-label {
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+}
+
+.widerrufsrecht-form .checkbox-label input[type="checkbox"] {
+    transform: scale(1.4) !important;
+    margin-right: 15px !important;
+}
+
+/* Mobile Order Reference Box */
+.order-reference-box {
+    padding: 15px !important;
+    margin-bottom: 20px !important;
+}
+
+.order-reference-box h3 {
+    font-size: 16px !important;
+}
+
+.order-details p {
+    font-size: 13px !important;
+    margin: 8px 0 !important;
+}
+
+/* Mobile File Upload */
+.widerrufsrecht-form .wr-upload-btn {
+    display: block !important;
+    width: 100% !important;
+    padding: 15px !important;
+    margin-bottom: 10px !important;
+    text-align: center !important;
+}
+
+/* Mobile Countdown */
+.withdrawal-countdown {
+    padding: 15px !important;
+    font-size: 14px !important;
+}
+
+.countdown-timer {
+    font-size: 18px !important;
+    margin: 10px 0 !important;
+}
+
+/* Mobile Help-Text */
+.field-help {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    margin-top: 8px !important;
+}
+
+/* Touch-freundliche Elemente */
+.widerrufsrecht-form a,
+.widerrufsrecht-form button {
+    min-height: 44px !important;
+    min-width: 44px !important;
+}
+
+/* Prevent horizontal scroll */
+.widerrufsrecht-form-container * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+}

@@ -1,0 +1,288 @@
+/**
+ * Premium Product Types Admin Styling
+ */
+
+/* Product Type Selector Enhancements */
+#product-type option[value^="widerruf_"] {
+    background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+    font-weight: 600;
+    color: #495057;
+}
+
+/* Withdrawal Exempt Tab Styling */
+.wc-tabs li.withdrawal_exempt_options_active a {
+    background: #fff3cd;
+    border-color: #ffeaa7;
+    color: #856404;
+}
+
+
+/* Premium Type Indicators */
+.premium-type-indicator {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 2px 4px 2px 0;
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffeaa7;
+}
+
+
+/* Exemption Info Cards */
+.widerruf-exempt-info {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    padding: 24px;
+    margin: 20px 0;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.widerruf-exempt-info h3 {
+    color: #343a40;
+    margin: 0 0 16px 0;
+    font-size: 18px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid #dee2e6;
+    padding-bottom: 8px;
+}
+
+
+.exempt-legal-basis {
+    background: #e3f2fd;
+    border-left: 4px solid #2196f3;
+    padding: 12px 16px;
+    margin: 12px 0;
+    border-radius: 0 4px 4px 0;
+}
+
+.exempt-legal-basis strong {
+    color: #1976d2;
+}
+
+.exempt-description {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #6c757d;
+    margin: 12px 0;
+}
+
+.exempt-examples {
+    background: #f1f8e9;
+    border: 1px solid #c8e6c9;
+    border-radius: 6px;
+    padding: 16px;
+    margin: 16px 0;
+}
+
+.exempt-examples strong {
+    color: #2e7d32;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.exempt-examples ul {
+    margin: 0;
+    padding: 0 0 0 20px;
+    list-style-type: none;
+}
+
+.exempt-examples li {
+    margin: 6px 0;
+    color: #4caf50;
+    position: relative;
+    padding-left: 16px;
+}
+
+.exempt-examples li:before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: #2e7d32;
+    font-weight: bold;
+}
+
+.exempt-notice {
+    background: linear-gradient(45deg, #fff3cd, #ffeaa7);
+    border: 2px solid #ffc107;
+    border-radius: 8px;
+    padding: 16px;
+    margin: 20px 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.exempt-notice:before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: #ff9800;
+}
+
+.exempt-notice p {
+    margin: 0;
+    color: #856404;
+    font-weight: 500;
+    padding-left: 12px;
+}
+
+/* Product Type Color Coding */
+.product-type-massanfertigungen { border-left: 4px solid #e74c3c; }
+.product-type-verderbliche_waren { border-left: 4px solid #27ae60; }
+.product-type-hygieneartikel { border-left: 4px solid #3498db; }
+.product-type-versiegelte_medien { border-left: 4px solid #9b59b6; }
+.product-type-digitale_inhalte { border-left: 4px solid #34495e; }
+.product-type-dienstleistungen { border-left: 4px solid #f39c12; }
+.product-type-presseprodukte { border-left: 4px solid #95a5a6; }
+.product-type-termingebunden { border-left: 4px solid #e67e22; }
+.product-type-untrennbar_vermischt { border-left: 4px solid #1abc9c; }
+.product-type-versteigerungen { border-left: 4px solid #8e44ad; }
+.product-type-notdienste { border-left: 4px solid #c0392b; }
+
+/* Admin Product List Enhancements */
+.wp-list-table .column-product_type .premium-exempt-badge {
+    background: #dc3545;
+    color: white;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+/* Statistics Dashboard */
+.premium-types-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.stat-header {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.stat-icon {
+    font-size: 24px;
+    margin-right: 12px;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f8f9fa;
+}
+
+.stat-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+    margin: 0;
+}
+
+.stat-count {
+    font-size: 32px;
+    font-weight: 700;
+    color: #343a40;
+    margin: 8px 0;
+}
+
+.stat-description {
+    font-size: 12px;
+    color: #6c757d;
+    line-height: 1.4;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .premium-types-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .widerruf-exempt-info {
+        padding: 16px;
+        margin: 16px 0;
+    }
+    
+    .widerruf-exempt-info h3 {
+        font-size: 16px;
+    }
+    
+    .exempt-examples,
+    .exempt-notice {
+        padding: 12px;
+    }
+}
+
+/* Animation for type selection */
+@keyframes typeSelected {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.product-type-selected {
+    animation: typeSelected 0.3s ease;
+}
+
+/* Loading states */
+.loading-premium-types:after {
+    content: "";
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #dee2e6;
+    border-radius: 50%;
+    border-top-color: #007cba;
+    animation: spin 1s ease-in-out infinite;
+    margin-left: 8px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Success/Error States */
+.premium-type-success {
+    border-left: 4px solid #28a745;
+    background: #d4edda;
+    color: #155724;
+    padding: 12px 16px;
+    border-radius: 0 4px 4px 0;
+    margin: 12px 0;
+}
+
+.premium-type-error {
+    border-left: 4px solid #dc3545;
+    background: #f8d7da;
+    color: #721c24;
+    padding: 12px 16px;
+    border-radius: 0 4px 4px 0;
+    margin: 12px 0;
+}

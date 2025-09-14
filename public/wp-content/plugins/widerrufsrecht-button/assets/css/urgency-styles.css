@@ -1,0 +1,242 @@
+/**
+ * Urgency Styles für Widerrufsfristen
+ * Visuelle Indikatoren basierend auf verbleibender Zeit
+ */
+
+/* Normale Anzeige (mehr als 3 Tage) */
+.widerruf-urgency-normal {
+    background: #f8f9fa;
+    border-left: 4px solid #28a745;
+}
+
+.widerruf-urgency-normal .widerruf-btn {
+    background: #28a745;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.widerruf-urgency-normal .widerruf-btn:hover {
+    background: #218838;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+}
+
+/* Warnung (letzte 3 Tage) */
+.widerruf-urgency-warning {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    animation: pulse-warning 3s infinite;
+}
+
+.widerruf-urgency-warning .widerruf-btn {
+    background: #ffc107;
+    color: #212529;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+.widerruf-urgency-warning .widerruf-btn:hover {
+    background: #e0a800;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+}
+
+@keyframes pulse-warning {
+    0%, 100% { 
+        box-shadow: 0 2px 10px rgba(255, 193, 7, 0.2); 
+    }
+    50% { 
+        box-shadow: 0 4px 20px rgba(255, 193, 7, 0.4); 
+    }
+}
+
+/* Urgent (letzter Tag) */
+.widerruf-urgency-urgent {
+    background: #f8d7da;
+    border-left: 4px solid #dc3545;
+    animation: pulse-urgent 2s infinite;
+}
+
+.widerruf-urgency-urgent .widerruf-btn {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 14px 28px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+}
+
+.widerruf-urgency-urgent .widerruf-btn:hover {
+    background: #c82333;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(220, 53, 69, 0.5);
+}
+
+@keyframes pulse-urgent {
+    0%, 100% { 
+        transform: scale(1);
+        box-shadow: 0 2px 15px rgba(220, 53, 69, 0.3); 
+    }
+    50% { 
+        transform: scale(1.02);
+        box-shadow: 0 6px 25px rgba(220, 53, 69, 0.5); 
+    }
+}
+
+/* Kritisch (letzte Stunde) */
+.widerruf-urgency-critical {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    color: white;
+    border: 2px solid #dc3545;
+    animation: blink-critical 1s infinite;
+}
+
+.widerruf-urgency-critical h2,
+.widerruf-urgency-critical p {
+    color: white !important;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.widerruf-urgency-critical .widerruf-btn {
+    background: white;
+    color: #dc3545;
+    border: 2px solid white;
+    padding: 16px 32px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 18px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    animation: shake 0.5s infinite;
+}
+
+.widerruf-urgency-critical .widerruf-btn:hover {
+    background: #f8f9fa;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.3);
+}
+
+@keyframes blink-critical {
+    0%, 50% { 
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+    }
+    51%, 100% { 
+        background: linear-gradient(135deg, #bd2130 0%, #a71e2a 100%);
+    }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-3px); }
+    75% { transform: translateX(3px); }
+}
+
+/* Abgelaufen */
+.widerruf-urgency-expired {
+    background: #f8f9fa;
+    border-left: 4px solid #6c757d;
+    opacity: 0.7;
+}
+
+.widerruf-urgency-expired .widerruf-btn {
+    background: #6c757d;
+    color: white;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.widerruf-urgency-expired .widerruf-btn:hover {
+    background: #6c757d;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Mobile Optimierung */
+@media (max-width: 768px) {
+    .widerruf-urgency-critical .widerruf-btn {
+        padding: 14px 24px;
+        font-size: 16px;
+    }
+    
+    .widerruf-urgency-urgent .widerruf-btn {
+        padding: 12px 20px;
+        font-size: 14px;
+    }
+}
+
+/* Accessibility - Reduzierte Animation für Motion-Sensitive Users */
+@media (prefers-reduced-motion: reduce) {
+    .widerruf-urgency-warning,
+    .widerruf-urgency-urgent,
+    .widerruf-urgency-critical {
+        animation: none;
+    }
+    
+    .widerruf-urgency-critical .widerruf-btn {
+        animation: none;
+    }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+    .widerruf-urgency-critical {
+        background: #000 !important;
+        border: 3px solid #fff !important;
+    }
+    
+    .widerruf-urgency-critical .widerruf-btn {
+        background: #fff !important;
+        color: #000 !important;
+        border: 2px solid #000 !important;
+    }
+    
+    .widerruf-urgency-urgent {
+        background: #fff !important;
+        border: 3px solid #dc3545 !important;
+    }
+}
+
+/* WooCommerce Integration */
+.woocommerce-account .widerruf-urgency-critical,
+.woocommerce-account .widerruf-urgency-urgent {
+    margin: 20px 0;
+    padding: 20px;
+    border-radius: 8px;
+}
+
+/* Tabellen-Styling für My Account Orders */
+.woocommerce-orders-table .widerruf-urgency-critical .button,
+.woocommerce-orders-table .widerruf-urgency-urgent .button {
+    font-size: 12px;
+    padding: 8px 12px;
+}
+
+.woocommerce-orders-table .widerruf-urgency-critical .button {
+    background: #dc3545 !important;
+    color: white !important;
+    animation: pulse 1s infinite;
+}
+
+.woocommerce-orders-table .widerruf-urgency-urgent .button {
+    background: #ffc107 !important;
+    color: #212529 !important;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}

@@ -1,0 +1,659 @@
+/* Clean Withdrawal UI Styles */
+
+.online-withdrawal-form {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.online-withdrawal-form h3 {
+    background: #ffffff;
+    color: #1f2937;
+    margin: 0;
+    padding: 24px 24px 0 24px;
+    font-size: 20px;
+    font-weight: 600;
+    border: none;
+}
+
+.withdrawal-notice {
+    background: #fef3cd;
+    border: 1px solid #fde68a;
+    padding: 12px 24px;
+    margin: 16px 24px;
+    border-radius: 4px;
+    color: #92400e;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.withdrawal-notice p {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.withdrawal-notice strong {
+    color: #a0522d;
+}
+
+/* Warning state (less than 24 hours) */
+.withdrawal-notice.withdrawal-warning {
+    background: #fef2cd;
+    border-color: #f59e0b;
+    animation: pulse 2s infinite;
+}
+
+.withdrawal-notice.withdrawal-warning strong {
+    color: #d97706;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.8; }
+    100% { opacity: 1; }
+}
+
+/* Expired state */
+.withdrawal-expired-notice {
+    background: #fee2e2;
+    border: 2px solid #dc2626;
+    padding: 16px 24px;
+    margin: 16px 24px;
+    border-radius: 4px;
+    color: #991b1b;
+    font-size: 15px;
+    font-weight: 500;
+    animation: shake 0.5s;
+}
+
+.withdrawal-expired-notice p {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.withdrawal-expired-notice strong {
+    color: #dc2626;
+    font-size: 16px;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+    20%, 40%, 60%, 80% { transform: translateX(2px); }
+}
+
+.online-withdrawal-form.withdrawal-expired {
+    border-color: #dc2626;
+    box-shadow: 0 1px 3px rgba(220, 38, 38, 0.2);
+}
+
+.online-withdrawal-form.withdrawal-expired h3 {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Countdown styling */
+.withdrawal-countdown {
+    font-weight: 600;
+    color: #059669;
+    font-size: 15px;
+}
+
+.withdrawal-warning .withdrawal-countdown {
+    color: #d97706;
+    font-weight: 700;
+}
+
+/* Form Styling */
+.withdrawal-form {
+    padding: 24px;
+}
+
+.withdrawal-form .shop_table {
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    margin-bottom: 24px;
+    width: 100%;
+}
+
+.withdrawal-form .shop_table th,
+.withdrawal-form .shop_table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: left;
+}
+
+.withdrawal-form .shop_table th {
+    background: #f9fafb;
+    font-weight: 500;
+    color: #374151;
+    font-size: 14px;
+}
+
+.withdrawal-form .shop_table td {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.withdrawal-form .shop_table tr:last-child th,
+.withdrawal-form .shop_table tr:last-child td {
+    border-bottom: none;
+}
+
+.withdrawal-form h4 {
+    color: #111827;
+    font-size: 16px;
+    font-weight: 500;
+    margin: 24px 0 16px 0;
+}
+
+.withdrawal-form .form-row {
+    margin-bottom: 16px;
+}
+
+.withdrawal-form .form-row label {
+    display: block;
+    font-weight: 500;
+    color: #111827;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+.withdrawal-form .form-row .required {
+    color: #dc2626;
+}
+
+.withdrawal-form input[type="text"],
+.withdrawal-form input[type="email"] {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border-color 0.15s ease-in-out;
+    background: #ffffff;
+    box-sizing: border-box;
+}
+
+.withdrawal-form input[type="text"]:focus,
+.withdrawal-form input[type="email"]:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 1px #3b82f6;
+}
+
+/* Submit Button */
+.withdrawal-submit-btn {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.withdrawal-submit-btn:hover {
+    background: #2563eb;
+}
+
+.withdrawal-submit-btn:active {
+    background: #1d4ed8;
+}
+
+.withdrawal-submit-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+}
+
+/* File Upload Area */
+.file-upload-area {
+    margin: 20px 0;
+}
+
+.upload-zone {
+    border: 2px dashed #d1d5db;
+    border-radius: 8px;
+    text-align: center;
+    background: #fafafa;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Hide the file input visually but keep it accessible */
+.file-input-hidden {
+    position: absolute;
+    width: 0.1px;
+    height: 0.1px;
+    opacity: 0;
+    overflow: hidden;
+    z-index: -1;
+}
+
+/* Make the label act as the clickable area */
+.upload-label {
+    display: block;
+    padding: 40px 20px;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+}
+
+.upload-zone:hover {
+    border-color: #3b82f6;
+    background: #f8faff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+}
+
+.upload-zone:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+}
+
+.upload-zone.drag-over {
+    border-color: #3b82f6;
+    background: #eff6ff;
+    border-style: solid;
+}
+
+.upload-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    opacity: 0.6;
+}
+
+.upload-text {
+    color: #374151;
+}
+
+.upload-text strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+    color: #111827;
+}
+
+.upload-subtext {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.uploaded-files {
+    margin-top: 16px;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.file-icon {
+    font-size: 20px;
+}
+
+.file-details {
+    display: flex;
+    flex-direction: column;
+}
+
+.file-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #111827;
+}
+
+.file-size {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.file-remove {
+    background: none;
+    border: none;
+    color: #dc2626;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    font-size: 18px;
+    transition: background-color 0.15s;
+}
+
+.file-remove:hover {
+    background: #fee2e2;
+}
+
+.upload-progress {
+    height: 4px;
+    background: #e5e7eb;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.upload-progress-bar {
+    height: 100%;
+    background: #3b82f6;
+    border-radius: 2px;
+    transition: width 0.3s ease;
+}
+
+.upload-button-container {
+    text-align: center;
+    margin-top: 12px;
+}
+
+.upload-button {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.upload-button:hover {
+    background: #2563eb;
+}
+
+/* Return Address Styling */
+.withdrawal-return-address {
+    margin: 20px 0;
+    padding: 20px;
+    background: #e3f2fd;
+    border: 2px solid #2196f3;
+    border-radius: 8px;
+}
+
+.withdrawal-return-address h4 {
+    color: #1565c0;
+    margin: 0 0 15px 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.return-address-box {
+    background: white;
+    border: 1px solid #bbdefb;
+    border-radius: 4px;
+    padding: 20px;
+    margin-top: 10px;
+}
+
+.return-address-box p {
+    margin: 0 0 10px 0;
+}
+
+.return-address-box strong {
+    color: #1565c0;
+    font-size: 16px;
+}
+
+.address-content {
+    font-family: monospace;
+    font-size: 14px;
+    line-height: 1.8;
+    margin: 10px 0;
+    padding: 10px;
+    background: #f8f9fa;
+    border-radius: 4px;
+    white-space: pre-line;
+}
+
+.address-note {
+    margin-top: 15px;
+    padding: 10px;
+    background: #fff3e0;
+    border: 1px solid #ffb74d;
+    border-radius: 4px;
+}
+
+.address-note small {
+    color: #ef6c00;
+    font-weight: 500;
+}
+
+/* Withdrawal Exceptions Styling */
+.withdrawal-exceptions-notice {
+    background: #ffebee;
+    border: 2px solid #e53935;
+    border-radius: 8px;
+    padding: 25px;
+    margin: 20px 0;
+}
+
+.withdrawal-exceptions-notice h4 {
+    color: #c62828;
+    margin: 0 0 15px 0;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.withdrawal-exceptions-notice p {
+    margin: 0 0 15px 0;
+    color: #d32f2f;
+}
+
+.withdrawal-exceptions {
+    margin: 20px 0;
+}
+
+.withdrawal-exceptions h4 {
+    color: #c62828;
+    font-size: 16px;
+    margin: 0 0 15px 0;
+}
+
+.exception-product {
+    background: white;
+    border: 1px solid #ffcdd2;
+    border-radius: 6px;
+    padding: 20px;
+    margin-bottom: 15px;
+}
+
+.exception-product strong {
+    color: #b71c1c;
+    font-size: 16px;
+    display: block;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #ffcdd2;
+    padding-bottom: 8px;
+}
+
+.exception-item {
+    margin: 12px 0;
+    padding: 12px;
+    background: #fafafa;
+    border-left: 4px solid #e53935;
+    border-radius: 0 4px 4px 0;
+}
+
+.exception-title {
+    font-weight: 600;
+    color: #c62828;
+    font-size: 14px;
+}
+
+.exception-article {
+    color: #666;
+    font-size: 12px;
+    margin-left: 8px;
+    font-style: italic;
+}
+
+.exception-description {
+    margin: 8px 0 0 0;
+    font-size: 13px;
+    color: #555;
+    line-height: 1.4;
+}
+
+.exceptions-footer {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #ffcdd2;
+}
+
+.exceptions-footer small {
+    color: #666;
+    font-style: italic;
+}
+
+/* Success/Error Messages */
+.woocommerce-message {
+    background: #dcfce7;
+    border: 1px solid #bbf7d0;
+    color: #166534;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 14px;
+}
+
+.woocommerce-message p {
+    margin: 0;
+}
+
+.woocommerce-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #dc2626;
+    border-radius: 4px;
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 14px;
+}
+
+.woocommerce-error p {
+    margin: 0;
+}
+
+/* Orders Table */
+.shop_table_responsive {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.shop_table_responsive thead {
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+}
+
+.shop_table_responsive th {
+    padding: 16px 20px;
+    font-weight: 600;
+    color: #334155;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.shop_table_responsive td {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f1f5f9;
+    color: #475569;
+}
+
+.shop_table_responsive tr:hover {
+    background: #f8fafc;
+}
+
+.shop_table_responsive .button {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    display: inline-block;
+}
+
+.shop_table_responsive .button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+    color: white;
+    background: #2563eb;
+}
+
+/* Withdrawal button states */
+.shop_table_responsive .button.withdrawal-expired-button {
+    background: #ef4444;
+    color: white;
+}
+
+.shop_table_responsive .button.withdrawal-expired-button:hover {
+    background: #dc2626;
+    box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+
+.shop_table_responsive .button.withdrawal-exception-button {
+    background: #f59e0b;
+    color: white;
+}
+
+.shop_table_responsive .button.withdrawal-exception-button:hover {
+    background: #d97706;
+    box-shadow: 0 4px 15px rgba(245, 158, 11, 0.3);
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .online-withdrawal-form {
+        margin: 0 -10px;
+        border-radius: 12px;
+    }
+    
+    .online-withdrawal-form h3 {
+        padding: 20px 24px;
+        font-size: 20px;
+    }
+    
+    .withdrawal-notice {
+        padding: 16px 24px;
+    }
+    
+    .withdrawal-form {
+        padding: 24px 20px;
+    }
+    
+    .withdrawal-form .shop_table th,
+    .withdrawal-form .shop_table td {
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+    
+    .withdrawal-submit-btn {
+        width: 100%;
+        padding: 14px 24px;
+    }
+}

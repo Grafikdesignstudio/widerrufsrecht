@@ -1,0 +1,11 @@
+
+/* Divi Theme Compatibility */
+.et_pb_section .widerrufsrecht-button {
+	font-family: inherit !important;
+	line-height: 1.5 !important;
+}
+
+.et-db #et-main-area .widerrufsrecht-form-container {
+	max-width: none !important;
+}
+			

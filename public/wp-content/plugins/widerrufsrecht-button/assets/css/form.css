@@ -1,10 +1,11 @@
 /**
- * Withdrawal form styles - clean, accessible, and responsive
+ * Withdrawal form styles - Flat design matching backend interface
  */
 
 /* Page and container background */
 body {
-    background: #fff;
+    background: #f1f1f1;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 /* Screen reader only */
@@ -20,137 +21,171 @@ body {
     border: 0 !important;
 }
 
-/* Form Container */
+/* Form Container - Flat Design */
 .wr-form-container {
-    max-width: 640px;
-    margin: 2rem auto;
-    padding: 2rem;
+    max-width: 1040px;
+    margin: 20px auto;
+    padding: 0;
     background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+    border: 1px solid #c3c4c7;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    box-shadow: none;
+    border-radius: 0;
 }
 
 .withdrawal-form-header {
-    text-align: center;
-    margin-bottom: 2rem;
-    padding-bottom: 1.5rem;
-    border-bottom: 1px solid #e1e1e1;
+    text-align: left;
+    margin: 0;
+    padding: 20px 24px;
+    border-bottom: 1px solid #c3c4c7;
+    background: #fff;
 }
 
 .withdrawal-form-header h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1.75rem;
-    font-weight: 600;
-    color: #333;
+    margin: 0 0 8px 0;
+    font-size: 23px;
+    font-weight: 400;
+    color: #1d2327;
+    line-height: 1.3;
 }
 
 .withdrawal-form-header p {
     margin: 0;
-    color: #666;
-    font-size: 1rem;
+    color: #646970;
+    font-size: 14px;
+    line-height: 1.4;
 }
 
-/* Success State */
+/* Success State - Backend Style */
 .wr-form-container.success {
-    text-align: center;
+    text-align: left;
 }
 
 .success-message {
-    padding: 2rem 0;
+    padding: 24px;
+    background: #fff;
 }
 
 .success-icon {
-    font-size: 4rem;
-    color: #28a745;
-    margin-bottom: 1rem;
+    font-size: 24px;
+    color: #00a32a;
+    margin-bottom: 12px;
     display: block;
 }
 
 .success-message h2 {
-    color: #28a745;
-    margin-bottom: 1rem;
+    color: #1d2327;
+    font-size: 23px;
+    font-weight: 400;
+    margin-bottom: 12px;
+}
+
+.success-message p {
+    color: #646970;
+    font-size: 14px;
+    line-height: 1.4;
 }
 
 .request-details {
-    background: #d4edda;
-    border: 1px solid #c3e6cb;
-    border-radius: 4px;
-    padding: 1rem;
-    margin: 1.5rem 0;
+    background: #f0f6fc;
+    border: 1px solid #c3c4c7;
+    border-radius: 0;
+    padding: 16px;
+    margin: 16px 0;
     text-align: left;
 }
 
 .request-details code {
-    background: rgba(0, 0, 0, 0.1);
-    padding: 0.25rem 0.5rem;
-    border-radius: 3px;
-    font-family: monospace;
+    background: rgba(0, 0, 0, 0.05);
+    padding: 2px 4px;
+    border-radius: 0;
+    font-family: Menlo, Monaco, monospace;
+    font-size: 12px;
     word-break: break-all;
 }
 
-/* Form Messages */
+/* Form Messages - Backend Style */
 .form-messages {
-    margin: 0 0 2rem;
+    margin: 0;
 }
 
 .form-message {
-    padding: 1rem;
-    margin: 0 0 1rem;
+    padding: 12px;
+    margin: 16px 0;
     border: 1px solid;
-    border-radius: 4px;
-    font-size: 0.95rem;
+    border-radius: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    border-left-width: 4px;
 }
 
 .form-message.error {
-    background: #f8d7da;
-    border-color: #dc3545;
-    color: #721c24;
+    background: #fcf0f1;
+    border-color: #d63638;
+    border-left-color: #d63638;
+    color: #1d2327;
 }
 
 .form-message.success {
-    background: #d4edda;
-    border-color: #28a745;
-    color: #155724;
+    background: #f0f6fc;
+    border-color: #00a32a;
+    border-left-color: #00a32a;
+    color: #1d2327;
 }
 
-/* Form Layout */
+/* Form Layout - Backend Style */
 .withdrawal-form {
     width: 100%;
+    padding: 24px;
+    background: #fff;
 }
 
 .form-section {
-    margin-bottom: 2rem;
+    margin-bottom: 24px;
+    border: none;
+    padding: 0;
 }
 
 .form-section:last-child {
-    margin-bottom: 1rem;
+    margin-bottom: 16px;
 }
 
 .form-section legend {
-    font-size: 1.1rem;
+    font-size: 14px;
     font-weight: 600;
-    color: #333;
-    margin-bottom: 1rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid #0073aa;
+    color: #1d2327;
+    margin: 0 0 12px 0;
+    padding: 0;
+    border: none;
     width: 100%;
+    text-align: left;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
 }
 
 .form-description {
-    margin: 0 0 1rem;
-    color: #666;
-    font-size: 0.9rem;
+    margin: 0 0 16px 0;
+    color: #646970;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.order-summary {
+    background: #f6f7f7;
+    border: 1px solid #c3c4c7;
+    padding: 16px;
+    margin: 16px 0;
 }
 
 .order-summary p {
-    margin: 0.5rem 0;
-    color: #333;
+    margin: 8px 0;
+    color: #1d2327;
+    font-size: 13px;
 }
 
-/* Form Fields */
+/* Form Fields - Backend Flat Style */
 .wr-field {
-    margin-bottom: 1.5rem;
+    margin-bottom: 20px;
     position: relative;
 }
 
@@ -160,104 +195,113 @@ body {
 
 .wr-field label {
     display: block;
-    margin-bottom: 0.5rem;
-    font-weight: 500;
-    color: #333;
-    font-size: 0.95rem;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #1d2327;
+    font-size: 14px;
+    line-height: 1.3;
 }
 
 .wr-field .required {
-    color: #dc3545;
-    font-weight: bold;
+    color: #d63638;
+    font-weight: 600;
 }
 
 .wr-input {
     width: 100%;
-    padding: 0.75rem;
-    border: 2px solid #ddd;
-    border-radius: 4px;
-    font-size: 1rem;
-    transition: all 0.3s ease;
+    padding: 8px 12px;
+    border: 1px solid #8c8f94;
+    border-radius: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #2c3338;
     background: #fff;
     box-sizing: border-box;
-    font-family: inherit;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    box-shadow: none;
 }
 
 .wr-input:focus {
     outline: none;
-    border-color: #0073aa;
-    box-shadow: 0 0 0 3px rgba(0, 115, 170, 0.1);
+    border-color: #2271b1;
+    box-shadow: 0 0 0 1px #2271b1;
 }
 
 .wr-field.has-error .wr-input {
-    border-color: #dc3545;
+    border-color: #d63638;
 }
 
 .wr-field.has-error .wr-input:focus {
-    box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+    border-color: #d63638;
+    box-shadow: 0 0 0 1px #d63638;
 }
 
 .wr-input[type="textarea"] {
     resize: vertical;
-    min-height: 100px;
+    min-height: 80px;
+    font-family: inherit;
 }
 
 textarea.wr-input {
     resize: vertical;
-    min-height: 100px;
+    min-height: 80px;
+    font-family: inherit;
 }
 
 .field-error {
-    color: #dc3545;
-    font-size: 0.85rem;
-    margin-top: 0.25rem;
+    color: #d63638;
+    font-size: 12px;
+    margin-top: 4px;
     display: block;
+    font-weight: 400;
 }
 
-/* File Upload Section */
+/* File Upload Section - Backend Style */
 .wr-upload-btn {
     display: inline-block;
-    background: #0073aa;
+    background: #2271b1;
     color: #fff;
-    padding: 0.75rem 1.5rem;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 0.95rem;
-    font-weight: 500;
-    transition: all 0.3s ease;
+    padding: 8px 14px;
     border: none;
-    text-align: center;
-    margin-bottom: 1rem;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 400;
+    text-decoration: none;
+    border-radius: 3px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    transition: background-color 0.1s ease-in-out;
 }
 
 .wr-upload-btn:hover {
-    background: #005a87;
-    transform: translateY(-1px);
+    background: #135e96;
+    color: #fff;
 }
 
 .wr-upload-btn:focus {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(0, 115, 170, 0.3);
+    outline: 1px dotted #2271b1;
+    outline-offset: 2px;
 }
 
 .wr-upload-preview {
-    margin-top: 0.5rem;
-    padding: 1rem;
-    background: #f8f9fa;
-    border: 1px solid #ddd;
-    border-radius: 4px;
-    min-height: 50px;
+    margin-top: 8px;
+    padding: 12px;
+    background: #f6f7f7;
+    border: 1px solid #c3c4c7;
+    border-radius: 0;
+    min-height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #666;
-    font-size: 0.9rem;
+    color: #646970;
+    font-size: 13px;
 }
 
 .wr-upload-preview.has-file {
-    background: #d4edda;
-    border-color: #28a745;
-    color: #155724;
+    background: #f0f6fc;
+    border-color: #2271b1;
+    color: #1d2327;
 }
 
 .wr-upload-preview img {
@@ -283,136 +327,168 @@ textarea.wr-input {
 }
 
 .remove-file {
-    background: #dc3545;
+    background: #d63638;
     color: #fff;
-    border: none;
-    border-radius: 4px;
-    padding: 0.25rem 0.5rem;
+    border: 1px solid #d63638;
+    border-radius: 3px;
+    padding: 4px 8px;
     cursor: pointer;
-    font-size: 0.8rem;
-    margin-left: 1rem;
+    font-size: 12px;
+    margin-left: 12px;
+    transition: background-color 0.1s ease-in-out;
 }
 
 .remove-file:hover {
-    background: #c82333;
+    background: #b32d2e;
+    border-color: #b32d2e;
 }
 
 .remove-file:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.3);
+    outline: 1px dotted #d63638;
+    outline-offset: 2px;
 }
 
 .file-requirements {
-    margin-top: 1rem;
-    color: #666;
-    font-size: 0.85rem;
+    margin-top: 12px;
+    color: #646970;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
-/* Form Submit */
+/* Form Submit - Backend Style */
 .form-submit {
-    margin-top: 2rem;
-    padding-top: 2rem;
-    border-top: 1px solid #e1e1e1;
-    text-align: center;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #c3c4c7;
+    text-align: left;
 }
 
 .submit-button {
-    background: #0073aa;
+    background: #2271b1;
     color: #fff;
-    border: none;
-    padding: 1rem 2rem;
-    font-size: 1.1rem;
-    font-weight: 600;
-    border-radius: 6px;
+    border: 1px solid #2271b1;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 400;
+    border-radius: 3px;
     cursor: pointer;
-    transition: all 0.3s ease;
-    min-width: 200px;
+    transition: background-color 0.1s ease-in-out;
+    line-height: 1.5;
+    text-decoration: none;
+    display: inline-block;
 }
 
 .submit-button:hover:not(:disabled) {
-    background: #005a87;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 115, 170, 0.4);
+    background: #135e96;
+    border-color: #135e96;
+    color: #fff;
 }
 
 .submit-button:disabled {
-    background: #ccc;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
+    background: #c3c4c7;
+    border-color: #c3c4c7;
+    color: #a7aaad;
+    cursor: default;
 }
 
-.submit-button:focus {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(0, 115, 170, 0.3);
+.submit-button:focus:not(:disabled) {
+    outline: 1px dotted #2271b1;
+    outline-offset: 2px;
 }
 
 .submit-notice {
-    margin-top: 1rem;
-    color: #666;
-    font-size: 0.9rem;
+    margin-top: 12px;
+    color: #646970;
+    font-size: 13px;
+    line-height: 1.4;
 }
 
-/* Responsive Design */
+/* Responsive Design - Tablet and Mobile */
+@media (max-width: 1080px) {
+    .wr-form-container {
+        max-width: calc(100% - 40px);
+        margin: 20px;
+    }
+}
+
 @media (max-width: 768px) {
     .wr-form-container {
-        margin: 1rem;
-        padding: 1.5rem;
+        max-width: calc(100% - 32px);
+        margin: 16px;
         border-radius: 0;
     }
     
+    .withdrawal-form {
+        padding: 16px;
+    }
+    
+    .withdrawal-form-header {
+        padding: 16px 20px;
+    }
+    
     .wr-field {
-        margin-bottom: 1.5rem;
+        margin-bottom: 16px;
     }
     
     .wr-input {
         width: 100%;
+        padding: 8px 12px;
     }
     
     .submit-button {
-        width: 100%;
-        min-width: auto;
+        width: auto;
+        min-width: 120px;
     }
     
     .wr-upload-btn {
-        width: 100%;
-        text-align: center;
+        width: auto;
+        text-align: left;
     }
 }
 
 @media (max-width: 480px) {
     .wr-form-container {
-        padding: 1rem;
+        max-width: calc(100% - 20px);
+        margin: 10px;
+        border: none;
+    }
+    
+    .withdrawal-form {
+        padding: 12px;
+    }
+    
+    .withdrawal-form-header {
+        padding: 12px 16px;
     }
     
     .withdrawal-form-header h2 {
-        font-size: 1.5rem;
+        font-size: 20px;
     }
     
     .withdrawal-form-header p {
-        font-size: 0.9rem;
+        font-size: 13px;
     }
     
     .wr-upload-preview {
         flex-direction: column;
-        text-align: center;
+        text-align: left;
     }
     
     .wr-upload-preview img {
         margin-right: 0;
-        margin-bottom: 0.5rem;
+        margin-bottom: 8px;
     }
     
     .remove-file {
         margin-left: 0;
-        margin-top: 0.5rem;
+        margin-top: 8px;
     }
 }
 
 /* High contrast mode support */
 @media (prefers-contrast: high) {
     .wr-input {
-        border-width: 3px;
+        border-width: 2px;
     }
     
     .wr-upload-preview {
@@ -427,22 +503,18 @@ textarea.wr-input {
     .wr-upload-btn {
         transition: none;
     }
-    
-    .submit-button:hover:not(:disabled),
-    .wr-upload-btn:hover {
-        transform: none;
-    }
 }
 
 /* Focus styles for better accessibility */
 .wr-field label:focus-within {
-    color: #0073aa;
+    color: #2271b1;
 }
 
-/* Loading state */
+/* Loading state - Flat design */
 .wr-form-container.loading {
     opacity: 0.7;
     pointer-events: none;
+    position: relative;
 }
 
 .wr-form-container.loading::after {
@@ -450,10 +522,10 @@ textarea.wr-input {
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 32px;
-    height: 32px;
-    border: 3px solid #f3f3f3;
-    border-top: 3px solid #0073aa;
+    width: 24px;
+    height: 24px;
+    border: 2px solid #c3c4c7;
+    border-top: 2px solid #2271b1;
     border-radius: 50%;
     animation: spin 1s linear infinite;
     transform: translate(-50%, -50%);
@@ -467,7 +539,6 @@ textarea.wr-input {
 /* Print styles */
 @media print {
     .wr-form-container {
-        box-shadow: none;
         border: 1px solid #000;
     }
     

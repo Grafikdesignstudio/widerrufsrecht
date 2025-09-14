@@ -4,6 +4,11 @@
 jQuery(document).ready(function($) {
     'use strict';
 
+    // Detect language from page content or admin language
+    var isGerman = $('html').attr('lang') && $('html').attr('lang').indexOf('de') === 0 ||
+                   document.documentElement.lang.indexOf('de') === 0 ||
+                   $('.widerrufsrecht-admin').find('h2:contains("Widerrufsrecht")').length > 0;
+
     // Email type checkboxes dependency
     $('input[name*="[enable_emails]"]').on('change', function() {
         var $emailTypes = $('.email-types');
@@ -24,8 +29,9 @@ jQuery(document).ready(function($) {
         $field.removeClass('form-invalid').next('.validation-message').remove();
         
         if (email && !emailRegex.test(email)) {
+            var errorMsg = isGerman ? 'Bitte geben Sie eine gültige E-Mail-Adresse ein.' : 'Please enter a valid email address.';
             $field.addClass('form-invalid').after(
-                '<span class="validation-message">Please enter a valid email address.</span>'
+                '<span class="validation-message error-message">' + errorMsg + '</span>'
             );
         }
     });
@@ -41,8 +47,11 @@ jQuery(document).ready(function($) {
         $field.removeClass('form-invalid').next('.validation-message').remove();
         
         if (val < min || val > max) {
+            var errorMsg = isGerman ? 
+                '⚠ Fehler: Der Wert muss zwischen ' + min + ' und ' + max + ' liegen.' : 
+                '⚠ Error: Value must be between ' + min + ' and ' + max + '.';
             $field.addClass('form-invalid').after(
-                '<span class="validation-message">Value must be between ' + min + ' and ' + max + '.</span>'
+                '<span class="validation-message error-message" style="color: white; background: #dc3545; padding: 4px 8px; border-radius: 3px; margin-top: 4px; display: inline-block; font-weight: 500; font-size: 12px;">' + errorMsg + '</span>'
             );
         }
     });
@@ -62,8 +71,11 @@ jQuery(document).ready(function($) {
             });
             
             if (!validMimes) {
+                var errorMsg = isGerman ? 
+                    '⚠ Fehler: Bitte geben Sie gültige MIME-Typen getrennt durch Kommas ein.' : 
+                    '⚠ Error: Please enter valid MIME types separated by commas.';
                 $field.addClass('form-invalid').after(
-                    '<span class="validation-message">Please enter valid MIME types separated by commas.</span>'
+                    '<span class="validation-message error-message" style="color: white; background: #dc3545; padding: 4px 8px; border-radius: 3px; margin-top: 4px; display: inline-block; font-weight: 500; font-size: 12px;">' + errorMsg + '</span>'
                 );
             }
         }
@@ -196,6 +208,33 @@ jQuery(document).ready(function($) {
     // Add active class to current tab
     $('.nav-tab[href*="tab=' + currentTab + '"]').addClass('nav-tab-active');
 
+    // Custom checkbox functionality - ensure clicks work properly
+    function initializeCustomCheckboxes() {
+        $('.wr-checkbox-group').each(function() {
+            var $group = $(this);
+            var $checkbox = $group.find('input[type="checkbox"]');
+            var $label = $group.find('.wr-checkbox-label');
+            
+            // Ensure label clicks toggle the checkbox
+            $label.on('click', function(e) {
+                e.preventDefault();
+                if (!$checkbox.is(':disabled')) {
+                    $checkbox.prop('checked', !$checkbox.is(':checked')).trigger('change');
+                }
+            });
+            
+            // Ensure group clicks work
+            $group.on('click', function(e) {
+                if (e.target === this || $(e.target).hasClass('wr-checkbox-mark')) {
+                    e.preventDefault();
+                    if (!$checkbox.is(':disabled')) {
+                        $checkbox.prop('checked', !$checkbox.is(':checked')).trigger('change');
+                    }
+                }
+            });
+        });
+    }
+
     // Enhanced settings dependency management
     function updateSettingsDependencies() {
         // Guest verification dependency
@@ -210,6 +249,9 @@ jQuery(document).ready(function($) {
             // Could show file size warnings here
         }
     }
+    
+    // Initialize custom checkboxes
+    initializeCustomCheckboxes();
     
     // Run on page load and when settings change
     updateSettingsDependencies();
@@ -239,7 +281,10 @@ jQuery(document).ready(function($) {
                 }
             });
             
-            $preview.html('<strong>Allowed extensions:</strong> ' + extensions.join(', '));
+            var allowedExtensionsText = (typeof widerrufsrachtAdmin !== 'undefined' && widerrufsrachtAdmin.allowedExtensions) 
+                ? widerrufsrachtAdmin.allowedExtensions 
+                : 'Allowed extensions:';
+            $preview.html('<strong>' + allowedExtensionsText + '</strong> ' + extensions.join(', '));
         } else {
             $preview.empty();
         }

@@ -14,6 +14,7 @@ class Styles {
 	public function init(): void {
 		add_action( 'wp_head', array( $this, 'output_styles' ) );
 		add_action( 'woocommerce_email_styles', array( $this, 'output_email_styles' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_pre_contractual_styles' ) );
 	}
 
 	public function output_styles(): void {
@@ -21,8 +22,16 @@ class Styles {
 		
 		$width = absint( $options['button_width_px'] ?? 220 );
 		$height = absint( $options['button_height_px'] ?? 48 );
-		$bg_color = sanitize_hex_color( $options['button_bg_color'] ?? '#0A7CFF' );
-		$hover_color = sanitize_hex_color( $options['button_hover_color'] ?? '#085FCC' );
+		$bg_color = sanitize_hex_color( $options['button_bg_color'] ?? '#DC3545' );
+		$hover_color = sanitize_hex_color( $options['button_hover_color'] ?? '#B02A35' );
+		
+		// Update old blue defaults to new red defaults
+		if ( $bg_color === '#0A7CFF' ) {
+			$bg_color = '#DC3545';
+		}
+		if ( $hover_color === '#085FCC' ) {
+			$hover_color = '#B02A35';
+		}
 		
 		?>
 		<style id="widerruf-button-styles">
@@ -120,8 +129,16 @@ class Styles {
 		
 		$width = absint( $options['button_width_px'] ?? 220 );
 		$height = absint( $options['button_height_px'] ?? 48 );
-		$bg_color = sanitize_hex_color( $options['button_bg_color'] ?? '#0A7CFF' );
-		$hover_color = sanitize_hex_color( $options['button_hover_color'] ?? '#085FCC' );
+		$bg_color = sanitize_hex_color( $options['button_bg_color'] ?? '#DC3545' );
+		$hover_color = sanitize_hex_color( $options['button_hover_color'] ?? '#B02A35' );
+		
+		// Update old blue defaults to new red defaults
+		if ( $bg_color === '#0A7CFF' ) {
+			$bg_color = '#DC3545';
+		}
+		if ( $hover_color === '#085FCC' ) {
+			$hover_color = '#B02A35';
+		}
 		
 		$css .= '
 			.widerruf-btn {
@@ -147,5 +164,26 @@ class Styles {
 		';
 		
 		return $css;
+	}
+
+	/**
+	 * Enqueue pre-contractual information styles
+	 */
+	public function enqueue_pre_contractual_styles(): void {
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		
+		// Only enqueue on product pages or when pre-contractual info is enabled
+		if ( empty( $options['enable_pre_contractual_info'] ) ) {
+			return;
+		}
+
+		if ( is_product() || is_shop() || is_product_category() || is_product_tag() ) {
+			wp_enqueue_style(
+				'widerruf-pre-contractual-info',
+				WIDERRUFSRECHT_BUTTON_URL . 'assets/css/pre-contractual-info.css',
+				array(),
+				WIDERRUFSRECHT_BUTTON_VERSION
+			);
+		}
 	}
 }

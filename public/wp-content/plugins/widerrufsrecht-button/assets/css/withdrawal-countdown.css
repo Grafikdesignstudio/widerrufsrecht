@@ -1,0 +1,301 @@
+/**
+ * Withdrawal Countdown Styles - Clean Minimal Design
+ */
+
+/* Countdown Container */
+.widerruf-countdown-container {
+    margin: 20px 0;
+    max-width: 100%;
+}
+
+.widerruf-countdown-card {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    font-family: inherit;
+}
+
+/* Single Row Layout */
+.countdown-single-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.countdown-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+.countdown-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    margin: 0;
+    font-family: inherit;
+}
+
+.countdown-time {
+    font-size: 13px;
+    color: #666;
+    font-family: inherit;
+}
+
+.countdown-number {
+    font-weight: 600;
+    color: #333;
+}
+
+.countdown-urgent {
+    font-size: 12px;
+    color: #dc3545;
+    font-weight: 500;
+}
+
+/* Buttons */
+.countdown-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.countdown-btn-primary {
+    color: white !important;
+    border-radius: 4px !important;
+    text-decoration: none !important;
+    font-weight: 500 !important;
+    font-size: 13px !important;
+    border: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.2s ease !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    font-family: inherit !important;
+}
+
+.countdown-btn-secondary {
+    background: #fff !important;
+    color: #6c757d !important;
+    padding: 6px 12px !important;
+    border-radius: 4px !important;
+    text-decoration: none !important;
+    font-weight: 400 !important;
+    font-size: 12px !important;
+    border: 1px solid #dee2e6 !important;
+    cursor: pointer !important;
+    transition: all 0.2s ease !important;
+    white-space: nowrap !important;
+    font-family: inherit !important;
+}
+
+.countdown-btn-secondary:hover {
+    background: #f8f9fa !important;
+    color: #495057 !important;
+}
+
+/* Compact Countdown für Tabellen */
+.widerruf-compact-countdown {
+    text-align: center;
+    font-size: 12px;
+    min-width: 80px;
+}
+
+.compact-time {
+    font-size: 14px;
+    margin-bottom: 2px;
+    font-weight: 600;
+}
+
+.compact-deadline {
+    color: #666;
+    font-size: 11px;
+}
+
+.widerruf-active {
+    color: #28a745;
+}
+
+.widerruf-urgent {
+    color: #dc3545;
+}
+
+.widerruf-not-available,
+.widerruf-expired {
+    color: #6c757d;
+    font-style: italic;
+    font-size: 12px;
+}
+
+/* Product Page Withdrawal Info */
+.widerruf-product-info {
+    margin: 20px 0;
+    padding: 0;
+}
+
+.withdrawal-info-card {
+    background: #f8f9fa;
+    border: 1px solid #e9ecef;
+    border-radius: 6px;
+    padding: 20px;
+    margin: 15px 0;
+}
+
+.withdrawal-info-title {
+    color: #495057;
+    margin: 0 0 15px 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.withdrawal-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+    padding: 12px;
+    border-radius: 4px;
+}
+
+.withdrawal-status.has-right {
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+    color: #155724;
+}
+
+.withdrawal-status.no-right {
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    color: #721c24;
+}
+
+.status-icon {
+    font-size: 16px;
+}
+
+.status-text {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.withdrawal-details {
+    background: white;
+    padding: 15px;
+    border-radius: 4px;
+    border: 1px solid #dee2e6;
+    margin-bottom: 15px;
+}
+
+.withdrawal-period,
+.withdrawal-example {
+    margin-bottom: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.withdrawal-period:last-child,
+.withdrawal-example:last-child {
+    margin-bottom: 0;
+}
+
+.exclusion-reasons {
+    background: #fff;
+    padding: 12px;
+    border-radius: 4px;
+    border: 1px solid #f5c6cb;
+    font-size: 14px;
+    color: #721c24;
+}
+
+.withdrawal-actions {
+    text-align: center;
+}
+
+.withdrawal-info-link {
+    display: inline-block;
+    color: #0073aa !important;
+    text-decoration: none !important;
+    padding: 8px 16px;
+    border: 1px solid #0073aa;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.withdrawal-info-link:hover {
+    background: #0073aa;
+    color: white !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .countdown-single-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+    
+    .countdown-info {
+        gap: 3px;
+    }
+    
+    .countdown-title {
+        font-size: 13px;
+    }
+    
+    .countdown-time {
+        font-size: 12px;
+    }
+    
+    .countdown-buttons {
+        gap: 6px;
+        align-self: stretch;
+    }
+    
+    .countdown-btn-primary {
+        min-width: 140px !important;
+    }
+    
+    .countdown-btn-secondary {
+        padding: 4px 10px !important;
+        font-size: 11px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .countdown-single-row {
+        gap: 8px;
+    }
+    
+    .countdown-title {
+        font-size: 12px;
+    }
+    
+    .countdown-time {
+        font-size: 11px;
+    }
+    
+    .countdown-btn-primary {
+        font-size: 12px !important;
+        min-width: 120px !important;
+    }
+}
+
+/* WooCommerce Integration */
+.woocommerce-account .widerruf-countdown-container {
+    margin-top: 20px;
+}
+
+/* Table Column Styling */
+.woocommerce-orders-table th.widerruf-countdown,
+.woocommerce-orders-table td.widerruf-countdown {
+    text-align: center;
+    width: 120px;
+}

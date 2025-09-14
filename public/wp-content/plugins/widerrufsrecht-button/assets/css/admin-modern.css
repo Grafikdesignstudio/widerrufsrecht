@@ -1,0 +1,1018 @@
+/**
+ * Minimalist Flat Design Admin UI for Widerrufsrecht Button Plugin
+ * Design: Clean, Flat, Professional
+ */
+
+:root {
+  /* Primary Color Palette */
+  --primary: #3C087E;
+  --primary-light: #F1EDFF;
+  --primary-dark: #2A055C;
+  
+  /* Neutral Colors */
+  --white: #FFFFFF;
+  --black: #0C241E;
+  
+  /* Gray Scale */
+  --gray-50: #FAFAFA;
+  --gray-100: #F5F5F5;
+  --gray-200: #EEEEEE;
+  --gray-300: #E0E0E0;
+  --gray-400: #C2C4C7;
+  --gray-500: #9E9E9E;
+  --gray-600: #757575;
+  --gray-700: #646970;
+  --gray-800: #424242;
+  --gray-900: #212121;
+  
+  /* Semantic Colors */
+  --success: #00A32A;
+  --warning: #DBA617;
+  --danger: #D63638;
+  --info: #2271B1;
+  
+  /* Layout Variables */
+  --border-radius: 4px;
+  --border-width: 1px;
+  --transition: all 0.2s ease;
+  
+  /* Spacing System (8pt grid) */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+  
+  /* Typography */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 1.875rem;
+  --line-height: 1.6;
+}
+
+/* Reset and Base */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.widerrufsrecht-admin-wrapper {
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height);
+  color: var(--black);
+  background: var(--gray-100);
+  padding: var(--space-lg);
+  min-height: calc(100vh - 200px);
+  margin-top: var(--space-md);
+}
+
+/* Ensure WordPress admin notices appear above plugin content */
+.wrap > .notice,
+.wrap > .error,
+.wrap > .updated,
+.wrap > .settings-error {
+  margin: 5px 0 15px;
+  clear: both;
+}
+
+/* Main Layout - Clean Grid */
+.wr-admin-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: var(--space-lg);
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Sidebar - Flat Design */
+.wr-admin-sidebar {
+  background: var(--white);
+  border: var(--border-width) solid var(--gray-300);
+  border-radius: var(--border-radius);
+  height: fit-content;
+  position: sticky;
+  top: var(--space-lg);
+}
+
+.wr-admin-logo {
+  padding: var(--space-lg);
+  border-bottom: var(--border-width) solid var(--gray-300);
+  background: var(--primary-light);
+}
+
+.wr-admin-logo h1 {
+  color: var(--primary);
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+/* Navigation - Clean & Flat */
+.wr-admin-nav {
+  list-style: none;
+  padding: var(--space-sm) 0;
+}
+
+.wr-admin-nav li {
+  margin: 0;
+}
+
+.wr-admin-nav a {
+  display: block;
+  padding: var(--space-md) var(--space-lg);
+  color: var(--gray-700);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  transition: var(--transition);
+  border-left: 3px solid transparent;
+}
+
+.wr-admin-nav a:hover {
+  background: var(--gray-50);
+  color: var(--primary);
+}
+
+.wr-admin-nav a.active {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-left-color: var(--primary);
+  font-weight: 600;
+}
+
+/* Remove strong focus outline from navigation links */
+.wr-admin-nav a:focus {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+/* Add subtle focus indicator for accessibility */
+.wr-admin-nav a:focus-visible {
+  outline: 1px solid var(--gray-300);
+  outline-offset: -1px;
+}
+
+.wr-admin-nav .nav-icon {
+  display: none;
+}
+
+/* Content Area */
+.wr-admin-content {
+  min-width: 0;
+}
+
+.wr-admin-header {
+  margin-bottom: var(--space-xl);
+}
+
+.wr-admin-header h2 {
+  font-size: var(--font-size-2xl);
+  font-weight: 600;
+  color: var(--black);
+  margin-bottom: var(--space-sm);
+  letter-spacing: -0.5px;
+}
+
+.wr-admin-header p {
+  color: var(--gray-700);
+  font-size: var(--font-size-base);
+}
+
+/* Cards - Flat Design with Clear Boxes */
+.wr-card {
+  background: var(--white);
+  border: var(--border-width) solid var(--gray-300);
+  border-radius: var(--border-radius);
+  margin-bottom: var(--space-lg);
+  overflow: hidden;
+}
+
+.wr-card-header {
+  padding: var(--space-lg);
+  border-bottom: var(--border-width) solid var(--gray-300);
+  background: var(--gray-50);
+}
+
+.wr-card-header h3 {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--black);
+  margin-bottom: var(--space-xs);
+}
+
+.wr-card-header .card-icon {
+  display: none;
+}
+
+.wr-card-header p {
+  color: var(--gray-700);
+  font-size: var(--font-size-sm);
+}
+
+.wr-card-body {
+  padding: var(--space-xl);
+}
+
+/* Form Elements - Flat & Clean */
+.wr-form-group {
+  margin-bottom: var(--space-md);
+}
+
+.wr-form-group:last-child {
+  margin-bottom: 0;
+}
+
+.wr-form-label {
+  display: block;
+  font-weight: 600;
+  color: var(--black);
+  margin-bottom: var(--space-sm);
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Line-style Input Fields */
+.wr-form-input,
+.wr-form-select,
+.wr-form-textarea {
+  width: 100%;
+  padding: var(--space-md);
+  border: 1px solid var(--gray-300);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-sm);
+  background: var(--white);
+  transition: var(--transition);
+  color: var(--black);
+}
+
+/* Postal code field now uses standard wr-form-input styles */
+
+.wr-form-select {
+  padding: var(--space-md);
+  height: 40px;
+  cursor: pointer;
+}
+
+/* Ensure select dropdowns match input field styling */
+select.wr-form-select,
+select#return_country {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23646970' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--space-md) center;
+  background-size: 12px;
+  padding-right: calc(var(--space-md) * 3);
+}
+
+.wr-form-textarea {
+  padding: var(--space-md);
+  border: 2px solid var(--gray-300);
+  border-radius: var(--border-radius);
+  resize: vertical;
+  min-height: 120px;
+}
+
+.wr-form-input:hover,
+.wr-form-select:hover,
+.wr-form-textarea:hover {
+  border-color: var(--gray-400);
+}
+
+.wr-form-input:focus,
+.wr-form-select:focus,
+.wr-form-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+/* Specific styling for select dropdown arrow on hover/focus */
+select.wr-form-select:hover,
+select#return_country:hover {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%233C087E' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+}
+
+select.wr-form-select:focus,
+select#return_country:focus {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%233C087E' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+}
+
+.wr-form-description {
+  margin-top: var(--space-sm);
+  color: var(--gray-700);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+/* WordPress description paragraphs - ensure consistent font size and compact spacing */
+p.description {
+  font-size: var(--font-size-sm) !important;
+  color: var(--gray-700) !important;
+  line-height: 1.4 !important;
+  margin-top: var(--space-xs) !important;
+  margin-bottom: 0 !important;
+}
+
+/* Flat Checkboxes - Fixed and Fully Functional */
+.wr-checkbox-group {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-md);
+  margin: var(--space-sm) 0;
+  cursor: pointer;
+}
+
+.wr-checkbox {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 2px; /* Align with text */
+  cursor: pointer;
+}
+
+.wr-checkbox input[type="checkbox"] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  z-index: 3;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.wr-checkbox-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--gray-400);
+  background: var(--white);
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.wr-checkbox input[type="checkbox"]:checked + .wr-checkbox-mark {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.wr-checkbox input[type="checkbox"]:focus + .wr-checkbox-mark {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px rgba(60, 8, 126, 0.2);
+}
+
+.wr-checkbox-mark::after {
+  content: '';
+  position: absolute;
+  display: none;
+  left: 6px;
+  top: 2px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--white);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.wr-checkbox input[type="checkbox"]:checked + .wr-checkbox-mark::after {
+  display: block;
+}
+
+.wr-checkbox-label {
+  color: var(--gray-700);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  user-select: none;
+  line-height: 1.4;
+  flex: 1;
+  pointer-events: none;
+}
+
+/* Hover effects */
+.wr-checkbox input[type="checkbox"]:hover + .wr-checkbox-mark,
+.wr-checkbox-group:hover .wr-checkbox-mark {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(60, 8, 126, 0.1);
+}
+
+.wr-checkbox-group:hover .wr-checkbox-label {
+  color: var(--primary);
+}
+
+/* Disabled state */
+.wr-checkbox input[type="checkbox"]:disabled + .wr-checkbox-mark {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.wr-checkbox input[type="checkbox"]:disabled + .wr-checkbox-mark + .wr-checkbox-label {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Flat Buttons */
+.wr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md) var(--space-xl);
+  border: 2px solid transparent;
+  border-radius: var(--border-radius);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: none;
+  min-height: 44px;
+  background: transparent;
+}
+
+.wr-btn-primary {
+  background: var(--primary);
+  color: var(--white);
+  border-color: var(--primary);
+}
+
+.wr-btn-primary:hover {
+  background: #5A0BC2;  /* Helleres Lila für Hover */
+  border-color: #5A0BC2;
+}
+
+.wr-btn-primary:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.wr-btn-secondary {
+  background: var(--white);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.wr-btn-secondary:hover {
+  background: var(--primary-light);
+}
+
+.wr-btn-success {
+  background: var(--success);
+  color: var(--white);
+  border-color: var(--success);
+}
+
+.wr-btn-success:hover {
+  background: #007e1f;
+  border-color: #007e1f;
+}
+
+.wr-btn-lg {
+  padding: var(--space-lg) var(--space-3xl);  /* Vergrößertes Padding */
+  font-size: var(--font-size-lg);  /* Größere Schrift */
+  min-height: 60px;  /* Höherer Button */
+  font-weight: 700;  /* Fettere Schrift */
+  letter-spacing: 1px;  /* Mehr Letter-Spacing */
+}
+
+.wr-btn-sm {
+  padding: var(--space-sm) var(--space-md);
+  font-size: var(--font-size-xs);
+  min-height: 32px;
+}
+
+/* Spezieller Style für Submit-Button im WordPress Admin */
+.wr-text-right .wr-btn-primary.wr-btn-lg,
+.widerrufsrecht-admin-wrapper input[type="submit"].button-primary,
+.widerrufsrecht-admin-wrapper .submit input[type="submit"] {
+  min-width: 180px !important;  /* Mindestbreite für Speichern-Button (weitere 20% kleiner) */
+  padding: 14px 38px !important;  /* Padding (weitere 20% kleiner) */
+  font-size: 0.95rem !important;  /* Schrift (weitere 20% kleiner) */
+  min-height: 36px !important;  /* Höhe (weitere 20% kleiner) */
+  font-weight: 600 !important;  /* Fettere Schrift */
+  letter-spacing: 0.6px !important;  /* Letter-Spacing (weitere 20% kleiner) */
+  background: #3C087E !important;  /* Dunkellila */
+  border-color: #3C087E !important;
+  color: #FFFFFF !important;
+  text-transform: uppercase !important;
+  border-radius: 4px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.widerrufsrecht-admin-wrapper input[type="submit"].button-primary:hover,
+.widerrufsrecht-admin-wrapper .submit input[type="submit"]:hover {
+  background: #5A0BC2 !important;  /* Helleres Lila für Hover */
+  border-color: #5A0BC2 !important;
+  transform: translateY(-1px) !important;
+}
+
+.widerrufsrecht-admin-wrapper input[type="submit"].button-primary:focus,
+.widerrufsrecht-admin-wrapper .submit input[type="submit"]:focus {
+  outline: 2px solid #3C087E !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+/* Grid System */
+.wr-grid {
+  display: grid;
+  gap: var(--space-lg);
+}
+
+.wr-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.wr-grid-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* Legal Notice Boxes - Flat Style */
+.wr-legal-notice {
+  background: var(--gray-50);
+  border-left: 4px solid var(--primary);
+  padding: var(--space-md);
+  margin: var(--space-md) 0;
+}
+
+.wr-legal-notice h4 {
+  color: var(--black);
+  margin: 0 0 var(--space-sm) 0;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.wr-legal-notice p {
+  color: var(--gray-700);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.wr-legal-notice a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.wr-legal-notice a:hover {
+  text-decoration: underline;
+}
+
+/* Success Messages */
+.wr-success-message {
+  background: var(--white);
+  border-left: 4px solid var(--success);
+  border: 1px solid var(--gray-300);
+  border-left: 4px solid var(--success);
+  padding: var(--space-md);
+  margin: var(--space-md) 0;
+  color: var(--black);
+}
+
+/* Loading States */
+.wr-loading {
+  opacity: 0.5;
+  pointer-events: none;
+  position: relative;
+}
+
+.wr-loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  border: 3px solid var(--gray-300);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Utilities */
+.wr-text-center { text-align: center; }
+.wr-text-right { text-align: right; }
+.wr-mb-0 { margin-bottom: 0 !important; }
+.wr-mb-1 { margin-bottom: var(--space-sm) !important; }
+.wr-mb-2 { margin-bottom: var(--space-md) !important; }
+.wr-mb-3 { margin-bottom: var(--space-lg) !important; }
+.wr-mt-0 { margin-top: 0 !important; }
+.wr-mt-1 { margin-top: var(--space-sm) !important; }
+.wr-mt-2 { margin-top: var(--space-md) !important; }
+.wr-mt-3 { margin-top: var(--space-lg) !important; }
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .wr-admin-layout {
+    grid-template-columns: 1fr;
+  }
+  
+  .wr-admin-sidebar {
+    position: static;
+    margin-bottom: var(--space-lg);
+  }
+  
+  .wr-admin-nav {
+    display: flex;
+    overflow-x: auto;
+    padding: 0;
+  }
+  
+  .wr-admin-nav li {
+    flex-shrink: 0;
+  }
+  
+  .wr-admin-nav a {
+    padding: var(--space-md);
+    border-left: none;
+    border-bottom: 3px solid transparent;
+  }
+  
+  .wr-admin-nav a.active {
+    border-bottom-color: var(--primary);
+  }
+}
+
+@media (max-width: 768px) {
+  .wr-grid-2,
+  .wr-grid-3 {
+    grid-template-columns: 1fr;
+  }
+  
+  .widerrufsrecht-admin-wrapper {
+    padding: var(--space-md);
+  }
+  
+  .wr-admin-layout {
+    gap: var(--space-md);
+  }
+  
+  .wr-card-body {
+    padding: var(--space-lg);
+  }
+}
+
+/* WordPress Admin Integration */
+.wrap.widerrufsrecht-admin-wrapper {
+  margin: 0;
+  padding-top: var(--space-lg);
+}
+
+/* Remove WordPress notices from our layout */
+.widerrufsrecht-admin-wrapper .notice {
+  margin: 0 0 var(--space-md) 0;
+}
+
+/* Color Contrast Compliance */
+a:focus,
+button:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Disabled States */
+.wr-btn:disabled,
+.wr-form-input:disabled,
+.wr-form-select:disabled,
+.wr-form-textarea:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Form Preview Section - Flat Design */
+.wr-form-preview {
+  background: var(--white);
+  border: 1px solid var(--gray-300);
+  border-radius: var(--border-radius);
+  padding: var(--space-xl);
+  margin: var(--space-lg) 0;
+}
+
+.wr-form-preview h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--black);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin: 0 0 var(--space-lg) 0;
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.wr-form-preview-content {
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+/* Form Preview Styling */
+.wr-preview-form {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--border-radius);
+  padding: var(--space-xl);
+}
+
+.wr-preview-form .form-header {
+  background: var(--primary);
+  color: var(--white);
+  margin: calc(-1 * var(--space-xl)) calc(-1 * var(--space-xl)) var(--space-lg);
+  padding: var(--space-lg) var(--space-xl);
+  border-radius: var(--border-radius) var(--border-radius) 0 0;
+  text-align: center;
+}
+
+.wr-preview-form .form-header h4 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+}
+
+.wr-preview-form .form-field {
+  margin-bottom: var(--space-lg);
+}
+
+.wr-preview-form label {
+  display: block;
+  color: var(--gray-700);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  margin-bottom: var(--space-xs);
+}
+
+.wr-preview-form input[type="text"],
+.wr-preview-form input[type="email"],
+.wr-preview-form textarea {
+  width: 100%;
+  padding: var(--space-sm) var(--space-md);
+  border: 1px solid var(--gray-300);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-base);
+  background: var(--white);
+  transition: var(--transition);
+}
+
+.wr-preview-form input[type="text"]:focus,
+.wr-preview-form input[type="email"]:focus,
+.wr-preview-form textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(60, 8, 126, 0.1);
+}
+
+.wr-preview-form .form-info {
+  background: var(--primary-light);
+  border-left: 3px solid var(--primary);
+  padding: var(--space-md);
+  margin: var(--space-lg) 0;
+  border-radius: 0 var(--border-radius) var(--border-radius) 0;
+}
+
+.wr-preview-form .form-info p {
+  margin: 0;
+  color: var(--gray-700);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.wr-preview-form .form-actions {
+  display: flex;
+  gap: var(--space-md);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--gray-200);
+}
+
+.wr-preview-form .btn-submit {
+  flex: 1;
+  padding: var(--space-md) var(--space-lg);
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.wr-preview-form .btn-submit:hover {
+  background: var(--primary-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(60, 8, 126, 0.15);
+}
+
+/* File Upload Preview */
+.wr-preview-upload {
+  border: 2px dashed var(--gray-300);
+  border-radius: var(--border-radius);
+  padding: var(--space-lg);
+  text-align: center;
+  background: var(--white);
+  transition: var(--transition);
+}
+
+.wr-preview-upload:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.wr-preview-upload .upload-icon {
+  font-size: 2rem;
+  color: var(--gray-500);
+  margin-bottom: var(--space-sm);
+}
+
+.wr-preview-upload .upload-text {
+  color: var(--gray-600);
+  font-size: var(--font-size-sm);
+}
+
+/* Checkbox Group Preview */
+.wr-preview-checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.wr-preview-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  background: var(--white);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.wr-preview-checkbox:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.wr-preview-checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+.wr-preview-checkbox label {
+  margin: 0;
+  cursor: pointer;
+  flex: 1;
+}
+
+/* Payment Icons in Preview */
+.wr-preview-payment-icons {
+  display: flex;
+  gap: var(--space-sm);
+  justify-content: center;
+  padding: var(--space-md);
+  background: var(--gray-100);
+  border-radius: var(--border-radius);
+  margin-top: var(--space-lg);
+}
+
+.wr-preview-payment-icons img {
+  height: 32px;
+  opacity: 0.7;
+  transition: var(--transition);
+}
+
+.wr-preview-payment-icons img:hover {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Placeholder Styles */
+.wr-form-input::placeholder {
+  color: var(--gray-500);
+  opacity: 0.7;
+  font-style: italic;
+  transition: var(--transition);
+}
+
+.wr-form-input::-webkit-input-placeholder {
+  color: var(--gray-500);
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.wr-form-input::-moz-placeholder {
+  color: var(--gray-500);
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.wr-form-input:-ms-input-placeholder {
+  color: var(--gray-500);
+  opacity: 0.7;
+  font-style: italic;
+}
+
+.wr-form-input:focus::placeholder {
+  opacity: 0.4;
+  transform: translateY(-2px);
+}
+
+.wr-form-input:focus::-webkit-input-placeholder {
+  opacity: 0.4;
+  transform: translateY(-2px);
+}
+
+.wr-form-input:focus::-moz-placeholder {
+  opacity: 0.4;
+  transform: translateY(-2px);
+}
+
+/* Text Alignment Utilities */
+.wr-text-left {
+  text-align: left !important;
+}
+
+.wr-text-right {
+  text-align: right !important;
+}
+
+.wr-text-center {
+  text-align: center !important;
+}
+
+/* Copy Shortcode Buttons - Match wr-btn-secondary wr-btn-sm styling */
+.copy-shortcode {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: var(--space-sm) var(--space-md) !important;
+  border: 2px solid var(--primary) !important;
+  border-radius: var(--border-radius) !important;
+  background: var(--white) !important;
+  color: var(--primary) !important;
+  font-weight: 600 !important;
+  font-size: var(--font-size-xs) !important;
+  min-height: 32px !important;
+  text-decoration: none !important;
+  cursor: pointer !important;
+  transition: var(--transition) !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  font-family: var(--font-sans) !important;
+}
+
+.copy-shortcode:hover {
+  background: var(--primary-light) !important;
+  color: var(--primary) !important;
+  border-color: var(--primary) !important;
+}
+
+.copy-shortcode:focus {
+  outline: 2px solid var(--primary) !important;
+  outline-offset: 2px !important;
+  background: var(--primary-light) !important;
+}
+
+.copy-shortcode:active {
+  background: var(--primary-light) !important;
+  transform: translateY(1px) !important;
+}
+
+/* Cache refresh - Updated: <?php echo date('Y-m-d H:i:s'); ?> */

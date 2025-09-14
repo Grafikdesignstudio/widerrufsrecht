@@ -1,0 +1,13 @@
+
+/* Astra Theme Compatibility */
+.ast-container .widerrufsrecht-button {
+	margin: 10px 5px !important;
+	display: inline-block !important;
+}
+
+.astra-theme .widerrufsrecht-form {
+	background: #fff !important;
+	padding: 20px !important;
+	border: 1px solid #eee !important;
+}
+			

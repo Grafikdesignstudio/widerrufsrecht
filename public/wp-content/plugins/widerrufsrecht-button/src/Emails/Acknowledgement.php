@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace DKT\Widerrufsrecht\Emails;
 
+use DKT\Widerrufsrecht\Helpers\WithdrawalValidator;
+
 class Acknowledgement {
 
 	/**
@@ -125,6 +127,13 @@ class Acknowledgement {
 			}
 		}
 
+		// Get return address data
+		$return_data = WithdrawalValidator::get_return_address_data();
+		
+		// Get contact information data (EU Directive 2023/2673 Article 16a)
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$contact_data = $this->get_contact_information_data( $options );
+
 		$replacements = array(
 			'{name}'      => $name,
 			'{order_id}'  => $order_id > 0 ? '#' . $order_id : __( 'N/A', 'widerrufsrecht-button' ),
@@ -132,6 +141,18 @@ class Acknowledgement {
 			'{site_name}' => get_option( 'blogname' ),
 			'{site_url}'  => home_url(),
 			'{file_list}' => strpos( $template, '<' ) !== false ? $file_list_html : $file_list_text,
+			'{return_name}' => $return_data['return_name'] ?? '',
+			'{return_company}' => $return_data['return_company'] ?? '',
+			'{return_street}' => $return_data['return_street'] ?? '',
+			'{return_postcode}' => $return_data['return_postcode'] ?? '',
+			'{return_city}' => $return_data['return_city'] ?? '',
+			'{return_country}' => $return_data['return_country'] ?? '',
+			'{return_country_name}' => $return_data['return_country_name'] ?? '',
+			'{return_address_formatted}' => $return_data['return_address_formatted'] ?? '',
+			'{contact_phone}' => $contact_data['contact_phone'],
+			'{contact_email}' => $contact_data['contact_email'], 
+			'{complaint_address}' => $contact_data['complaint_address'],
+			'{contact_info_formatted}' => $contact_data['contact_info_formatted'],
 		);
 
 		return str_replace( array_keys( $replacements ), array_values( $replacements ), $template );
@@ -187,6 +208,10 @@ class Acknowledgement {
 					</div>
 					<p>Wir werden Ihren Widerruf schnellstmöglich bearbeiten und Sie über die weiteren Schritte informieren.</p>
 					{file_list}
+					<div style="background: #f1f1f1; padding: 15px; border-radius: 4px; margin: 20px 0;">
+						<p style="margin: 0 0 10px; font-weight: bold;">Kontaktinformationen:</p>
+						<div style="white-space: pre-line; font-size: 14px; color: #555;">{contact_info_formatted}</div>
+					</div>
 					<p>Mit freundlichen Grüßen<br>{site_name}</p>
 					<hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">
 					<p style="font-size: 12px; color: #666;">Diese E-Mail wurde automatisch generiert.</p>
@@ -205,6 +230,10 @@ class Acknowledgement {
 				</div>
 				<p>We will process your withdrawal request as soon as possible and inform you about the next steps.</p>
 				{file_list}
+				<div style="background: #f1f1f1; padding: 15px; border-radius: 4px; margin: 20px 0;">
+					<p style="margin: 0 0 10px; font-weight: bold;">Contact Information:</p>
+					<div style="white-space: pre-line; font-size: 14px; color: #555;">{contact_info_formatted}</div>
+				</div>
 				<p>Best regards<br>{site_name}</p>
 				<hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">
 				<p style="font-size: 12px; color: #666;">This email was generated automatically.</p>
@@ -217,10 +246,10 @@ class Acknowledgement {
 	 */
 	private function get_default_text_template(): string {
 		if ( $this->is_german_locale() ) {
-			return "Sehr geehrte/r {name},\n\nwir bestätigen den Erhalt Ihres Widerrufs.\n\nBestellnummer: {order_id}\nEingereicht am: {timestamp}\n\nWir werden Ihren Widerruf schnellstmöglich bearbeiten und Sie über die weiteren Schritte informieren.{file_list}\n\nMit freundlichen Grüßen\n{site_name}\n\n---\nDiese E-Mail wurde automatisch generiert.";
+			return "Sehr geehrte/r {name},\n\nwir bestätigen den Erhalt Ihres Widerrufs.\n\nBestellnummer: {order_id}\nEingereicht am: {timestamp}\n\nWir werden Ihren Widerruf schnellstmöglich bearbeiten und Sie über die weiteren Schritte informieren.{file_list}\n\nKONTAKTINFORMATIONEN:\n{contact_info_formatted}\n\nMit freundlichen Grüßen\n{site_name}\n\n---\nDiese E-Mail wurde automatisch generiert.";
 		}
 		
-		return "Dear {name},\n\nWe confirm receipt of your withdrawal request.\n\nOrder Number: {order_id}\nSubmitted on: {timestamp}\n\nWe will process your withdrawal request as soon as possible and inform you about the next steps.{file_list}\n\nBest regards\n{site_name}\n\n---\nThis email was generated automatically.";
+		return "Dear {name},\n\nWe confirm receipt of your withdrawal request.\n\nOrder Number: {order_id}\nSubmitted on: {timestamp}\n\nWe will process your withdrawal request as soon as possible and inform you about the next steps.{file_list}\n\nCONTACT INFORMATION:\n{contact_info_formatted}\n\nBest regards\n{site_name}\n\n---\nThis email was generated automatically.";
 	}
 
 	/**
@@ -305,6 +334,43 @@ class Acknowledgement {
 		}
 		
 		return $paths;
+	}
+
+	/**
+	 * Get contact information data for email templates (EU Directive 2023/2673 Article 16a)
+	 *
+	 * @param array $options Plugin options.
+	 * @return array Contact information data with formatted version.
+	 */
+	private function get_contact_information_data( array $options ): array {
+		$contact_phone = $options['contact_phone'] ?? '';
+		$contact_email = $options['contact_email'] ?? '';
+		$complaint_address = $options['complaint_address'] ?? '';
+		
+		// Create formatted contact information
+		$contact_parts = array();
+		
+		if ( ! empty( $contact_phone ) ) {
+			$label = $this->is_german_locale() ? 'Telefon:' : 'Phone:';
+			$contact_parts[] = $label . ' ' . $contact_phone;
+		}
+		
+		if ( ! empty( $contact_email ) ) {
+			$label = $this->is_german_locale() ? 'E-Mail:' : 'Email:';
+			$contact_parts[] = $label . ' ' . $contact_email;
+		}
+		
+		if ( ! empty( $complaint_address ) ) {
+			$label = $this->is_german_locale() ? 'Beschwerdeadresse:' : 'Complaints address:';
+			$contact_parts[] = $label . "\n" . $complaint_address;
+		}
+		
+		return array(
+			'contact_phone' => $contact_phone,
+			'contact_email' => $contact_email,
+			'complaint_address' => $complaint_address,
+			'contact_info_formatted' => ! empty( $contact_parts ) ? implode( "\n", $contact_parts ) : '',
+		);
 	}
 
 	/**

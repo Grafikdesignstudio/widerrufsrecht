@@ -1,0 +1,12 @@
+
+/* Storefront Theme Compatibility */
+.storefront .widerrufsrecht-button {
+	background-color: #e74c3c !important;
+	border: 2px solid #e74c3c !important;
+}
+
+.storefront .widerrufsrecht-form {
+	border: 1px solid #d3ced2 !important;
+	padding: 1.618em !important;
+}
+			
