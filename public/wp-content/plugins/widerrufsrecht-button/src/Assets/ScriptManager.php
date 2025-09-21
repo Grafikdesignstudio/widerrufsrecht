@@ -85,14 +85,6 @@ class ScriptManager {
 			array( 'in_footer' => true )
 		);
 		
-		// Online-Widerruf (nur auf Widerruf-Seiten)
-		wp_register_script(
-			'widerrufsrecht-online-withdrawal',
-			$plugin_url . 'assets/js/online-withdrawal.js',
-			array( 'jquery', 'widerrufsrecht-form-validation' ),
-			$plugin_version,
-			array( 'in_footer' => true )
-		);
 		
 		// Admin-JavaScript
 		wp_register_script(

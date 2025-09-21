@@ -333,12 +333,12 @@ class Optimizer {
 			update_option( 'widerrufsrecht_button_log', $log );
 		}
 		
-		// Lösche alte Transients
-		$wpdb->query( "
+		// Lösche alte Transients - SECURITY: Use prepared statement
+		$wpdb->query( $wpdb->prepare("
 			DELETE FROM {$wpdb->options} 
-			WHERE option_name LIKE '_transient_widerrufsrecht_%' 
-			AND option_value < UNIX_TIMESTAMP(DATE_SUB(NOW(), INTERVAL 7 DAY))
-		" );
+			WHERE option_name LIKE %s 
+			AND option_value < UNIX_TIMESTAMP(DATE_SUB(NOW(), INTERVAL %d DAY))
+		", '_transient_widerrufsrecht_%', 7) );
 		
 		// Lösche alte Security-Logs
 		$security_log = get_option( 'widerrufsrecht_security_log', array() );

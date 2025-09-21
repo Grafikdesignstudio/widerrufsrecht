@@ -119,7 +119,9 @@ class Routes {
 
 		if ( ! $validation_result['valid'] ) {
 			// Logge fehlgeschlagene Validierung für Compliance
-			error_log( 'EU-Withdrawal Validation Failed: ' . json_encode( $validation_result['errors'] ) );
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'EU-Withdrawal Validation Failed: ' . json_encode( $validation_result['errors'] ) );
+			}
 			
 			return new \WP_Error(
 				'eu_validation_failed',

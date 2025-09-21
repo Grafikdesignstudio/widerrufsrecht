@@ -31,11 +31,41 @@ class WithdrawalExceptions {
 	 */
 	public static function get_order_exceptions( \WC_Order $order ): array {
 		$exceptions = array();
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$excluded_categories = $options['excluded_categories'] ?? array();
 
 		foreach ( $order->get_items() as $item_id => $item ) {
 			$product = $item->get_product();
 			if ( ! $product ) {
 				continue;
+			}
+
+			$product_id = $product->get_id();
+
+			// PRIORITY 1: Check product meta field for individual exclusion
+			$is_excluded = get_post_meta( $product_id, '_withdrawal_excluded', true );
+			if ( $is_excluded === 'yes' ) {
+				$exclusion_type = get_post_meta( $product_id, '_withdrawal_exclusion_type', true ) ?: 'custom';
+				$exceptions[] = array(
+					'type' => 'product_meta_exception',
+					'article' => 'Art. 16 RL 2011/83/EU',
+					'reason' => __( 'Dieses Produkt ist vom Widerrufsrecht ausgeschlossen', 'widerrufsrecht-button' ),
+					'product_name' => $product->get_name(),
+					'exclusion_type' => $exclusion_type,
+				);
+			}
+
+			// PRIORITY 2: Check product categories for exclusion
+			if ( ! empty( $excluded_categories ) ) {
+				$product_categories = wp_get_post_terms( $product_id, 'product_cat', array( 'fields' => 'ids' ) );
+				if ( array_intersect( $product_categories, $excluded_categories ) ) {
+					$exceptions[] = array(
+						'type' => 'category_exception',
+						'article' => 'Art. 16 RL 2011/83/EU',
+						'reason' => __( 'Produkt ist in einer ausgeschlossenen Kategorie', 'widerrufsrecht-button' ),
+						'product_name' => $product->get_name(),
+					);
+				}
 			}
 
 			// Check if product is in the withdrawal exceptions category
@@ -54,8 +84,19 @@ class WithdrawalExceptions {
 			}
 		}
 
-		// Remove duplicates
-		return array_unique( $exceptions );
+		// Remove duplicates based on type and reason
+		$unique_exceptions = array();
+		$seen = array();
+		
+		foreach ( $exceptions as $exception ) {
+			$key = $exception['type'] . '|' . $exception['reason'];
+			if ( ! isset( $seen[ $key ] ) ) {
+				$seen[ $key ] = true;
+				$unique_exceptions[] = $exception;
+			}
+		}
+		
+		return $unique_exceptions;
 	}
 
 	/**
@@ -68,6 +109,12 @@ class WithdrawalExceptions {
 	 */
 	public static function get_product_exceptions( \WC_Product $product, \WC_Order_Item_Product $item, \WC_Order $order ): array {
 		$exceptions = array();
+
+		// Check Premium Product Types first - these are ALWAYS excluded from withdrawal rights
+		$premium_exception = self::check_premium_product_type( $product );
+		if ( $premium_exception ) {
+			$exceptions[] = $premium_exception;
+		}
 
 		// Article 16(a) - Services fully performed with prior express consent
 		if ( self::is_fully_performed_service( $product, $order ) ) {
@@ -426,6 +473,93 @@ class WithdrawalExceptions {
 		$repair_categories = array( 'repairs', 'emergency-service', 'maintenance', 'urgent-repairs' );
 		
 		return ! empty( array_intersect( $categories, $repair_categories ) );
+	}
+
+	/**
+	 * Check if product is a premium product type that is automatically excluded from withdrawal rights
+	 * Premium product types are ALWAYS excluded regardless of checkbox settings
+	 *
+	 * @param \WC_Product $product Product object.
+	 * @return array|null Exception data if premium type, null otherwise.
+	 */
+	private static function check_premium_product_type( \WC_Product $product ): ?array {
+		// Get product type
+		$product_type = $product->get_type();
+		
+		// Premium product types with AUTOMATIC exclusion - simplified logic
+		$premium_types = array(
+			'widerruf_massanfertigungen' => array(
+				'title' => 'Maßanfertigungen',
+				'article' => 'Art. 16 Abs. 1 lit. c EU-RL 2011/83',
+				'reason' => __( 'Nach Kundenspezifikation gefertigte oder eindeutig personalisierte Waren', 'widerrufsrecht-button' ),
+			),
+			'widerruf_verderbliche_waren' => array(
+				'title' => 'Verderbliche Waren',
+				'article' => 'Art. 16 Abs. 1 lit. a EU-RL 2011/83',
+				'reason' => __( 'Waren, die schnell verderben können oder deren Verfallsdatum schnell überschritten würde', 'widerrufsrecht-button' ),
+			),
+			'widerruf_hygieneartikel' => array(
+				'title' => 'Hygieneartikel',
+				'article' => 'Art. 16 Abs. 1 lit. a EU-RL 2011/83',
+				'reason' => __( 'Waren, die aus Gründen des Gesundheitsschutzes oder der Hygiene nicht zur Rückgabe geeignet sind', 'widerrufsrecht-button' ),
+			),
+			'widerruf_versiegelte_medien' => array(
+				'title' => 'Audio/Video/Software (versiegelt)',
+				'article' => 'Art. 16 Abs. 1 lit. f EU-RL 2011/83',
+				'reason' => __( 'Versiegelte Ton- oder Videoaufnahmen oder Computersoftware, wenn sie nach Lieferung entsiegelt wurden', 'widerrufsrecht-button' ),
+			),
+			'widerruf_digitale_inhalte' => array(
+				'title' => 'Digitale Inhalte (Downloads/Streaming)',
+				'article' => 'Art. 16 Abs. 1 lit. m EU-RL 2011/83',
+				'reason' => __( 'Digitale Inhalte, die nicht auf einem körperlichen Datenträger geliefert werden, wenn die Leistung begonnen hat', 'widerrufsrecht-button' ),
+			),
+			'widerruf_dienstleistungen' => array(
+				'title' => 'Dienstleistungen (vollständig erbracht)',
+				'article' => 'Art. 16 Abs. 1 lit. a EU-RL 2011/83',
+				'reason' => __( 'Dienstleistungsverträge, wenn die Dienstleistung vollständig erbracht wurde und die Ausführung mit ausdrücklicher Zustimmung begonnen hat', 'widerrufsrecht-button' ),
+			),
+			'widerruf_presseprodukte' => array(
+				'title' => 'Presseprodukte',
+				'article' => 'Art. 16 Abs. 1 lit. j EU-RL 2011/83',
+				'reason' => __( 'Zeitungen, Zeitschriften oder Illustrierte, außer bei Abonnement-Verträgen', 'widerrufsrecht-button' ),
+			),
+			'widerruf_termingebunden' => array(
+				'title' => 'Termingebundene Leistungen',
+				'article' => 'Art. 16 Abs. 1 lit. h EU-RL 2011/83',
+				'reason' => __( 'Waren oder Dienstleistungen für spezifische Termine oder Zeiträume (Freizeit, Beförderung, Beherbergung)', 'widerrufsrecht-button' ),
+			),
+			'widerruf_untrennbar_vermischt' => array(
+				'title' => 'Untrennbar vermischte Waren',
+				'article' => 'Art. 16 Abs. 1 lit. d EU-RL 2011/83',
+				'reason' => __( 'Waren, die nach der Lieferung untrennbar mit anderen Gütern vermischt wurden', 'widerrufsrecht-button' ),
+			),
+			'widerruf_versteigerungen' => array(
+				'title' => 'Öffentliche Versteigerungen',
+				'article' => 'Art. 16 Abs. 1 lit. k EU-RL 2011/83',
+				'reason' => __( 'Verträge, die im Rahmen einer öffentlichen Versteigerung geschlossen wurden', 'widerrufsrecht-button' ),
+			),
+			'widerruf_notdienste' => array(
+				'title' => 'Dringende Reparaturen/Wartungen',
+				'article' => 'Art. 16 Abs. 1 lit. i EU-RL 2011/83',
+				'reason' => __( 'Dringende Reparatur- und Instandhaltungsarbeiten, die der Verbraucher ausdrücklich verlangt hat', 'widerrufsrecht-button' ),
+			),
+		);
+		
+		// Premium types are AUTOMATICALLY excluded - no additional checks needed
+		if ( isset( $premium_types[ $product_type ] ) ) {
+			$type_info = $premium_types[ $product_type ];
+			
+			return array(
+				'type' => 'premium_product_type_auto',
+				'article' => $type_info['article'],
+				'reason' => $type_info['reason'],
+				'product_name' => $product->get_name(),
+				'premium_type' => $product_type,
+				'title' => $type_info['title'],
+			);
+		}
+		
+		return null;
 	}
 
 	/**

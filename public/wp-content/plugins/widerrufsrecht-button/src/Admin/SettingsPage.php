@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace DKT\Widerrufsrecht\Admin;
 
+use DKT\Widerrufsrecht\Admin\TemplateStrings;
+
 class SettingsPage {
 
 	private const OPTION_NAME = 'widerrufsrecht_button_options';
@@ -19,6 +21,9 @@ class SettingsPage {
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'admin_post_widerruf_export_csv_simple', array( $this, 'export_csv_simple' ) );
+		
+		// AJAX handlers
+		add_action( 'wp_ajax_widerruf_reset_logs', array( $this, 'ajax_reset_logs' ) );
 	}
 
 	public function enqueue_admin_assets( string $hook_suffix ): void {
@@ -129,9 +134,25 @@ class SettingsPage {
 		);
 
 		add_settings_field(
+			'global_withdrawal_page',
+			__( 'Globale Widerrufsseite', 'widerrufsrecht-button' ),
+			array( $this, 'render_global_withdrawal_page_field' ),
+			'widerrufsrecht-button',
+			'widerrufsrecht_button_general'
+		);
+
+		add_settings_field(
 			'form_page_id',
 			__( 'Withdrawal Form Page', 'widerrufsrecht-button' ),
 			array( $this, 'render_form_page_field' ),
+			'widerrufsrecht-button',
+			'widerrufsrecht_button_general'
+		);
+
+		add_settings_field(
+			'success_page_id',
+			__( 'Success Page', 'widerrufsrecht-button' ),
+			array( $this, 'render_success_page_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_general'
 		);
@@ -419,6 +440,56 @@ class SettingsPage {
 			'widerrufsrecht_button_precontractual',
 			array( 'field' => 'widerrufsrecht_support_hours', 'placeholder' => 'Mo-Fr 9-17 Uhr' )
 		);
+
+		// Success handling section
+		add_settings_section(
+			'widerrufsrecht_button_success',
+			__( 'Erfolgreiches Absenden - Verhalten', 'widerrufsrecht-button' ),
+			array( $this, 'render_success_description' ),
+			'widerrufsrecht-button'
+		);
+
+		add_settings_field(
+			'success_behavior',
+			__( 'Verhalten nach erfolgreichem Absenden', 'widerrufsrecht-button' ),
+			array( $this, 'render_radio_field' ),
+			'widerrufsrecht-button',
+			'widerrufsrecht_button_success',
+			array( 
+				'field' => 'success_behavior',
+				'options' => array(
+					'message' => __( 'Bestätigungsmeldung anzeigen', 'widerrufsrecht-button' ),
+					'redirect' => __( 'Weiterleitung auf Seite', 'widerrufsrecht-button' )
+				),
+				'default' => 'message'
+			)
+		);
+
+		add_settings_field(
+			'success_message',
+			__( 'Bestätigungsmeldung', 'widerrufsrecht-button' ),
+			array( $this, 'render_textarea_field' ),
+			'widerrufsrecht-button',
+			'widerrufsrecht_button_success',
+			array( 
+				'field' => 'success_message',
+				'placeholder' => 'Ihr Widerruf wurde erfolgreich eingereicht. Sie erhalten in Kürze eine Bestätigung per E-Mail.',
+				'rows' => 4,
+				'description' => __( 'Diese Nachricht wird angezeigt, wenn "Bestätigungsmeldung anzeigen" ausgewählt ist.', 'widerrufsrecht-button' )
+			)
+		);
+
+		add_settings_field(
+			'success_redirect_page',
+			__( 'Weiterleitungsseite', 'widerrufsrecht-button' ),
+			array( $this, 'render_page_dropdown' ),
+			'widerrufsrecht-button',
+			'widerrufsrecht_button_success',
+			array( 
+				'field' => 'success_redirect_page',
+				'description' => __( 'Seite für Weiterleitung nach erfolgreichem Absenden.', 'widerrufsrecht-button' )
+			)
+		);
 	}
 
 	/**
@@ -494,6 +565,18 @@ class SettingsPage {
 				'persistent_button_position' => 'bottom-right',
 				'persistent_button_distance' => 20,
 				'persistent_button_text' => 'Vertrag widerrufen',
+				'global_withdrawal_page' => 0,
+				// Success behavior settings
+				'success_behavior' => 'message',
+				'success_message' => 'Ihr Widerruf wurde erfolgreich übermittelt. Wir werden Ihre Anfrage schnellstmöglich bearbeiten.',
+				'success_redirect_page' => 0,
+				// SMTP settings
+				'smtp_enabled' => false,
+				'smtp_host' => '',
+				'smtp_port' => 587,
+				'smtp_encryption' => 'tls',
+				'smtp_username' => '',
+				'smtp_password' => '',
 			);
 		} else {
 			return array(
@@ -561,6 +644,18 @@ class SettingsPage {
 				'persistent_button_position' => 'bottom-right',
 				'persistent_button_distance' => 20,
 				'persistent_button_text' => 'Withdraw from contract',
+				'global_withdrawal_page' => 0,
+				// Success behavior settings
+				'success_behavior' => 'message',
+				'success_message' => 'Your withdrawal has been successfully submitted. We will process your request as soon as possible.',
+				'success_redirect_page' => 0,
+				// SMTP settings
+				'smtp_enabled' => false,
+				'smtp_host' => '',
+				'smtp_port' => 587,
+				'smtp_encryption' => 'tls',
+				'smtp_username' => '',
+				'smtp_password' => '',
 			);
 		}
 	}
@@ -592,7 +687,9 @@ class SettingsPage {
 		$sanitized['email_from_name']    = sanitize_text_field( $input['email_from_name'] ?? $defaults['email_from_name'] );
 		$sanitized['email_from_address'] = sanitize_email( $input['email_from_address'] ?? '' );
 		$sanitized['button_label']       = sanitize_text_field( $input['button_label'] ?? $defaults['button_label'] );
+		$sanitized['global_withdrawal_page'] = absint( $input['global_withdrawal_page'] ?? 0 );
 		$sanitized['form_page_id']       = absint( $input['form_page_id'] ?? 0 );
+		$sanitized['success_page_id']    = absint( $input['success_page_id'] ?? 0 );
 		$sanitized['confirm_headline']   = sanitize_text_field( $input['confirm_headline'] ?? $defaults['confirm_headline'] );
 		$sanitized['confirm_body']       = wp_kses_post( $input['confirm_body'] ?? $defaults['confirm_body'] );
 
@@ -621,11 +718,24 @@ class SettingsPage {
 		$sanitized['require_guest_verification'] = ! empty( $input['require_guest_verification'] );
 		$sanitized['email_attach_uploads']     = ! empty( $input['email_attach_uploads'] );
 
-		// Design settings
-		$sanitized['button_width_px']    = max( 100, min( 500, absint( $input['button_width_px'] ?? 220 ) ) );
-		$sanitized['button_height_px']   = max( 30, min( 100, absint( $input['button_height_px'] ?? 48 ) ) );
-		$sanitized['button_bg_color']    = sanitize_hex_color( $input['button_bg_color'] ?? '#6F42BF' );
-		$sanitized['button_hover_color'] = sanitize_hex_color( $input['button_hover_color'] ?? '#8E43AD' );
+		// Design settings - IMPORTANT: Keep current values if not provided
+		$current_options = get_option( self::OPTION_NAME, array() );
+		
+		$sanitized['button_width_px'] = isset( $input['button_width_px'] ) 
+			? max( 100, min( 500, absint( $input['button_width_px'] ) ) )
+			: absint( $current_options['button_width_px'] ?? 220 );
+			
+		$sanitized['button_height_px'] = isset( $input['button_height_px'] )
+			? max( 30, min( 100, absint( $input['button_height_px'] ) ) )
+			: absint( $current_options['button_height_px'] ?? 48 );
+			
+		$sanitized['button_bg_color'] = isset( $input['button_bg_color'] ) && ! empty( $input['button_bg_color'] )
+			? sanitize_hex_color( $input['button_bg_color'] )
+			: ( $current_options['button_bg_color'] ?? '#6F42BF' );
+			
+		$sanitized['button_hover_color'] = isset( $input['button_hover_color'] ) && ! empty( $input['button_hover_color'] )
+			? sanitize_hex_color( $input['button_hover_color'] )
+			: ( $current_options['button_hover_color'] ?? '#8E43AD' );
 
 		// Withdrawal period settings
 		$sanitized['withdrawal_days']      = max( 1, min( 365, absint( $input['withdrawal_days'] ?? 14 ) ) );
@@ -692,6 +802,11 @@ class SettingsPage {
 		$sanitized['smtp_encryption'] = in_array( $input['smtp_encryption'] ?? '', ['', 'ssl', 'tls'] ) ? $input['smtp_encryption'] : '';
 		$sanitized['smtp_username'] = sanitize_text_field( $input['smtp_username'] ?? '' );
 		$sanitized['smtp_password'] = sanitize_text_field( $input['smtp_password'] ?? '' ); // In production, consider encryption
+
+		// Success behavior settings
+		$sanitized['success_behavior'] = in_array( $input['success_behavior'] ?? 'message', ['message', 'redirect'] ) ? $input['success_behavior'] : 'message';
+		$sanitized['success_message'] = sanitize_textarea_field( $input['success_message'] ?? $defaults['success_message'] );
+		$sanitized['success_redirect_page'] = absint( $input['success_redirect_page'] ?? 0 );
 
 		// Add success message
 		$locale = get_locale();
@@ -876,7 +991,7 @@ class SettingsPage {
 						$tab_descriptions = array(
 							'general' => $is_german ? 'Grundkonfiguration und API-Einstellungen verwalten' : __( 'Configure basic settings and API connections', 'widerrufsrecht-button' ),
 							'placements' => $is_german ? 'Bestimmen Sie, wo Widerrufs-Buttons angezeigt werden sollen' : __( 'Choose where withdrawal buttons should be displayed', 'widerrufsrecht-button' ),
-							'emails' => $is_german ? 'E-Mail-Templates und Benachrichtigungen konfigurieren' : __( 'Configure email templates and notifications', 'widerrufsrecht-button' ),
+							'emails' => $is_german ? 'Hier verwaltest du alle E-Mail-Funktionen des Plugins. Dazu gehören automatische Widerrufsbelehrungen, Bestätigungsmails und die Anpassung der Templates für verschiedene EU-Länder. Die E-Mail-Funktionen arbeiten sowohl mit dem Standard WordPress-Mailsystem als auch mit externen SMTP-Servern zusammen.' : __( 'Here you manage all email functions of the plugin. This includes automatic withdrawal instructions, confirmation emails and customization of templates for different EU countries. The email functions work with both the standard WordPress mail system and external SMTP servers.', 'widerrufsrecht-button' ),
 							'form' => $is_german ? 'Widerrufsformular und Datei-Uploads anpassen' : __( 'Customize withdrawal form and file uploads', 'widerrufsrecht-button' ),
 							'privacy' => $is_german ? 'Datenschutz und DSGVO-Compliance verwalten' : __( 'Manage privacy and GDPR compliance', 'widerrufsrecht-button' ),
 							'shortcodes' => $is_german ? 'Verfügbare Shortcodes und deren Verwendung' : __( 'Available shortcodes and their usage', 'widerrufsrecht-button' ),
@@ -982,6 +1097,29 @@ class SettingsPage {
 		<?php
 	}
 
+	public function render_global_withdrawal_page_field(): void {
+		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value   = $options['global_withdrawal_page'] ?? 0;
+		
+		$pages = get_pages( array( 'sort_column' => 'post_title' ) );
+		?>
+		<select id="global_withdrawal_page" 
+				name="<?php echo esc_attr( self::OPTION_NAME ); ?>[global_withdrawal_page]" 
+				class="wr-form-select">
+			<option value="0"><?php esc_html_e( 'Automatische Erstellung (empfohlen)', 'widerrufsrecht-button' ); ?></option>
+			<?php foreach ( $pages as $page ) : ?>
+				<option value="<?php echo esc_attr( $page->ID ); ?>" 
+						<?php selected( $value, $page->ID ); ?>>
+					<?php echo esc_html( $page->post_title ); ?>
+				</option>
+			<?php endforeach; ?>
+		</select>
+		<p class="description">
+			<?php esc_html_e( 'Wählen Sie eine Seite für das globale Widerrufsformular. Falls "Automatische Erstellung" gewählt ist, wird eine Standardseite "Widerruf" erstellt. Diese Seite ist für alle Kunden zugänglich (auch Gastbesteller).', 'widerrufsrecht-button' ); ?>
+		</p>
+		<?php
+	}
+
 	public function render_button_label_field(): void {
 		$options  = get_option( self::OPTION_NAME, $this->get_default_options() );
 		$defaults = $this->get_default_options();
@@ -1010,6 +1148,27 @@ class SettingsPage {
 		</select>
 		<p class="description">
 			<?php esc_html_e( 'Select a page containing the [withdrawal_form] shortcode to redirect users when they click the withdrawal button. If not set, the button will use a modal popup.', 'widerrufsrecht-button' ); ?>
+		</p>
+		<?php
+	}
+
+	public function render_success_page_field(): void {
+		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$success_page_id = $options['success_page_id'] ?? 0;
+		$pages = get_pages( array( 'post_status' => 'publish' ) );
+		$locale = get_locale();
+		$is_german = strpos( $locale, 'de_' ) === 0;
+		?>
+		<select name="<?php echo esc_attr( self::OPTION_NAME ); ?>[success_page_id]" class="wr-form-select">
+			<option value="0"><?php echo $is_german ? 'Standard-Erfolgsmeldung verwenden' : esc_html__( 'Use default success message', 'widerrufsrecht-button' ); ?></option>
+			<?php foreach ( $pages as $page ) : ?>
+				<option value="<?php echo esc_attr( $page->ID ); ?>" <?php selected( $success_page_id, $page->ID ); ?>>
+					<?php echo esc_html( $page->post_title ); ?>
+				</option>
+			<?php endforeach; ?>
+		</select>
+		<p class="description">
+			<?php echo $is_german ? 'Wählen Sie eine Seite aus, auf die Kunden nach erfolgreicher Widerruf-Einreichung weitergeleitet werden. Wenn nicht gesetzt, wird eine Standard-Erfolgsmeldung angezeigt.' : esc_html__( 'Select a page to redirect customers after successful withdrawal submission. If not set, a default success message will be shown.', 'widerrufsrecht-button' ); ?>
 		</p>
 		<?php
 	}
@@ -1127,451 +1286,43 @@ class SettingsPage {
 	}
 
 	private function get_default_license_email_template_german(): string {
-		return '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f9f9f9;">
-	<div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-		<h2 style="color: #2c3e50; margin-bottom: 20px; text-align: center;">🔑 Ihr Lizenzschlüssel</h2>
-		<p>Vielen Dank für Ihren Kauf von <strong>{product_name}</strong>!</p>
-		
-		<div style="background: #e8f5e8; border: 1px solid #c3e6c3; padding: 20px; border-radius: 6px; margin: 25px 0;">
-			<h3 style="color: #2d5a2d; margin-top: 0;">Ihre Lizenzdetails:</h3>
-			<p style="margin: 10px 0;"><strong>Lizenzschlüssel:</strong><br>
-			<code style="background: #f8f9fa; padding: 8px 12px; border-radius: 4px; font-family: monospace; font-size: 14px; display: inline-block; margin-top: 5px;">{license_key}</code></p>
-			<p style="margin: 10px 0;"><strong>Bestellnummer:</strong> #{order_number}</p>
-			<p style="margin: 10px 0;"><strong>Gültig bis:</strong> {expiry}</p>
-		</div>
-		
-		<h3 style="color: #2c3e50;">So aktivieren Sie Ihre Lizenz:</h3>
-		<ol style="line-height: 1.6;">
-			<li>Installieren Sie das Widerrufsrecht Button Plugin auf Ihrer Website</li>
-			<li>Gehen Sie zu <strong>Widerrufsrecht → Settings → License</strong></li>
-			<li>Tragen Sie Ihren Lizenzschlüssel in das Feld "Client API Key" ein</li>
-			<li>Speichern Sie die Einstellungen</li>
-		</ol>
-		
-		<div style="background: #e3f2fd; border: 1px solid #90caf9; padding: 15px; border-radius: 6px; margin: 25px 0;">
-			<p style="margin: 0;"><strong>💡 Tipp:</strong> Sie können Ihre Lizenz und alle Aktivierungen im <a href="{portal_url}" style="color: #1976d2;">Lizenz-Portal</a> verwalten.</p>
-		</div>
-		
-		<p>Bei Fragen stehen wir Ihnen gerne zur Verfügung!</p>
-		<p>Mit freundlichen Grüßen<br><strong>{site_name}</strong></p>
-	</div>
-	
-	<div style="text-align: center; margin-top: 20px;">
-		<p style="font-size: 12px; color: #666;">Diese E-Mail wurde automatisch generiert.</p>
-	</div>
-</div>';
+		return TemplateStrings::get_default_license_email_template_german();
 	}
 
 	private function get_default_license_email_template_english(): string {
-		return '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; background: #f9f9f9;">
-	<div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-		<h2 style="color: #2c3e50; margin-bottom: 20px; text-align: center;">🔑 Your License Key</h2>
-		<p>Thank you for purchasing <strong>{product_name}</strong>!</p>
-		
-		<div style="background: #e8f5e8; border: 1px solid #c3e6c3; padding: 20px; border-radius: 6px; margin: 25px 0;">
-			<h3 style="color: #2d5a2d; margin-top: 0;">Your License Details:</h3>
-			<p style="margin: 10px 0;"><strong>License Key:</strong><br>
-			<code style="background: #f8f9fa; padding: 8px 12px; border-radius: 4px; font-family: monospace; font-size: 14px; display: inline-block; margin-top: 5px;">{license_key}</code></p>
-			<p style="margin: 10px 0;"><strong>Order Number:</strong> #{order_number}</p>
-			<p style="margin: 10px 0;"><strong>Valid Until:</strong> {expiry}</p>
-		</div>
-		
-		<h3 style="color: #2c3e50;">How to Activate Your License:</h3>
-		<ol style="line-height: 1.6;">
-			<li>Install the Withdrawal Rights Button plugin on your website</li>
-			<li>Go to <strong>Withdrawal Rights → Settings → License</strong></li>
-			<li>Enter your license key in the "Client API Key" field</li>
-			<li>Save the settings</li>
-		</ol>
-		
-		<div style="background: #e3f2fd; border: 1px solid #90caf9; padding: 15px; border-radius: 6px; margin: 25px 0;">
-			<p style="margin: 0;"><strong>💡 Tip:</strong> You can manage your license and all activations in the <a href="{portal_url}" style="color: #1976d2;">License Portal</a>.</p>
-		</div>
-		
-		<p>If you have any questions, please don\'t hesitate to contact us!</p>
-		<p>Best regards<br><strong>{site_name}</strong></p>
-	</div>
-	
-	<div style="text-align: center; margin-top: 20px;">
-		<p style="font-size: 12px; color: #666;">This email was generated automatically.</p>
-	</div>
-</div>';
+		return TemplateStrings::get_default_license_email_template_english();
 	}
 
 	private function get_default_html_template_german(): string {
-		return '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-	<h2 style="color: #333; margin-bottom: 20px;">Widerruf erhalten</h2>
-	<p>Sehr geehrte/r {name},</p>
-	<p>wir bestätigen den Erhalt Ihres Widerrufs.</p>
-	<div style="background: #f8f9fa; padding: 15px; border-radius: 4px; margin: 20px 0;">
-		<p style="margin: 0;"><strong>Bestellnummer:</strong> {order_id}</p>
-		<p style="margin: 5px 0 0;"><strong>Eingereicht am:</strong> {timestamp}</p>
-	</div>
-	<p>Wir werden Ihren Widerruf schnellstmöglich bearbeiten und Sie über die weiteren Schritte informieren.</p>
-	
-	<div style="background: #e8f4fd; padding: 15px; border-radius: 4px; margin: 20px 0; border-left: 4px solid #0073aa;">
-		<h3 style="margin-top: 0; color: #333; font-size: 16px;">Rücksendung der Ware</h3>
-		<p>Falls Sie Ware zurücksenden müssen, verwenden Sie bitte folgende Adresse:</p>
-		<div style="background: white; padding: 12px; border-radius: 3px; font-family: monospace; white-space: pre-line;">
-{return_address_formatted}</div>
-	</div>
-	
-	<p>Mit freundlichen Grüßen<br>{site_name}</p>
-	<hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">
-	<p style="font-size: 12px; color: #666;">Diese E-Mail wurde automatisch generiert.</p>
-</div>';
+		return TemplateStrings::get_default_html_template_german();
 	}
 
 	private function get_default_html_template_english(): string {
-		return '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-	<h2 style="color: #333; margin-bottom: 20px;">Withdrawal Received</h2>
-	<p>Dear {name},</p>
-	<p>We confirm receipt of your withdrawal request.</p>
-	<div style="background: #f8f9fa; padding: 15px; border-radius: 4px; margin: 20px 0;">
-		<p style="margin: 0;"><strong>Order Number:</strong> {order_id}</p>
-		<p style="margin: 5px 0 0;"><strong>Submitted on:</strong> {timestamp}</p>
-	</div>
-	<p>We will process your withdrawal request as soon as possible and inform you about the next steps.</p>
-	
-	<div style="background: #e8f4fd; padding: 15px; border-radius: 4px; margin: 20px 0; border-left: 4px solid #0073aa;">
-		<h3 style="margin-top: 0; color: #333; font-size: 16px;">Return Address</h3>
-		<p>If you need to return goods, please use the following address:</p>
-		<div style="background: white; padding: 12px; border-radius: 3px; font-family: monospace; white-space: pre-line;">
-{return_address_formatted}</div>
-	</div>
-	
-	<p>Best regards<br>{site_name}</p>
-	<hr style="margin: 30px 0; border: none; border-top: 1px solid #ddd;">
-	<p style="font-size: 12px; color: #666;">This email was generated automatically.</p>
-</div>';
+		return TemplateStrings::get_default_html_template_english();
 	}
 
 	private function get_default_text_template_german(): string {
-		return "Sehr geehrte/r {name},\n\nwir bestätigen den Erhalt Ihres Widerrufs.\n\nBestellnummer: {order_id}\nEingereicht am: {timestamp}\n\nWir werden Ihren Widerruf schnellstmöglich bearbeiten und Sie über die weiteren Schritte informieren.\n\nRÜCKSENDEADRESSE:\n{return_address_formatted}\n\nMit freundlichen Grüßen\n{site_name}\n\n---\nDiese E-Mail wurde automatisch generiert.\n\nVerfügbare Variablen: {name}, {order_id}, {timestamp}, {site_name}, {return_name}, {return_company}, {return_street}, {return_postcode}, {return_city}, {return_country_name}, {return_address_formatted}";
+		return TemplateStrings::get_default_text_template_german();
 	}
 
 	private function get_default_text_template_english(): string {
-		return "Dear {name},\n\nWe confirm receipt of your withdrawal request.\n\nOrder Number: {order_id}\nSubmitted on: {timestamp}\n\nWe will process your withdrawal request as soon as possible and inform you about the next steps.\n\nRETURN ADDRESS:\n{return_address_formatted}\n\nBest regards\n{site_name}\n\n---\nThis email was generated automatically.\n\nAvailable variables: {name}, {order_id}, {timestamp}, {site_name}, {return_name}, {return_company}, {return_street}, {return_postcode}, {return_city}, {return_country_name}, {return_address_formatted}";
+		return TemplateStrings::get_default_text_template_english();
 	}
 
 	private function get_default_auto_withdrawal_html_template_german(): string {
-		return '
-<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff;">
-	<div style="background-color: #f8f9fa; padding: 20px; border-bottom: 2px solid #0A7CFF;">
-		<h1 style="margin: 0; color: #333; font-size: 24px;">Widerrufsbelehrung</h1>
-		<p style="margin: 5px 0 0; color: #666; font-size: 14px;">Bestellung #{order_number}</p>
-	</div>
-
-	<div style="padding: 30px 20px;">
-		<p style="font-size: 16px; line-height: 1.6; color: #333;">Sehr geehrte/r {customer_name},</p>
-
-		<p style="font-size: 14px; line-height: 1.6; color: #333;">
-			vielen Dank für Ihre Bestellung. Gemäß EU-Verbraucherrechterichtlinie 2023/2673 Art. 12 möchten wir Sie über Ihr Widerrufsrecht informieren:
-		</p>
-
-		<div style="background-color: #f8f9fa; border-left: 4px solid #0A7CFF; padding: 20px; margin: 25px 0;">
-			<h2 style="margin: 0 0 15px; color: #333; font-size: 18px;">🔄 Ihr Widerrufsrecht</h2>
-			<p style="margin: 0 0 10px; font-size: 14px; line-height: 1.6;">
-				Sie haben das Recht, binnen <strong>14 Tagen</strong> ohne Angabe von Gründen diesen Vertrag zu widerrufen.
-			</p>
-			<p style="margin: 0; font-size: 14px; line-height: 1.6;">
-				Die Widerrufsfrist beträgt 14 Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht Beförderer ist, die Waren in Besitz genommen haben bzw. hat.
-			</p>
-		</div>
-
-		<div style="background-color: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 20px; margin: 25px 0;">
-			<h3 style="margin: 0 0 15px; color: #856404; font-size: 16px;">⏰ Ihre Widerrufsfrist endet am</h3>
-			<p style="margin: 0; font-size: 18px; font-weight: bold; color: #856404;">
-				{withdrawal_deadline}
-			</p>
-		</div>
-
-		<div style="background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 20px; margin: 25px 0;">
-			<h3 style="margin: 0 0 15px; color: #333; font-size: 16px;">📝 So können Sie widerrufen</h3>
-			<p style="margin: 0 0 15px; font-size: 14px; line-height: 1.6;">
-				Um Ihr Widerrufsrecht auszuüben, müssen Sie uns mittels einer eindeutigen Erklärung über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren.
-			</p>
-			
-			<div style="background-color: #ffffff; border: 2px solid #0A7CFF; border-radius: 8px; padding: 15px; margin: 15px 0;">
-				<h4 style="margin: 0 0 10px; color: #0A7CFF; font-size: 14px;">🌐 Online-Widerruf (empfohlen)</h4>
-				<p style="margin: 0 0 10px; font-size: 13px; line-height: 1.4;">
-					Nutzen Sie unser Online-Widerrufsformular für eine schnelle und sichere Abwicklung:
-				</p>
-				<a href="{withdrawal_form_url}" style="display: inline-block; background-color: #0A7CFF; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; font-size: 14px;">
-					Zum Widerrufsformular
-				</a>
-			</div>
-
-			<div style="margin: 15px 0;">
-				<h4 style="margin: 0 0 10px; color: #333; font-size: 14px;">📧 Per E-Mail</h4>
-				<p style="margin: 0; font-size: 13px; line-height: 1.4;">
-					E-Mail an: <a href="mailto:{contact_email}" style="color: #0A7CFF;">{contact_email}</a>
-				</p>
-			</div>
-
-			<div style="margin: 15px 0;">
-				<h4 style="margin: 0 0 10px; color: #333; font-size: 14px;">📮 Per Post</h4>
-				<p style="margin: 0; font-size: 13px; line-height: 1.4;">
-					{return_address_formatted}
-				</p>
-			</div>
-		</div>
-
-		<div style="background-color: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 8px; padding: 20px; margin: 25px 0;">
-			<h3 style="margin: 0 0 15px; color: #004085; font-size: 16px;">📦 Rücksendung der Waren</h3>
-			<p style="margin: 0 0 10px; font-size: 14px; line-height: 1.6;">
-				Sie müssen die Waren unverzüglich und in jedem Fall spätestens binnen 14 Tagen ab dem Tag, an dem Sie uns über den Widerruf informiert haben, an uns zurücksenden oder übergeben.
-			</p>
-			<p style="margin: 0; font-size: 13px; color: #666; line-height: 1.4;">
-				<strong>Rücksendung an:</strong><br>
-				{return_address_formatted}
-			</p>
-		</div>
-
-		<div style="background-color: #f0f8f0; border: 1px solid #c3e6c3; border-radius: 8px; padding: 15px; margin: 25px 0;">
-			<p style="margin: 0; font-size: 13px; color: #155724; line-height: 1.4;">
-				💰 <strong>Kostenerstattung:</strong> Wir erstatten Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, spätestens binnen 14 Tagen ab Erhalt Ihrer Widerrufserklärung.
-			</p>
-		</div>
-
-		<hr style="border: none; height: 1px; background-color: #dee2e6; margin: 30px 0;">
-
-		<p style="font-size: 14px; line-height: 1.6; color: #333;">
-			Bei Fragen zu Ihrem Widerrufsrecht können Sie sich gerne an uns wenden:
-		</p>
-		
-		<div style="font-size: 13px; color: #666; line-height: 1.4;">
-			<p style="margin: 5px 0;"><strong>E-Mail:</strong> {contact_email}</p>
-			<p style="margin: 5px 0;"><strong>Telefon:</strong> {contact_phone}</p>
-		</div>
-
-		<p style="font-size: 14px; line-height: 1.6; color: #333; margin-top: 20px;">
-			Mit freundlichen Grüßen<br>
-			<strong>{site_name}</strong>
-		</p>
-	</div>
-
-	<div style="background-color: #f8f9fa; padding: 15px 20px; border-top: 1px solid #dee2e6;">
-		<p style="font-size: 12px; color: #666; margin: 0; text-align: center;">
-			Diese Widerrufsbelehrung wurde gemäß EU-Richtlinie 2023/2673 Art. 12 automatisch generiert.
-		</p>
-	</div>
-</div>';
+		return TemplateStrings::get_default_auto_withdrawal_html_template_german();
 	}
 
 	private function get_default_auto_withdrawal_text_template_german(): string {
-		return "WIDERRUFSBELEHRUNG
-Bestellung #{order_number}
-
-Sehr geehrte/r {customer_name},
-
-vielen Dank für Ihre Bestellung. Gemäß EU-Verbraucherrechterichtlinie 2023/2673 Art. 12 möchten wir Sie über Ihr Widerrufsrecht informieren:
-
-=== IHR WIDERRUFSRECHT ===
-
-Sie haben das Recht, binnen 14 Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.
-
-Die Widerrufsfrist beträgt 14 Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht Beförderer ist, die Waren in Besitz genommen haben bzw. hat.
-
-IHRE WIDERRUFSFRIST ENDET AM: {withdrawal_deadline}
-
-=== SO KÖNNEN SIE WIDERRUFEN ===
-
-Um Ihr Widerrufsrecht auszuüben, müssen Sie uns mittels einer eindeutigen Erklärung über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren.
-
-ONLINE-WIDERRUF (empfohlen):
-Nutzen Sie unser Online-Widerrufsformular: {withdrawal_form_url}
-
-PER E-MAIL:
-E-Mail an: {contact_email}
-
-PER POST:
-{return_address_formatted}
-
-=== RÜCKSENDUNG DER WAREN ===
-
-Sie müssen die Waren unverzüglich und in jedem Fall spätestens binnen 14 Tagen ab dem Tag, an dem Sie uns über den Widerruf informiert haben, an uns zurücksenden oder übergeben.
-
-Rücksendung an:
-{return_address_formatted}
-
-=== KOSTENERSTATTUNG ===
-
-Wir erstatten Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, spätestens binnen 14 Tagen ab Erhalt Ihrer Widerrufserklärung.
-
-=== KONTAKT ===
-
-Bei Fragen zu Ihrem Widerrufsrecht:
-E-Mail: {contact_email}
-Telefon: {contact_phone}
-
-Mit freundlichen Grüßen
-{site_name}
-
----
-Diese Widerrufsbelehrung wurde gemäß EU-Richtlinie 2023/2673 Art. 12 automatisch generiert.
-
-Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {withdrawal_form_url}, {contact_email}, {contact_phone}, {return_address_formatted}, {site_name}";
+		return TemplateStrings::get_default_auto_withdrawal_text_template_german();
 	}
 
 	private function get_default_auto_withdrawal_html_template_english(): string {
-		return '
-<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff;">
-	<div style="background-color: #f8f9fa; padding: 20px; border-bottom: 2px solid #0A7CFF;">
-		<h1 style="margin: 0; color: #333; font-size: 24px;">Withdrawal Instructions</h1>
-		<p style="margin: 5px 0 0; color: #666; font-size: 14px;">Order #{order_number}</p>
-	</div>
-
-	<div style="padding: 30px 20px;">
-		<p style="font-size: 16px; line-height: 1.6; color: #333;">Dear {customer_name},</p>
-
-		<p style="font-size: 14px; line-height: 1.6; color: #333;">
-			Thank you for your order. In accordance with EU Consumer Rights Directive 2023/2673 Art. 12, we would like to inform you about your right of withdrawal:
-		</p>
-
-		<div style="background-color: #f8f9fa; border-left: 4px solid #0A7CFF; padding: 20px; margin: 25px 0;">
-			<h2 style="margin: 0 0 15px; color: #333; font-size: 18px;">🔄 Your Right of Withdrawal</h2>
-			<p style="margin: 0 0 10px; font-size: 14px; line-height: 1.6;">
-				You have the right to withdraw from this contract within <strong>14 days</strong> without giving any reason.
-			</p>
-			<p style="margin: 0; font-size: 14px; line-height: 1.6;">
-				The withdrawal period will expire after 14 days from the day on which you acquire, or a third party other than the carrier and indicated by you acquires, physical possession of the goods.
-			</p>
-		</div>
-
-		<div style="background-color: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 20px; margin: 25px 0;">
-			<h3 style="margin: 0 0 15px; color: #856404; font-size: 16px;">⏰ Your withdrawal period expires on</h3>
-			<p style="margin: 0; font-size: 18px; font-weight: bold; color: #856404;">
-				{withdrawal_deadline}
-			</p>
-		</div>
-
-		<div style="background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 8px; padding: 20px; margin: 25px 0;">
-			<h3 style="margin: 0 0 15px; color: #333; font-size: 16px;">📝 How to withdraw</h3>
-			<p style="margin: 0 0 15px; font-size: 14px; line-height: 1.6;">
-				To exercise the right of withdrawal, you must inform us of your decision to withdraw from this contract by an unequivocal statement.
-			</p>
-			
-			<div style="background-color: #ffffff; border: 2px solid #0A7CFF; border-radius: 8px; padding: 15px; margin: 15px 0;">
-				<h4 style="margin: 0 0 10px; color: #0A7CFF; font-size: 14px;">🌐 Online Withdrawal (recommended)</h4>
-				<p style="margin: 0 0 10px; font-size: 13px; line-height: 1.4;">
-					Use our online withdrawal form for fast and secure processing:
-				</p>
-				<a href="{withdrawal_form_url}" style="display: inline-block; background-color: #0A7CFF; color: #ffffff; text-decoration: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; font-size: 14px;">
-					Go to Withdrawal Form
-				</a>
-			</div>
-
-			<div style="margin: 15px 0;">
-				<h4 style="margin: 0 0 10px; color: #333; font-size: 14px;">📧 By Email</h4>
-				<p style="margin: 0; font-size: 13px; line-height: 1.4;">
-					Email to: <a href="mailto:{contact_email}" style="color: #0A7CFF;">{contact_email}</a>
-				</p>
-			</div>
-
-			<div style="margin: 15px 0;">
-				<h4 style="margin: 0 0 10px; color: #333; font-size: 14px;">📮 By Mail</h4>
-				<p style="margin: 0; font-size: 13px; line-height: 1.4;">
-					{return_address_formatted}
-				</p>
-			</div>
-		</div>
-
-		<div style="background-color: #e7f3ff; border: 1px solid #b3d9ff; border-radius: 8px; padding: 20px; margin: 25px 0;">
-			<h3 style="margin: 0 0 15px; color: #004085; font-size: 16px;">📦 Return of goods</h3>
-			<p style="margin: 0 0 10px; font-size: 14px; line-height: 1.6;">
-				You shall send back the goods or hand them over to us without undue delay and in any event not later than 14 days from the day on which you communicate your withdrawal from this contract to us.
-			</p>
-			<p style="margin: 0; font-size: 13px; color: #666; line-height: 1.4;">
-				<strong>Return address:</strong><br>
-				{return_address_formatted}
-			</p>
-		</div>
-
-		<div style="background-color: #f0f8f0; border: 1px solid #c3e6c3; border-radius: 8px; padding: 15px; margin: 25px 0;">
-			<p style="margin: 0; font-size: 13px; color: #155724; line-height: 1.4;">
-				💰 <strong>Refund:</strong> We will reimburse all payments received from you, including delivery costs, no later than 14 days from the day we receive your withdrawal notice.
-			</p>
-		</div>
-
-		<hr style="border: none; height: 1px; background-color: #dee2e6; margin: 30px 0;">
-
-		<p style="font-size: 14px; line-height: 1.6; color: #333;">
-			If you have any questions about your right of withdrawal, please feel free to contact us:
-		</p>
-		
-		<div style="font-size: 13px; color: #666; line-height: 1.4;">
-			<p style="margin: 5px 0;"><strong>Email:</strong> {contact_email}</p>
-			<p style="margin: 5px 0;"><strong>Phone:</strong> {contact_phone}</p>
-		</div>
-
-		<p style="font-size: 14px; line-height: 1.6; color: #333; margin-top: 20px;">
-			Best regards<br>
-			<strong>{site_name}</strong>
-		</p>
-	</div>
-
-	<div style="background-color: #f8f9fa; padding: 15px 20px; border-top: 1px solid #dee2e6;">
-		<p style="font-size: 12px; color: #666; margin: 0; text-align: center;">
-			This withdrawal instruction was generated automatically according to EU Directive 2023/2673 Art. 12.
-		</p>
-	</div>
-</div>';
+		return TemplateStrings::get_default_auto_withdrawal_html_template_english();
 	}
 
 	private function get_default_auto_withdrawal_text_template_english(): string {
-		return "WITHDRAWAL INSTRUCTIONS
-Order #{order_number}
-
-Dear {customer_name},
-
-Thank you for your order. In accordance with EU Consumer Rights Directive 2023/2673 Art. 12, we would like to inform you about your right of withdrawal:
-
-=== YOUR RIGHT OF WITHDRAWAL ===
-
-You have the right to withdraw from this contract within 14 days without giving any reason.
-
-The withdrawal period will expire after 14 days from the day on which you acquire, or a third party other than the carrier and indicated by you acquires, physical possession of the goods.
-
-YOUR WITHDRAWAL PERIOD EXPIRES ON: {withdrawal_deadline}
-
-=== HOW TO WITHDRAW ===
-
-To exercise the right of withdrawal, you must inform us of your decision to withdraw from this contract by an unequivocal statement.
-
-ONLINE WITHDRAWAL (recommended):
-Use our online withdrawal form: {withdrawal_form_url}
-
-BY EMAIL:
-Email to: {contact_email}
-
-BY MAIL:
-{return_address_formatted}
-
-=== RETURN OF GOODS ===
-
-You shall send back the goods or hand them over to us without undue delay and in any event not later than 14 days from the day on which you communicate your withdrawal from this contract to us.
-
-Return address:
-{return_address_formatted}
-
-=== REFUND ===
-
-We will reimburse all payments received from you, including delivery costs, no later than 14 days from the day we receive your withdrawal notice.
-
-=== CONTACT ===
-
-If you have questions about your right of withdrawal:
-Email: {contact_email}
-Phone: {contact_phone}
-
-Best regards
-{site_name}
-
----
-This withdrawal instruction was generated automatically according to EU Directive 2023/2673 Art. 12.
-
-Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {withdrawal_form_url}, {contact_email}, {contact_phone}, {return_address_formatted}, {site_name}";
+		return TemplateStrings::get_default_auto_withdrawal_text_template_english();
 	}
 
 	private function render_general_tab(): void {
@@ -1733,6 +1484,63 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 					</div>
 				</div>
 			</div>
+
+			<!-- Success Behavior Card -->
+			<div class="wr-card">
+				<div class="wr-card-header">
+					<h3>
+						<span class="card-icon">✅</span>
+						<?php echo $is_german ? 'Erfolgreiches Absenden - Verhalten' : esc_html__( 'Success Behavior', 'widerrufsrecht-button' ); ?>
+					</h3>
+					<p><?php echo $is_german ? 'Konfigurieren Sie, was nach dem erfolgreichen Absenden des Widerrufsformulars passiert' : esc_html__( 'Configure what happens after successful withdrawal form submission', 'widerrufsrecht-button' ); ?></p>
+				</div>
+				<div class="wr-card-body">
+					<div class="wr-form-group">
+						<label class="wr-form-label">
+							<?php echo $is_german ? 'Verhalten nach erfolgreichem Absenden' : esc_html__( 'Behavior after successful submission', 'widerrufsrecht-button' ); ?>
+						</label>
+						<?php 
+						$this->render_radio_field( array( 
+							'field' => 'success_behavior',
+							'options' => array(
+								'message' => $is_german ? 'Bestätigungsmeldung anzeigen' : __( 'Show confirmation message', 'widerrufsrecht-button' ),
+								'redirect' => $is_german ? 'Weiterleitung auf Seite' : __( 'Redirect to page', 'widerrufsrecht-button' )
+							)
+						));
+						?>
+					</div>
+					
+					<div class="wr-form-group">
+						<label class="wr-form-label" for="success_message">
+							<?php echo $is_german ? 'Bestätigungsmeldung' : esc_html__( 'Confirmation Message', 'widerrufsrecht-button' ); ?>
+						</label>
+						<?php 
+						$this->render_textarea_field( array( 
+							'field' => 'success_message',
+							'placeholder' => $is_german ? 'Ihr Widerruf wurde erfolgreich eingereicht. Sie erhalten in Kürze eine Bestätigung per E-Mail.' : 'Your withdrawal has been successfully submitted. You will receive a confirmation email shortly.',
+							'rows' => 4
+						));
+						?>
+						<div class="wr-form-description">
+							<?php echo $is_german ? 'Diese Nachricht wird angezeigt, wenn "Bestätigungsmeldung anzeigen" ausgewählt ist.' : 'This message will be shown when "Show confirmation message" is selected.'; ?>
+						</div>
+					</div>
+					
+					<div class="wr-form-group">
+						<label class="wr-form-label" for="success_redirect_page">
+							<?php echo $is_german ? 'Weiterleitungsseite' : esc_html__( 'Redirect Page', 'widerrufsrecht-button' ); ?>
+						</label>
+						<?php 
+						$this->render_page_dropdown( array( 
+							'field' => 'success_redirect_page'
+						));
+						?>
+						<div class="wr-form-description">
+							<?php echo $is_german ? 'Seite für Weiterleitung nach erfolgreichem Absenden (wenn "Weiterleitung auf Seite" ausgewählt ist).' : 'Page to redirect to after successful submission (when "Redirect to page" is selected).'; ?>
+						</div>
+					</div>
+				</div>
+			</div>
 			
 			<!-- Pre-contractual Information Card -->
 			<div class="wr-card">
@@ -1860,47 +1668,47 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 						<span class="card-icon">📍</span>
 						<?php echo $is_german ? 'Button-Platzierungen' : esc_html__( 'Button Placements', 'widerrufsrecht-button' ); ?>
 					</h3>
-					<p><?php echo $is_german ? 'Wählen Sie, wo der Widerrufs-Button angezeigt werden soll' : esc_html__( 'Choose where the withdrawal button should be displayed', 'widerrufsrecht-button' ); ?></p>
+					<p><?php echo $is_german ? 'Legen Sie fest, an welchen Stellen der gesetzlich vorgeschriebene Widerrufs-Button angezeigt werden soll. Nach Art. 11a der EU-Verbraucherrechte-Richtlinie (2011/83/EU in der Fassung 2023/2673) müssen Verbraucher die Möglichkeit haben, einen Vertrag online einfach und jederzeit zu widerrufen. Über die folgenden Optionen bestimmen Sie, an welchen Positionen der Button zusätzlich im Shop, im Kundenkonto oder in E-Mails sichtbar wird.' : esc_html__( 'Choose where the withdrawal button should be displayed', 'widerrufsrecht-button' ); ?></p>
 				</div>
 				<div class="wr-card-body">
 					<div class="wr-grid wr-grid-2">
 						<div class="wr-form-group">
 							<label class="wr-form-label">
-								<?php echo $is_german ? 'Danke-Seite' : esc_html__( 'Thank You Page', 'widerrufsrecht-button' ); ?>
+								<?php echo $is_german ? 'DANKE-SEITE' : esc_html__( 'THANK YOU PAGE', 'widerrufsrecht-button' ); ?>
 							</label>
 							<?php $this->render_checkbox_field( array( 'field' => 'enable_thankyou', 'label' => $is_german ? 'Button auf Bestell-Danke-Seite anzeigen' : __( 'Show button on order thank you page', 'widerrufsrecht-button' ) ) ); ?>
 							<div class="wr-form-description">
-								<?php echo $is_german ? 'Zeigt den Widerrufs-Button nach erfolgreicher Bestellung' : 'Shows the withdrawal button after successful order completion'; ?>
+								<?php echo $is_german ? 'Zeigt den Widerrufs-Button nach erfolgreicher Bestellung.<br><small style="opacity: 0.7; font-size: 0.85em;">(Hinweis: Vorgabe nach Art. 11a Abs. 1 VRRL [EU-Richtlinie 2011/83/EU i. d. F. 2023/2673], nationale Umsetzung z. B. § 312k BGB-E, § 11 KSchG-E)</small>' : 'Shows the withdrawal button after successful order completion.<br><small style="opacity: 0.7; font-size: 0.85em;">(Note: Requirement according to Art. 11a Para. 1 VRRL [EU Directive 2011/83/EU as amended 2023/2673])</small>'; ?>
 							</div>
 						</div>
 						
 						<div class="wr-form-group">
 							<label class="wr-form-label">
-								<?php echo $is_german ? 'Mein Konto - Bestellungen' : esc_html__( 'My Account Orders', 'widerrufsrecht-button' ); ?>
+								<?php echo $is_german ? 'MEIN KONTO – BESTELLUNGEN' : esc_html__( 'MY ACCOUNT – ORDERS', 'widerrufsrecht-button' ); ?>
 							</label>
 							<?php $this->render_checkbox_field( array( 'field' => 'enable_myaccount_orders', 'label' => $is_german ? 'Aktions-Button in Mein Konto Bestellungsliste anzeigen' : __( 'Show action button in My Account orders list', 'widerrufsrecht-button' ) ) ); ?>
 							<div class="wr-form-description">
-								<?php echo $is_german ? 'Button in der Bestellübersicht des Kundenkontos' : 'Button in the customer account orders overview'; ?>
+								<?php echo $is_german ? 'Button in der Bestellübersicht des Kundenkontos.<br><small style="opacity: 0.7; font-size: 0.85em;">(Hinweis: Art. 11a Abs. 2 VRRL, Umsetzung in § 312k BGB-E / § 11 KSchG-E – dauerhafte Verfügbarkeit während der Widerrufsfrist)</small>' : 'Button in the customer account orders overview.<br><small style="opacity: 0.7; font-size: 0.85em;">(Note: Art. 11a Para. 2 VRRL, implementation in § 312k BGB-E / § 11 KSchG-E – permanent availability during withdrawal period)</small>'; ?>
 							</div>
 						</div>
 						
 						<div class="wr-form-group">
 							<label class="wr-form-label">
-								<?php echo $is_german ? 'Mein Konto - Einzelbestellung' : esc_html__( 'My Account Order View', 'widerrufsrecht-button' ); ?>
+								<?php echo $is_german ? 'MEIN KONTO – EINZELBESTELLUNG' : esc_html__( 'MY ACCOUNT – SINGLE ORDER', 'widerrufsrecht-button' ); ?>
 							</label>
 							<?php $this->render_checkbox_field( array( 'field' => 'enable_myaccount_single', 'label' => $is_german ? 'Button in Mein Konto Einzelbestellungsansicht anzeigen' : __( 'Show button in My Account single order view', 'widerrufsrecht-button' ) ) ); ?>
 							<div class="wr-form-description">
-								<?php echo $is_german ? 'Button in der detaillierten Bestellansicht' : 'Button in the detailed order view'; ?>
+								<?php echo $is_german ? 'Button in der detaillierten Bestellansicht.<br><small style="opacity: 0.7; font-size: 0.85em;">(Hinweis: Art. 11a Abs. 2 VRRL verlangt, dass der Widerruf jederzeit über die Benutzeroberfläche möglich sein muss)</small>' : 'Button in the detailed order view.<br><small style="opacity: 0.7; font-size: 0.85em;">(Note: Art. 11a Para. 2 VRRL requires that withdrawal must be possible at any time via the user interface)</small>'; ?>
 							</div>
 						</div>
 						
 						<div class="wr-form-group">
 							<label class="wr-form-label">
-								<?php echo $is_german ? 'Kunden-E-Mails' : esc_html__( 'Customer Emails', 'widerrufsrecht-button' ); ?>
+								<?php echo $is_german ? 'KUNDEN-E-MAILS' : esc_html__( 'CUSTOMER EMAILS', 'widerrufsrecht-button' ); ?>
 							</label>
 							<?php $this->render_checkbox_field( array( 'field' => 'enable_emails', 'label' => $is_german ? 'Widerrufs-Link in Kunden-E-Mails einfügen' : __( 'Include withdrawal link in customer emails', 'widerrufsrecht-button' ) ) ); ?>
 							<div class="wr-form-description">
-								<?php echo $is_german ? 'Allgemeine Aktivierung für E-Mail-Integration' : 'General activation for email integration'; ?>
+								<?php echo $is_german ? 'Allgemeine Aktivierung für E-Mail-Integration.<br><small style="opacity: 0.7; font-size: 0.85em;">(Hinweis: Keine Pflicht nach Art. 11a VRRL, aber sinnvoll zur Erfüllung der Bestätigungspflicht gem. Art. 11a Abs. 3 VRRL)</small>' : 'General activation for email integration.<br><small style="opacity: 0.7; font-size: 0.85em;">(Note: No obligation under Art. 11a VRRL, but useful for fulfilling confirmation obligation acc. to Art. 11a Para. 3 VRRL)</small>'; ?>
 							</div>
 							
 							<div class="wr-mt-2" style="padding-left: 1.5rem; border-left: 3px solid var(--gray-200);">
@@ -2164,10 +1972,10 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 						<span class="card-icon">📧</span>
 						<?php echo $is_german ? 'E-Mail Grundeinstellungen' : esc_html__( 'Email Settings', 'widerrufsrecht-button' ); ?>
 					</h3>
-					<p><?php echo $is_german ? 'Absender-Informationen für ausgehende E-Mails konfigurieren' : esc_html__( 'Configure sender information for outgoing emails', 'widerrufsrecht-button' ); ?></p>
+					<p><?php echo $is_german ? 'Absender-Informationen und automatische E-Mail-Versendung konfigurieren' : esc_html__( 'Configure sender information and automatic email delivery', 'widerrufsrecht-button' ); ?></p>
 				</div>
 				<div class="wr-card-body">
-					<div class="wr-grid wr-grid-2">
+					<div class="wr-grid wr-grid-3">
 						<div class="wr-form-group">
 							<label class="wr-form-label" for="email_from_name">
 								<?php echo $is_german ? 'Absender Name' : esc_html__( 'From Name', 'widerrufsrecht-button' ); ?>
@@ -2187,6 +1995,16 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 								<?php echo $is_german ? 'E-Mail-Adresse des Absenders (leer = Admin-E-Mail verwenden)' : 'Sender email address (leave empty to use admin email)'; ?>
 							</div>
 						</div>
+						
+						<div class="wr-form-group">
+							<label class="wr-form-label">
+								<?php echo $is_german ? 'Auto-Belehrung aktivieren' : esc_html__( 'Enable Auto Instructions', 'widerrufsrecht-button' ); ?>
+							</label>
+							<?php $this->render_checkbox_field( array( 'field' => 'enable_auto_withdrawal_instruction', 'label' => $is_german ? 'Widerrufsbelehrung automatisch nach Bestellabschluss versenden' : __( 'Automatically send withdrawal instructions after order completion', 'widerrufsrecht-button' ) ) ); ?>
+							<div class="wr-form-description">
+								<?php echo $is_german ? 'Sendet eine umfassende Widerrufsbelehrung inkl. Widerrufsformular an Kunden nach Bearbeitung/Abschluss ihrer Bestellung.' : 'This will send a comprehensive withdrawal instruction email including withdrawal form to customers after their order is processed/completed.'; ?>
+							</div>
+						</div>
 					</div>
 				</div>
 			</div>
@@ -2198,49 +2016,125 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 						<span class="card-icon">📋</span>
 						<?php echo $is_german ? 'Automatische Widerrufsbelehrung (EU Artikel 12)' : esc_html__( 'Automatic Withdrawal Instructions (EU Article 12)', 'widerrufsrecht-button' ); ?>
 					</h3>
-					<p><?php echo $is_german ? 'Automatische Versendung der Widerrufsbelehrung nach Bestellabschluss gemäß EU-Richtlinie 2023/2673 Artikel 12' : esc_html__( 'Configure automatic withdrawal instruction emails sent to customers after order completion according to EU Directive 2023/2673 Article 12', 'widerrufsrecht-button' ); ?></p>
+					<div style="background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 6px; padding: 16px 16px 0 16px; margin: 10px 0 0 0; font-size: 13px; line-height: 1.5;">
+						<?php if ($is_german): ?>
+							<p style="margin: 0 0 12px 0; font-weight: 600; color: #333;">Bitte beachte, dass die dargestellten Informationen zu den Ausnahmen vom Widerrufsrecht auf der europäischen Verbraucherrechte-Richtlinie 2011/83/EU basieren. Die Europäische Union hat damit einen Standard vorgegeben, der jedoch von jedem Mitgliedstaat individuell in nationales Recht umgesetzt wird.</p>
+							
+							<p style="margin: 0 0 8px 0; font-weight: 600; color: #333;">Das bedeutet:</p>
+							<ul style="margin: 0 0 12px 20px; padding: 0;">
+								<li style="margin-bottom: 4px;">In Deutschland, Österreich und auch in anderen EU-Ländern können sich Unterschiede in Formulierungen, Fristen oder Details der Widerrufsbelehrung ergeben.</li>
+								<li style="margin-bottom: 4px;">Welche Regelungen im konkreten Einzelfall gelten, hängt vom Sitz des Händlers und den jeweiligen nationalen Bestimmungen ab.</li>
+							</ul>
+							
+							<p style="margin: 0 0 16px 0; font-style: italic; color: #666;">Die hier aufgeführten Hinweise dienen ausschließlich der allgemeinen Information. Sie stellen keine Rechtsberatung dar und ersetzen nicht die Prüfung durch einen fachkundigen Rechtsberater oder die Konsultation der offiziellen nationalen Rechtsgrundlagen.</p>
+						<?php else: ?>
+							<p style="margin: 0 0 12px 0; font-weight: 600; color: #333;">Please note that the information provided about withdrawal right exceptions is based on the European Consumer Rights Directive 2011/83/EU. The European Union has set a standard that is implemented individually into national law by each member state.</p>
+							
+							<p style="margin: 0 0 8px 0; font-weight: 600; color: #333;">This means:</p>
+							<ul style="margin: 0 0 12px 20px; padding: 0;">
+								<li style="margin-bottom: 4px;">In Germany, Austria and other EU countries, there may be differences in wording, deadlines or details of withdrawal instructions.</li>
+								<li style="margin-bottom: 4px;">Which regulations apply in specific cases depends on the merchant's location and the respective national provisions.</li>
+							</ul>
+							
+							<p style="margin: 0 0 16px 0; font-style: italic; color: #666;">The information provided here is for general information purposes only. It does not constitute legal advice and does not replace examination by a qualified legal advisor or consultation of official national legal bases.</p>
+						<?php endif; ?>
+					</div>
+					
+					<!-- Country Selection Tabs -->
+					<div class="wr-country-tabs">
+						<div class="wr-tab-nav">
+							<button type="button" class="wr-tab-button active" data-country="de">
+								🇩🇪 <?php echo $is_german ? 'Deutschland' : 'Germany'; ?>
+							</button>
+							<button type="button" class="wr-tab-button" data-country="at">
+								🇦🇹 <?php echo $is_german ? 'Österreich' : 'Austria'; ?>
+							</button>
+						</div>
+					</div>
 				</div>
 				<div class="wr-card-body">
-					<div class="wr-form-group">
-						<label class="wr-form-label">
-							<?php echo $is_german ? 'Auto-Belehrung aktivieren' : esc_html__( 'Enable Auto Instructions', 'widerrufsrecht-button' ); ?>
-						</label>
-						<?php $this->render_checkbox_field( array( 'field' => 'enable_auto_withdrawal_instruction', 'label' => $is_german ? 'Widerrufsbelehrung automatisch nach Bestellabschluss versenden' : __( 'Automatically send withdrawal instructions after order completion', 'widerrufsrecht-button' ) ) ); ?>
-						<div class="wr-form-description">
-							<?php echo $is_german ? 'Sendet eine umfassende Widerrufsbelehrung inkl. Widerrufsformular an Kunden nach Bearbeitung/Abschluss ihrer Bestellung.' : 'This will send a comprehensive withdrawal instruction email including withdrawal form to customers after their order is processed/completed.'; ?>
-						</div>
-						<div class="wr-legal-notice wr-mt-2">
-							<h4><?php echo $is_german ? 'EU-Rechtsgrundlage' : 'EU Legal Basis'; ?></h4>
-							<p><?php echo $is_german ? 'Verpflichtung zur Information über Widerrufsrechte nach EU-Richtlinie 2023/2673 Artikel 12.' : 'Obligation to inform about withdrawal rights according to EU Directive 2023/2673 Article 12.'; ?>
-							<a href="http://data.europa.eu/eli/dir/2023/2673/oj" target="_blank" rel="noopener noreferrer">
-								<?php echo $is_german ? 'EU-Richtlinie 2023/2673' : 'EU Directive 2023/2673'; ?>
-							</a></p>
-						</div>
-					</div>
-					
 					<!-- Template Fields for Auto Withdrawal Instructions -->
-					<div class="wr-form-group">
-						<label class="wr-form-label" for="auto_withdrawal_subject">
-							<?php echo $is_german ? 'Betreff der Widerrufsbelehrung' : esc_html__( 'Withdrawal Instruction Subject', 'widerrufsrecht-button' ); ?>
-						</label>
-						<?php $this->render_auto_withdrawal_subject_field(); ?>
+					
+					<!-- Germany Templates -->
+					<div class="wr-country-content" data-country="de">
+						<h4 style="margin: 20px 0 15px 0; color: #333; border-bottom: 1px solid #ddd; padding-bottom: 8px;">
+							🇩🇪 <?php echo $is_german ? 'Deutsche Widerrufsbelehrung' : 'German Withdrawal Instructions'; ?>
+						</h4>
+						
+						<div class="wr-form-group">
+							<label class="wr-form-label" for="auto_withdrawal_subject_de">
+								<?php echo $is_german ? 'Betreff der Widerrufsbelehrung (Deutschland)' : 'Withdrawal Instruction Subject (Germany)'; ?>
+							</label>
+							<?php $this->render_auto_withdrawal_subject_field( '_de' ); ?>
+						</div>
+						
+						<div class="wr-form-group">
+							<label class="wr-form-label" for="auto_withdrawal_html_de">
+								<?php echo $is_german ? 'HTML-Vorlage der Widerrufsbelehrung (Deutschland)' : 'Withdrawal Instruction HTML Template (Germany)'; ?>
+							</label>
+							<?php $this->render_auto_withdrawal_html_field( '_de' ); ?>
+						</div>
+						
+						<div class="wr-form-group">
+							<label class="wr-form-label" for="auto_withdrawal_text_de">
+								<?php echo $is_german ? 'Text-Vorlage der Widerrufsbelehrung (Deutschland)' : 'Withdrawal Instruction Text Template (Germany)'; ?>
+							</label>
+							<?php $this->render_auto_withdrawal_text_field( '_de' ); ?>
+						</div>
 					</div>
 					
-					<div class="wr-form-group">
-						<label class="wr-form-label" for="auto_withdrawal_html">
-							<?php echo $is_german ? 'HTML-Vorlage der Widerrufsbelehrung' : esc_html__( 'Withdrawal Instruction HTML Template', 'widerrufsrecht-button' ); ?>
-						</label>
-						<?php $this->render_auto_withdrawal_html_field(); ?>
-					</div>
-					
-					<div class="wr-form-group">
-						<label class="wr-form-label" for="auto_withdrawal_text">
-							<?php echo $is_german ? 'Text-Vorlage der Widerrufsbelehrung' : esc_html__( 'Withdrawal Instruction Text Template', 'widerrufsrecht-button' ); ?>
-						</label>
-						<?php $this->render_auto_withdrawal_text_field(); ?>
+					<!-- Austria Templates -->
+					<div class="wr-country-content" data-country="at" style="display: none;">
+						<h4 style="margin: 20px 0 15px 0; color: #333; border-bottom: 1px solid #ddd; padding-bottom: 8px;">
+							🇦🇹 <?php echo $is_german ? 'Österreichische Widerrufsbelehrung' : 'Austrian Withdrawal Instructions'; ?>
+						</h4>
+						
+						<div class="wr-form-group">
+							<label class="wr-form-label" for="auto_withdrawal_subject_at">
+								<?php echo $is_german ? 'Betreff der Widerrufsbelehrung (Österreich)' : 'Withdrawal Instruction Subject (Austria)'; ?>
+							</label>
+							<?php $this->render_auto_withdrawal_subject_field( '_at' ); ?>
+						</div>
+						
+						<div class="wr-form-group">
+							<label class="wr-form-label" for="auto_withdrawal_html_at">
+								<?php echo $is_german ? 'HTML-Vorlage der Widerrufsbelehrung (Österreich)' : 'Withdrawal Instruction HTML Template (Austria)'; ?>
+							</label>
+							<?php $this->render_auto_withdrawal_html_field( '_at' ); ?>
+						</div>
+						
+						<div class="wr-form-group">
+							<label class="wr-form-label" for="auto_withdrawal_text_at">
+								<?php echo $is_german ? 'Text-Vorlage der Widerrufsbelehrung (Österreich)' : 'Withdrawal Instruction Text Template (Austria)'; ?>
+							</label>
+							<?php $this->render_auto_withdrawal_text_field( '_at' ); ?>
+						</div>
 					</div>
 				</div>
 			</div>
+			
+			<script type="text/javascript">
+			jQuery(document).ready(function($) {
+				// Country tab switching functionality
+				$('.wr-tab-button').on('click', function(e) {
+					e.preventDefault();
+					
+					var targetCountry = $(this).data('country');
+					
+					// Remove active class from all buttons
+					$('.wr-tab-button').removeClass('active');
+					
+					// Add active class to clicked button
+					$(this).addClass('active');
+					
+					// Hide all country content
+					$('.wr-country-content').hide();
+					
+					// Show target country content
+					$('.wr-country-content[data-country="' + targetCountry + '"]').show();
+				});
+			});
+			</script>
 			
 			<!-- Acknowledgement Emails Card -->
 			<div class="wr-card">
@@ -2468,387 +2362,185 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 	private function render_legacy_preview( array $options ): void {
 		$locale = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		$max_files = intval( $options['max_files'] ?? 3 );
-		$max_size_mb = intval( $options['max_file_size_mb'] ?? 5 );
 		?>
-		<div class="jet-woo-builder-product" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;">
-			<!-- Product Header (Simuliert) -->
-			<div class="product-header" style="text-align: center; margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
-				<h2 style="margin: 0; color: #2c3e50; font-size: 24px;">
-					<?php echo $is_german ? 'Printed Sporty Bermuda Shorts' : 'Printed Sporty Bermuda Shorts'; ?>
-				</h2>
-				<div class="product-price" style="margin: 10px 0; font-size: 20px; font-weight: 600; color: #e74c3c;">
-					$52.49
-				</div>
-				<div class="product-sku" style="font-size: 14px; color: #6c757d;">
-					<?php echo $is_german ? 'Art.-Nr.: BER-001' : 'SKU: BER-001'; ?>
-				</div>
-			</div>
+		<div class="withdrawal-form" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 800px; margin: 0 auto;">
 
-			<!-- Widerrufsformular -->
-			<div class="withdrawal-form-section" style="background: #fff; border: 1px solid #e3e8ee; border-radius: 8px; overflow: hidden;">
-				<div class="form-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; text-align: center;">
-					<h3 style="margin: 0; font-size: 18px;">
-						<?php echo $is_german ? '📋 Widerrufsformular' : '📋 Withdrawal Form'; ?>
-					</h3>
-					<p style="margin: 8px 0 0 0; opacity: 0.9; font-size: 14px;">
-						<?php echo $is_german ? 'Für diese Bestellung können Sie innerhalb von 14 Tagen widerrufen' : 'You can withdraw from this order within 14 days'; ?>
-					</p>
-				</div>
+			<h2><?php echo $is_german ? 'Widerruf einreichen' : 'Submit Withdrawal'; ?></h2>
+			
+			<form method="post" class="withdrawal-form-simple" style="background: #fff; border: 1px solid #ddd; border-radius: 8px; padding: 0; overflow: hidden;">
 
-				<div class="form-body" style="padding: 25px;">
-					<!-- Bestellreferenz -->
-					<div class="order-reference" style="background: #e8f4f8; border: 1px solid #bee5eb; border-radius: 6px; padding: 20px; margin-bottom: 25px;">
-						<h4 style="margin: 0 0 15px 0; color: #155724; font-size: 16px;">
-							📋 <?php echo $is_german ? 'Bestellreferenz' : 'Order Reference'; ?>
-						</h4>
-						<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; font-size: 14px;">
-							<div>
-								<strong><?php echo $is_german ? 'Bestellnummer:' : 'Order Number:'; ?></strong><br>
-								#12345
-							</div>
-							<div>
-								<strong><?php echo $is_german ? 'Bestelldatum:' : 'Order Date:'; ?></strong><br>
-								<?php echo date( 'd.m.Y' ); ?>
-							</div>
-						</div>
-					</div>
 
-					<!-- Kundendaten -->
-					<div class="form-section" style="margin-bottom: 25px;">
-						<h4 style="margin: 0 0 15px 0; color: #2c3e50; font-size: 16px;">
-							👤 <?php echo $is_german ? 'Ihre Daten' : 'Your Details'; ?>
-						</h4>
-						
-						<div style="margin-bottom: 20px;">
-							<label style="display: block; margin-bottom: 5px; font-weight: 600; color: #555;">
-								<?php echo $is_german ? 'Vollständiger Name' : 'Full Name'; ?> *
+				<!-- Persönliche Daten -->
+				<fieldset class="form-section" style="padding: 25px; border: none; border-bottom: 1px solid #eee;">
+					<legend style="font-weight: bold; color: #333; font-size: 16px; margin-bottom: 15px;"><?php echo $is_german ? 'Persönliche Daten' : 'Personal Data'; ?></legend>
+					
+					<div class="form-row" style="display: flex; gap: 20px; margin-bottom: 20px;">
+						<div class="form-field" style="flex: 1;">
+							<label style="display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; font-size: 12px; color: #666;">
+								<?php echo $is_german ? 'VOLLSTÄNDIGER NAME' : 'FULL NAME'; ?> <span style="color: #dc2626;">*</span>
 							</label>
-							<input type="text" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 16px; box-sizing: border-box;" 
+							<input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
 								   placeholder="Max Mustermann" value="Max Mustermann" disabled>
 						</div>
 						
-						<div style="margin-bottom: 20px;">
-							<label style="display: block; margin-bottom: 5px; font-weight: 600; color: #555;">
-								<?php echo $is_german ? 'E-Mail-Adresse' : 'Email Address'; ?> *
+						<div class="form-field" style="flex: 1;">
+							<label style="display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; font-size: 12px; color: #666;">
+								<?php echo $is_german ? 'E-MAIL-ADRESSE' : 'EMAIL ADDRESS'; ?> <span style="color: #dc2626;">*</span>
 							</label>
-							<input type="email" style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 16px; box-sizing: border-box;" 
-								   placeholder="max.mustermann@example.com" value="max.mustermann@example.com" disabled>
+							<input type="email" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
+								   placeholder="max@example.com" value="max.mustermann@example.com" disabled>
 						</div>
 					</div>
+				</fieldset>
 
-					<!-- Widerrufsgrund -->
-					<div class="form-section" style="margin-bottom: 25px;">
-						<h4 style="margin: 0 0 15px 0; color: #2c3e50; font-size: 16px;">
-							📝 <?php echo $is_german ? 'Widerrufsgrund (optional)' : 'Reason for Withdrawal (optional)'; ?>
-						</h4>
-						<textarea style="width: 100%; padding: 12px; border: 2px solid #ddd; border-radius: 6px; font-size: 16px; box-sizing: border-box; resize: vertical; height: 100px;" 
+				<!-- Adresse -->
+				<fieldset class="form-section" style="padding: 25px; border: none; border-bottom: 1px solid #eee;">
+					<legend style="font-weight: bold; color: #333; font-size: 16px; margin-bottom: 15px;"><?php echo $is_german ? 'Adresse' : 'Address'; ?></legend>
+					
+					<div class="form-row" style="display: flex; gap: 20px; margin-bottom: 20px;">
+						<div class="form-field" style="flex: 3;">
+							<label style="display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; font-size: 12px; color: #666;">
+								<?php echo $is_german ? 'STRASSE' : 'STREET'; ?> <span style="color: #dc2626;">*</span>
+							</label>
+							<input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
+								   placeholder="<?php echo $is_german ? 'Musterstraße' : 'Sample Street'; ?>" disabled>
+						</div>
+						
+						<div class="form-field" style="flex: 1;">
+							<label style="display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; font-size: 12px; color: #666;">
+								<?php echo $is_german ? 'HAUSNUMMER' : 'HOUSE NUMBER'; ?> <span style="color: #dc2626;">*</span>
+							</label>
+							<input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
+								   placeholder="123" disabled>
+						</div>
+					</div>
+					
+					<div class="form-row" style="display: flex; gap: 20px; margin-bottom: 20px;">
+						<div class="form-field" style="flex: 1;">
+							<label style="display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; font-size: 12px; color: #666;">
+								<?php echo $is_german ? 'PLZ' : 'POSTAL CODE'; ?> <span style="color: #dc2626;">*</span>
+							</label>
+							<input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
+								   placeholder="12345" disabled>
+						</div>
+						
+						<div class="form-field" style="flex: 2;">
+							<label style="display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; font-size: 12px; color: #666;">
+								<?php echo $is_german ? 'STADT' : 'CITY'; ?> <span style="color: #dc2626;">*</span>
+							</label>
+							<input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
+								   placeholder="<?php echo $is_german ? 'Musterstadt' : 'Sample City'; ?>" disabled>
+						</div>
+					</div>
+					
+					<div class="form-field">
+						<label style="display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; font-size: 12px; color: #666;">
+							<?php echo $is_german ? 'LAND' : 'COUNTRY'; ?> <span style="color: #dc2626;">*</span>
+						</label>
+						<select style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" disabled>
+							<option><?php echo $is_german ? 'Deutschland' : 'Germany'; ?></option>
+						</select>
+					</div>
+				</fieldset>
+
+				<!-- Bestellung -->
+				<fieldset class="form-section" style="padding: 25px; border: none; border-bottom: 1px solid #eee;">
+					<legend style="font-weight: bold; color: #333; font-size: 16px; margin-bottom: 15px;"><?php echo $is_german ? 'Bestellung' : 'Order'; ?></legend>
+					
+					<div class="form-field" style="margin-bottom: 20px;">
+						<label style="display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; font-size: 12px; color: #666;">
+							<?php echo $is_german ? 'Bestellnummer' : 'Order Number'; ?>
+						</label>
+						<input type="number" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
+							   placeholder="#12345" value="12345" disabled>
+					</div>
+					
+					<div class="form-field">
+						<label style="display: block; margin-bottom: 5px; font-weight: 600; text-transform: uppercase; font-size: 12px; color: #666;">
+							<?php echo $is_german ? 'Grund für Widerruf' : 'Reason for Withdrawal'; ?>
+						</label>
+						<textarea style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box; resize: vertical; height: 80px;" 
 								  placeholder="<?php echo $is_german ? 'Optional: Teilen Sie uns mit, warum Sie widerrufen möchten...' : 'Optional: Tell us why you want to withdraw...'; ?>" disabled></textarea>
-						<small style="display: block; margin-top: 5px; color: #6c757d; font-size: 12px;">
-							<?php echo $is_german ? 'Die Angabe ist freiwillig und beeinflusst Ihr Widerrufsrecht nicht' : 'This information is voluntary and does not affect your right of withdrawal'; ?>
+					</div>
+				</fieldset>
+
+				<?php if ( isset($options['max_files']) && intval($options['max_files']) > 0 ): ?>
+				<!-- Datei-Upload -->
+				<fieldset class="form-section" style="padding: 25px; border: none; border-bottom: 1px solid #eee;">
+					<legend style="font-weight: bold; color: #333; font-size: 16px; margin-bottom: 15px;"><?php echo $is_german ? 'Anhänge (optional)' : 'Attachments (optional)'; ?></legend>
+					<div style="border: 2px dashed #ccc; border-radius: 4px; padding: 20px; text-align: center; background: #f8f9fa;">
+						<p style="margin: 0; color: #6c757d; font-size: 14px;">
+							<?php echo $is_german ? 'Dateien per Drag & Drop hier ablegen oder klicken zum Auswählen' : 'Drag & Drop files here or click to select'; ?>
+						</p>
+						<small style="display: block; margin-top: 10px; color: #6c757d; font-size: 12px;">
+							<?php printf( 
+								$is_german ? 'Maximal %d Dateien, je maximal %d MB' : 'Maximum %d files, %d MB each',
+								intval($options['max_files']), 
+								intval($options['max_file_size_mb'] ?? 5)
+							); ?>
 						</small>
 					</div>
+				</fieldset>
+				<?php endif; ?>
 
-					<!-- Datei-Upload (falls aktiviert) -->
-					<?php if ( $max_files > 0 ): ?>
-					<div class="form-section" style="margin-bottom: 25px;">
-						<h4 style="margin: 0 0 15px 0; color: #2c3e50; font-size: 16px;">
-							📎 <?php echo $is_german ? 'Anhänge (optional)' : 'Attachments (optional)'; ?>
-						</h4>
-						<div id="file-upload-area" style="border: 2px dashed #ccc; border-radius: 6px; padding: 30px; text-align: center; background: #f8f9fa; cursor: pointer; transition: all 0.3s ease;" 
-							 onclick="document.getElementById('file-input').click()"
-							 ondragover="handleDragOver(event)" 
-							 ondragenter="handleDragEnter(event)"
-							 ondragleave="handleDragLeave(event)"
-							 ondrop="handleDrop(event)">
-							<input type="file" id="file-input" multiple style="display: none;" onchange="handleFileSelect(event)" accept="image/*,.pdf">
-							<div id="upload-icon" style="margin-bottom: 10px; opacity: 0.5;">
-								<img src="<?php echo WIDERRUFSRECHT_BUTTON_URL; ?>assets/images/folder-icon.svg" alt="Folder" width="48" height="48" style="display: block;">
-							</div>
-							<p id="upload-text" style="margin: 0; color: #6c757d; font-size: 14px;">
-								<?php echo $is_german ? 'Dateien per Drag & Drop hier ablegen oder klicken zum Auswählen' : 'Drag & Drop files here or click to select'; ?>
-							</p>
-							<small style="display: block; margin-top: 10px; color: #6c757d; font-size: 12px;">
-								<?php printf( 
-									$is_german ? 'Maximal %d Dateien, je maximal %d MB' : 'Maximum %d files, %d MB each',
-									$max_files, 
-									$max_size_mb 
-								); ?>
-							</small>
-						</div>
-						<div id="selected-files" style="margin-top: 15px;"></div>
+				<!-- Rechtliche Bestätigungen -->
+				<fieldset class="form-section" style="padding: 25px; border: none;">
+					<legend style="font-weight: bold; color: #333; font-size: 16px; margin-bottom: 15px;"><?php echo $is_german ? 'Bestätigungen' : 'Confirmations'; ?></legend>
+					
+					<div style="margin-bottom: 15px;">
+						<label style="display: flex; align-items: flex-start;">
+							<input type="checkbox" style="margin-right: 10px; margin-top: 2px;" disabled>
+							<span style="font-size: 14px; line-height: 1.5;">
+								<?php echo $is_german ? 
+									'Ich erkläre hiermit den Widerruf meiner Bestellung.' :
+									'I hereby declare the withdrawal of my order.'; ?>
+							</span>
+						</label>
 					</div>
-					<?php endif; ?>
+					
+					<div style="margin-bottom: 15px;">
+						<label style="display: flex; align-items: flex-start;">
+							<input type="checkbox" style="margin-right: 10px; margin-top: 2px;" disabled>
+							<span style="font-size: 14px; line-height: 1.5;">
+								<?php echo $is_german ? 
+									'Ich habe die Datenschutzbestimmungen zur Kenntnis genommen.' :
+									'I have taken note of the privacy policy.'; ?>
+							</span>
+						</label>
+					</div>
+				</fieldset>
 
-					<!-- Rechtliche Bestätigungen -->
-					<div class="form-section" style="margin-bottom: 25px; background: #fff5f5; border: 1px solid #fecaca; border-radius: 6px; padding: 20px;">
-						<h4 style="margin: 0 0 15px 0; color: #dc2626; font-size: 16px;">
-							⚖️ <?php echo $is_german ? 'Rechtliche Bestätigungen' : 'Legal Confirmations'; ?>
-						</h4>
-						
-						<div style="margin-bottom: 15px;">
-							<label style="display: flex; align-items: flex-start; cursor: pointer;" onclick="event.stopPropagation(); toggleCheckbox('checkbox1')">
-								<input type="checkbox" id="checkbox1" style="margin-right: 10px; margin-top: 2px; transform: scale(1.2);" onchange="updateSubmitButton()" onclick="event.stopPropagation();">
-								<span style="font-size: 14px; line-height: 1.5;" onclick="event.stopPropagation(); toggleCheckbox('checkbox1')">
-									<?php echo $is_german ? 
-										'Ich habe die rechtlichen Informationen zum Widerrufsrecht gelesen und verstanden. *' :
-										'I have read and understood the legal information about the right of withdrawal. *'; ?>
-								</span>
-							</label>
-						</div>
-						
-						<div style="margin-bottom: 15px;">
-							<label style="display: flex; align-items: flex-start; cursor: pointer;" onclick="event.stopPropagation(); toggleCheckbox('checkbox2')">
-								<input type="checkbox" id="checkbox2" style="margin-right: 10px; margin-top: 2px; transform: scale(1.2);" onchange="updateSubmitButton()" onclick="event.stopPropagation();">
-								<span style="font-size: 14px; line-height: 1.5;" onclick="event.stopPropagation(); toggleCheckbox('checkbox2')">
-									<?php echo $is_german ? 
-										'Mir sind die Folgen des Widerrufs bewusst: Ich muss die Ware auf eigene Kosten zurücksenden. *' :
-										'I am aware of the consequences: I must return the goods at my own expense. *'; ?>
-								</span>
-							</label>
-						</div>
-						
-						<div style="background: #fee2e2; border: 1px solid #fecaca; border-radius: 4px; padding: 15px; margin-top: 15px;">
-							<label style="display: flex; align-items: flex-start; cursor: pointer;" onclick="event.stopPropagation(); toggleCheckbox('checkbox3')">
-								<input type="checkbox" id="checkbox3" style="margin-right: 10px; margin-top: 2px; transform: scale(1.2);" onchange="updateSubmitButton()" onclick="event.stopPropagation();">
-								<span style="font-size: 14px; line-height: 1.5; font-weight: 600; color: #dc2626;" onclick="event.stopPropagation(); toggleCheckbox('checkbox3')">
-									<?php echo $is_german ? 
-										'Hiermit erkläre ich verbindlich den Widerruf vom Kaufvertrag. *' :
-										'I hereby bindingly declare the withdrawal from the purchase contract. *'; ?>
-								</span>
-							</label>
-						</div>
-					</div>
-
-					<!-- Submit Button -->
-					<div class="form-actions" style="text-align: center; padding-top: 20px; border-top: 1px solid #eee;">
-						<button id="submit-btn" style="background: #6c757d; color: white; border: none; padding: 15px 40px; border-radius: 6px; font-size: 18px; font-weight: 600; cursor: not-allowed; opacity: 0.7; transition: all 0.3s ease;" disabled onclick="handleSubmit()">
-							📤 <?php echo $is_german ? 'Widerruf verbindlich einreichen' : 'Submit withdrawal binding'; ?>
-						</button>
-						<div style="margin-top: 15px;">
-							<small style="color: #6c757d;">* <?php echo $is_german ? 'Pflichtfelder' : 'Required fields'; ?></small><br>
-							<small style="color: #6c757d; font-style: italic;">
-								🔒 <?php echo $is_german ? 'Daten werden verschlüsselt übertragen' : 'Data transmitted encrypted'; ?>
-							</small>
-						</div>
-					</div>
+				<!-- Submit Button -->
+				<div class="form-actions" style="padding: 25px; text-align: center; background: #f8f9fa;">
+					<button style="background: #333; color: white; border: none; padding: 12px 30px; border-radius: 4px; font-size: 16px; font-weight: 600; cursor: pointer;" disabled>
+						<?php echo $is_german ? 'Widerruf einreichen' : 'Submit Withdrawal'; ?>
+					</button>
 				</div>
-			</div>
+			</form>
 
-			<!-- Payment Methods (JET Woobuilder Style) -->
-			<div class="payment-methods" style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px; text-align: center;">
-				<div style="display: flex; justify-content: center; align-items: center; gap: 15px; flex-wrap: wrap;">
-					<img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCA0MCAyNCIgZmlsbD0ibm9uZSI+CjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9IiMwMDU0OTgiLz4KPHRleHQgeD0iMjAiIHk9IjE1IiBmaWxsPSJ3aGl0ZSIgZm9udC1zaXplPSI4IiBmb250LWZhbWlseT0iQXJpYWwiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlBheVBhbDwvdGV4dD4KPC9zdmc+" alt="PayPal" style="height: 24px;">
-					<img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCA0MCAyNCIgZmlsbD0ibm9uZSI+CjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9IiNlYjAwMWIiLz4KPHRleHQgeD0iMjAiIHk9IjE1IiBmaWxsPSJ3aGl0ZSIgZm9udC1zaXplPSI4IiBmb250LWZhbWlseT0iQXJpYWwiIHRleHQtYW5jaG9yPSJtaWRkbGUiPk1hc3RlcjwvdGV4dD4KPC9zdmc+" alt="MasterCard" style="height: 24px;">
-					<img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCA0MCAyNCIgZmlsbD0ibm9uZSI+CjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9IiMxYTFmNzEiLz4KPHRleHQgeD0iMjAiIHk9IjE1IiBmaWxsPSJ3aGl0ZSIgZm9udC1zaXplPSI4IiBmb250LWZhbWlseT0iQXJpYWwiIHRleHQtYW5jaG9yPSJtaWRkbGUiPlZpc2E8L3RleHQ+Cjwvc3ZnPg==" alt="Visa" style="height: 24px;">
-					<img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCA0MCAyNCIgZmlsbD0ibm9uZSI+CjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9IiNmZmY3ZTEiIHN0cm9rZT0iI2VlZSIvPgo8dGV4dCB4PSIyMCIgeT0iMTUiIGZpbGw9IiMzMzMiIGZvbnQtc2l6ZT0iNiIgZm9udC1mYW1pbHk9IkFyaWFsIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj5BbWF6b248L3RleHQ+Cjwvc3ZnPg==" alt="Amazon Pay" style="height: 24px;">
-					<img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCA0MCAyNCIgZmlsbD0ibm9uZSI+CjxyZWN0IHdpZHRoPSI0MCIgaGVpZ2h0PSIyNCIgcng9IjQiIGZpbGw9IiM4OTZmZmYiLz4KPHRleHQgeD0iMjAiIHk9IjE1IiBmaWxsPSJ3aGl0ZSIgZm9udC1zaXplPSI3IiBmb250LWZhbWlseT0iQXJpYWwiIHRleHQtYW5jaG9yPSJtaWRkbGUiPktDbGFybmE8L3RleHQ+Cjwvc3ZnPg==" alt="Klarna" style="height: 24px;">
-				</div>
-			</div>
 		</div>
 
 		<style>
-		.wr-preview-mockup * {
+		.withdrawal-form * {
 			box-sizing: border-box;
 		}
 		
-		.wr-preview-mockup input, 
-		.wr-preview-mockup textarea {
+		.withdrawal-form fieldset {
+			border: none;
+			margin: 0;
+			padding: 0;
+		}
+		
+		.withdrawal-form legend {
+			padding: 0;
+		}
+		
+		.withdrawal-form input, 
+		.withdrawal-form textarea,
+		.withdrawal-form select {
 			font-family: inherit;
 		}
-		
-		.wr-preview-mockup button:hover {
-			transform: none !important;
-			opacity: 0.7 !important;
-		}
-		
-		.file-item {
-			display: flex;
-			align-items: center;
-			justify-content: space-between;
-			background: #f0f8ff;
-			border: 1px solid #b6d7ff;
-			border-radius: 4px;
-			padding: 10px 15px;
-			margin-bottom: 8px;
-		}
-		
-		.file-item .file-info {
-			display: flex;
-			align-items: center;
-			gap: 10px;
-		}
-		
-		.file-item .file-size {
-			font-size: 12px;
-			color: #666;
-		}
-		
-		.file-item .remove-btn {
-			background: #dc3545;
-			color: white;
-			border: none;
-			border-radius: 3px;
-			padding: 4px 8px;
-			cursor: pointer;
-			font-size: 12px;
-		}
-		
-		.drag-over {
-			border-color: #007cba !important;
-			background-color: #e6f7ff !important;
-		}
 		</style>
-		
-		<script>
-		let selectedFiles = [];
-		const maxFiles = <?php echo $max_files; ?>;
-		const maxSizeMB = <?php echo $max_size_mb; ?>;
-		const isGerman = <?php echo json_encode($is_german); ?>;
-		
-		function toggleCheckbox(checkboxId) {
-			const checkbox = document.getElementById(checkboxId);
-			if (checkbox) {
-				checkbox.checked = !checkbox.checked;
-				// Trigger change event to ensure all event handlers fire
-				checkbox.dispatchEvent(new Event('change'));
-				updateSubmitButton();
-			}
-		}
-		
-		function updateSubmitButton() {
-			const checkbox1 = document.getElementById('checkbox1').checked;
-			const checkbox2 = document.getElementById('checkbox2').checked;
-			const checkbox3 = document.getElementById('checkbox3').checked;
-			const submitBtn = document.getElementById('submit-btn');
-			
-			if (checkbox1 && checkbox2 && checkbox3) {
-				submitBtn.disabled = false;
-				submitBtn.style.background = '#28a745';
-				submitBtn.style.cursor = 'pointer';
-				submitBtn.style.opacity = '1';
-			} else {
-				submitBtn.disabled = true;
-				submitBtn.style.background = '#6c757d';
-				submitBtn.style.cursor = 'not-allowed';
-				submitBtn.style.opacity = '0.7';
-			}
-		}
-		
-		function handleDragOver(e) {
-			e.preventDefault();
-			e.stopPropagation();
-		}
-		
-		function handleDragEnter(e) {
-			e.preventDefault();
-			e.stopPropagation();
-			document.getElementById('file-upload-area').classList.add('drag-over');
-		}
-		
-		function handleDragLeave(e) {
-			e.preventDefault();
-			e.stopPropagation();
-			if (!e.currentTarget.contains(e.relatedTarget)) {
-				document.getElementById('file-upload-area').classList.remove('drag-over');
-			}
-		}
-		
-		function handleDrop(e) {
-			e.preventDefault();
-			e.stopPropagation();
-			document.getElementById('file-upload-area').classList.remove('drag-over');
-			
-			const files = e.dataTransfer.files;
-			handleFiles(files);
-		}
-		
-		function handleFileSelect(e) {
-			const files = e.target.files;
-			handleFiles(files);
-		}
-		
-		function handleFiles(files) {
-			Array.from(files).forEach(file => {
-				if (selectedFiles.length >= maxFiles) {
-					alert(isGerman ? `Maximal ${maxFiles} Dateien erlaubt` : `Maximum ${maxFiles} files allowed`);
-					return;
-				}
-				
-				if (file.size > maxSizeMB * 1024 * 1024) {
-					alert(isGerman ? `Datei "${file.name}" ist zu groß (max. ${maxSizeMB} MB)` : `File "${file.name}" is too large (max. ${maxSizeMB} MB)`);
-					return;
-				}
-				
-				if (!selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
-					selectedFiles.push(file);
-					updateFileDisplay();
-				}
-			});
-		}
-		
-		function removeFile(index) {
-			selectedFiles.splice(index, 1);
-			updateFileDisplay();
-		}
-		
-		function updateFileDisplay() {
-			const container = document.getElementById('selected-files');
-			const uploadArea = document.getElementById('file-upload-area');
-			
-			if (selectedFiles.length === 0) {
-				container.innerHTML = '';
-				document.getElementById('upload-text').innerHTML = isGerman ? 
-					'Dateien per Drag & Drop hier ablegen oder klicken zum Auswählen' : 
-					'Drag & Drop files here or click to select';
-				return;
-			}
-			
-			document.getElementById('upload-text').innerHTML = isGerman ? 
-				`${selectedFiles.length} Datei(en) ausgewählt` : 
-				`${selectedFiles.length} file(s) selected`;
-			
-			let html = '<h5 style="margin-bottom: 10px; color: #2c3e50;">' + 
-					   (isGerman ? 'Ausgewählte Dateien:' : 'Selected files:') + '</h5>';
-			
-			selectedFiles.forEach((file, index) => {
-				const sizeKB = Math.round(file.size / 1024);
-				const fileIcon = getFileIcon(file.type);
-				
-				html += `
-					<div class="file-item">
-						<div class="file-info">
-							<span style="font-size: 16px;">${fileIcon}</span>
-							<div>
-								<div style="font-weight: 600;">${file.name}</div>
-								<div class="file-size">${sizeKB} KB</div>
-							</div>
-						</div>
-						<button class="remove-btn" onclick="removeFile(${index})">
-							${isGerman ? 'Entfernen' : 'Remove'}
-						</button>
-					</div>
-				`;
-			});
-			
-			container.innerHTML = html;
-		}
-		
-		function getFileIcon(mimeType) {
-			if (mimeType.startsWith('image/')) return '🖼️';
-			if (mimeType === 'application/pdf') return '📄';
-			return '📎';
-		}
-		
-		function handleSubmit() {
-			if (document.getElementById('submit-btn').disabled) return;
-			
-			alert(isGerman ? 
-				'🎉 Demo-Formular: Widerruf würde jetzt eingereicht werden!' : 
-				'🎉 Demo Form: Withdrawal would now be submitted!'
-			);
-		}
-		</script>
 		<?php
 	}
 
@@ -2960,6 +2652,11 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 				<button type="button" id="toggle-export-filters" class="button button-primary" style="background: #8e44ad; border-color: #8e44ad; font-size: 15px; padding: 12px 18px; min-height: 48px;">
 					<span class="dashicons dashicons-filter" style="margin-right: 8px; font-size: 18px;"></span>
 					<?php echo $is_german ? 'Export mit Filtern' : esc_html__( 'Export with Filters', 'widerrufsrecht-button' ); ?>
+				</button>
+				<!-- Reset Logs Button -->
+				<button type="button" id="reset-logs-btn" class="button" style="background: #dc3545; color: white; border: none; font-size: 15px; padding: 12px 18px; min-height: 48px;">
+					<span class="dashicons dashicons-trash" style="margin-right: 8px; font-size: 18px;"></span>
+					<?php echo $is_german ? 'Logs zurücksetzen' : esc_html__( 'Reset Logs', 'widerrufsrecht-button' ); ?>
 				</button>
 			</div>
 		</div>
@@ -3088,6 +2785,47 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 					if (toggleButton) {
 						const icon = '<span class="dashicons dashicons-filter" style="margin-right: 8px; font-size: 18px;"></span>';
 						toggleButton.innerHTML = icon + '<?php echo $is_german ? 'Export mit Filtern' : esc_js( __( 'Export with Filters', 'widerrufsrecht-button' ) ); ?>';
+					}
+				});
+			}
+			
+			// Reset Logs functionality
+			const resetLogsBtn = document.getElementById('reset-logs-btn');
+			if (resetLogsBtn) {
+				resetLogsBtn.addEventListener('click', function() {
+					if (confirm('<?php echo $is_german ? 'Sind Sie sicher, dass Sie alle Logs löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden.' : esc_js( __( 'Are you sure you want to delete all logs? This action cannot be undone.', 'widerrufsrecht-button' ) ); ?>')) {
+						// Create form data
+						const formData = new FormData();
+						formData.append('action', 'widerruf_reset_logs');
+						formData.append('_wpnonce', '<?php echo wp_create_nonce( 'widerruf_reset_logs' ); ?>');
+						
+						// Show loading state
+						resetLogsBtn.disabled = true;
+						const originalText = resetLogsBtn.innerHTML;
+						resetLogsBtn.innerHTML = '<span class="dashicons dashicons-update dashicons-spin" style="margin-right: 8px; font-size: 18px;"></span><?php echo $is_german ? 'Lösche...' : esc_js( __( 'Deleting...', 'widerrufsrecht-button' ) ); ?>';
+						
+						// Send AJAX request
+						fetch(ajaxurl, {
+							method: 'POST',
+							body: formData
+						})
+						.then(response => response.json())
+						.then(data => {
+							if (data.success) {
+								alert('<?php echo $is_german ? 'Logs wurden erfolgreich zurückgesetzt.' : esc_js( __( 'Logs have been successfully reset.', 'widerrufsrecht-button' ) ); ?>');
+								location.reload();
+							} else {
+								alert('<?php echo $is_german ? 'Fehler beim Zurücksetzen der Logs.' : esc_js( __( 'Error resetting logs.', 'widerrufsrecht-button' ) ); ?>');
+								resetLogsBtn.disabled = false;
+								resetLogsBtn.innerHTML = originalText;
+							}
+						})
+						.catch(error => {
+							console.error('Error:', error);
+							alert('<?php echo $is_german ? 'Ein Fehler ist aufgetreten.' : esc_js( __( 'An error occurred.', 'widerrufsrecht-button' ) ); ?>');
+							resetLogsBtn.disabled = false;
+							resetLogsBtn.innerHTML = originalText;
+						});
 					}
 				});
 			}
@@ -3311,7 +3049,7 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 
 			// Product category filter
 			if ( ! empty( $filters['channel'] ) ) {
-				$order_categories = $this->get_order_categories( $entry['order_id'] ?? '' );
+				$order_categories = $this->get_order_categories( (string) ( $entry['order_id'] ?? '' ) );
 				if ( ! in_array( $filters['channel'], $order_categories, true ) ) {
 					continue;
 				}
@@ -3341,7 +3079,7 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 		foreach ( $log as $entry ) {
 			$order_id = $entry['order_id'] ?? '';
 			if ( ! empty( $order_id ) ) {
-				$order_categories = $this->get_order_categories( $order_id );
+				$order_categories = $this->get_order_categories( (string) $order_id );
 				foreach ( $order_categories as $category ) {
 					if ( ! in_array( $category, $categories, true ) ) {
 						$categories[] = $category;
@@ -4048,58 +3786,65 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 	 * Get default withdrawal explanation (German)
 	 */
 	private function get_default_withdrawal_explanation_german(): string {
-		return 'Als Verbraucher haben Sie das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht der Beförderer ist, die Waren in Besitz genommen haben bzw. hat. Um Ihr Widerrufsrecht auszuüben, müssen Sie uns mittels einer eindeutigen Erklärung (z.B. ein mit der Post versandter Brief, Telefax oder E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren.';
+		return TemplateStrings::get_default_withdrawal_explanation_german();
 	}
 
 	/**
 	 * Get default withdrawal explanation (English)
 	 */
 	private function get_default_withdrawal_explanation_english(): string {
-		return 'You have the right to withdraw from this contract within fourteen days without giving any reason. The withdrawal period expires fourteen days from the day of the conclusion of the contract. To exercise your right of withdrawal, you must inform us of your decision to withdraw from this contract by means of a clear statement.';
+		return TemplateStrings::get_default_withdrawal_explanation_english();
 	}
 
 	/**
 	 * Get default deadline explanation (German)
 	 */
 	private function get_default_deadline_explanation_german(): string {
-		return 'Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden. Bei Widerruf werden bereits erbrachte Leistungen zurückerstattet.';
+		return TemplateStrings::get_default_deadline_explanation_german();
 	}
 
 	/**
 	 * Get default deadline explanation (English)
 	 */
 	private function get_default_deadline_explanation_english(): string {
-		return 'The withdrawal period begins on the day of the conclusion of the contract. You have 14 days to exercise your right of withdrawal. The withdrawal must be received by us within this period.';
+		return TemplateStrings::get_default_deadline_explanation_english();
 	}
 
 	/**
 	 * Get default process explanation (German)
 	 */
 	private function get_default_process_explanation_german(): string {
-		return 'Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist.';
+		return TemplateStrings::get_default_process_explanation_german();
 	}
 
 	/**
 	 * Get default process explanation (English)
 	 */
 	private function get_default_process_explanation_english(): string {
-		return 'After receiving your withdrawal, we will inform you about the processing. Payments already made will be refunded to you immediately, at the latest within fourteen days.';
+		return TemplateStrings::get_default_process_explanation_english();
 	}
 
 	/**
 	 * Render auto withdrawal instruction subject field
 	 */
-	public function render_auto_withdrawal_subject_field(): void {
+	public function render_auto_withdrawal_subject_field( string $suffix = '' ): void {
+		$field_key = 'auto_withdrawal_subject' . $suffix;
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['auto_withdrawal_subject'] ?? '';
+		$value = $options[$field_key] ?? '';
 		$locale = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		
 		if ( empty( $value ) ) {
-			$value = $is_german ? 'Wichtige Informationen zu Ihrem Widerrufsrecht - {site_name}' : 'Important Information About Your Withdrawal Rights - {site_name}';
+			if ( $suffix === '_at' ) {
+				// Austrian specific default
+				$value = $is_german ? 'Wichtige Informationen zu Ihrem Rücktrittsrecht - {site_name}' : 'Important Information About Your Withdrawal Rights - {site_name}';
+			} else {
+				// German default
+				$value = $is_german ? 'Wichtige Informationen zu Ihrem Widerrufsrecht - {site_name}' : 'Important Information About Your Withdrawal Rights - {site_name}';
+			}
 		}
 		?>
-		<input type="text" id="auto_withdrawal_subject" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[auto_withdrawal_subject]" 
+		<input type="text" id="<?php echo esc_attr( $field_key ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field_key ); ?>]" 
 			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
 		<p class="description">
 			<?php echo $is_german ? 
@@ -4112,17 +3857,24 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 	/**
 	 * Render auto withdrawal instruction HTML template field
 	 */
-	public function render_auto_withdrawal_html_field(): void {
+	public function render_auto_withdrawal_html_field( string $suffix = '' ): void {
+		$field_key = 'auto_withdrawal_html' . $suffix;
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['auto_withdrawal_html'] ?? '';
+		$value = $options[$field_key] ?? '';
 		$locale = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		
 		if ( empty( $value ) ) {
-			$value = $is_german ? $this->get_default_auto_withdrawal_html_german() : $this->get_default_auto_withdrawal_html_english();
+			if ( $suffix === '_at' ) {
+				// Austrian specific default template
+				$value = $is_german ? $this->get_default_auto_withdrawal_html_austrian() : $this->get_default_auto_withdrawal_html_english();
+			} else {
+				// German default template
+				$value = $is_german ? $this->get_default_auto_withdrawal_html_german() : $this->get_default_auto_withdrawal_html_english();
+			}
 		}
 		?>
-		<textarea id="auto_withdrawal_html" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[auto_withdrawal_html]" 
+		<textarea id="<?php echo esc_attr( $field_key ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field_key ); ?>]" 
 				  rows="15" class="large-text code"><?php echo esc_textarea( $value ); ?></textarea>
 		<p class="description">
 			<?php echo $is_german ? 
@@ -4135,17 +3887,24 @@ Available variables: {customer_name}, {order_number}, {withdrawal_deadline}, {wi
 	/**
 	 * Render auto withdrawal instruction text template field
 	 */
-	public function render_auto_withdrawal_text_field(): void {
+	public function render_auto_withdrawal_text_field( string $suffix = '' ): void {
+		$field_key = 'auto_withdrawal_text' . $suffix;
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['auto_withdrawal_text'] ?? '';
+		$value = $options[$field_key] ?? '';
 		$locale = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		
 		if ( empty( $value ) ) {
-			$value = $is_german ? $this->get_default_auto_withdrawal_text_german() : $this->get_default_auto_withdrawal_text_english();
+			if ( $suffix === '_at' ) {
+				// Austrian specific default template
+				$value = $is_german ? $this->get_default_auto_withdrawal_text_austrian() : $this->get_default_auto_withdrawal_text_english();
+			} else {
+				// German default template
+				$value = $is_german ? $this->get_default_auto_withdrawal_text_german() : $this->get_default_auto_withdrawal_text_english();
+			}
 		}
 		?>
-		<textarea id="auto_withdrawal_text" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[auto_withdrawal_text]" 
+		<textarea id="<?php echo esc_attr( $field_key ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field_key ); ?>]" 
 				  rows="15" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
 		<p class="description">
 			<?php echo $is_german ? 
@@ -4292,6 +4051,171 @@ This email was generated automatically.';
 	}
 
 	/**
+	 * Get default auto withdrawal HTML template (Austrian)
+	 */
+	private function get_default_auto_withdrawal_html_austrian(): string {
+		return '<div style="font-family: Arial, sans-serif;max-width: 600px;margin: 0 auto;background-color: #ffffff">
+    <div style="background-color: #f8f9fa;padding: 20px;border-bottom: 2px solid #0A7CFF">
+        <h1 style="margin: 0;color: #333;font-size: 24px">Rücktrittsbelehrung</h1>
+        <p style="margin: 5px 0 0;color: #666;font-size: 14px">Bestellung #{order_number}</p>
+    </div>
+
+    <div style="padding: 30px 20px">
+        <p style="font-size: 16px;line-height: 1.6;color: #333">Sehr geehrte/r {customer_name},</p>
+
+        <p style="font-size: 14px;line-height: 1.6;color: #333">
+            vielen Dank für Ihre Bestellung. Gemäß österreichischem Konsumentenschutzgesetz möchten wir Sie über Ihr Rücktrittsrecht informieren:
+        </p>
+
+        <div style="background-color: #f8f9fa;border-left: 4px solid #0A7CFF;padding: 20px;margin: 25px 0">
+            <h2 style="margin: 0 0 15px;color: #333;font-size: 18px">🔄 Ihr Rücktrittsrecht</h2>
+            <p style="margin: 0 0 10px;font-size: 14px;line-height: 1.6">
+                Sie haben das Recht, binnen <strong>14 Tagen</strong> ohne Angabe von Gründen von diesem Vertrag zurückzutreten.
+            </p>
+            <p style="margin: 0;font-size: 14px;line-height: 1.6">
+                Die Rücktrittsfrist beträgt 14 Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht Beförderer ist, die Waren in Besitz genommen haben bzw. hat.
+            </p>
+        </div>
+
+        <div style="background-color: #fff3cd;border: 1px solid #ffeaa7;border-radius: 8px;padding: 20px;margin: 25px 0">
+            <h3 style="margin: 0 0 15px;color: #856404;font-size: 16px">⏰ Ihre Rücktrittsfrist endet am</h3>
+            <p style="margin: 0;font-size: 18px;font-weight: bold;color: #856404">
+                {withdrawal_deadline}
+            </p>
+        </div>
+
+        <div style="background-color: #f8f9fa;border: 1px solid #dee2e6;border-radius: 8px;padding: 20px;margin: 25px 0">
+            <h3 style="margin: 0 0 15px;color: #333;font-size: 16px">📝 So können Sie zurücktreten</h3>
+            <p style="margin: 0 0 15px;font-size: 14px;line-height: 1.6">
+                Um Ihr Rücktrittsrecht auszuüben, müssen Sie uns mittels einer eindeutigen Erklärung über Ihren Entschluss, von diesem Vertrag zurückzutreten, informieren.
+            </p>
+            
+            <div style="background-color: #ffffff;border: 2px solid #0A7CFF;border-radius: 8px;padding: 15px;margin: 15px 0">
+                <h4 style="margin: 0 0 10px;color: #0A7CFF;font-size: 14px">🌐 Online-Rücktritt (empfohlen)</h4>
+                <p style="margin: 0 0 10px;font-size: 13px;line-height: 1.4">
+                    Nutzen Sie unser Online-Rücktrittsformular für eine schnelle und sichere Abwicklung:
+                </p>
+                <a href="{withdrawal_form_url}" style="background-color: #0A7CFF;color: #ffffff;text-decoration: none;padding: 10px 20px;border-radius: 5px;font-weight: bold;font-size: 14px">
+                    Zum Rücktrittsformular
+                </a>
+            </div>
+
+            <div style="margin: 15px 0">
+                <h4 style="margin: 0 0 10px;color: #333;font-size: 14px">📧 Per E-Mail</h4>
+                <p style="margin: 0;font-size: 13px;line-height: 1.4">
+                    E-Mail an: <a href="mailto:{contact_email}" style="color: #0A7CFF">{contact_email}</a>
+                </p>
+            </div>
+
+            <div style="margin: 15px 0">
+                <h4 style="margin: 0 0 10px;color: #333;font-size: 14px">📮 Per Post</h4>
+                <p style="margin: 0;font-size: 13px;line-height: 1.4">
+                    {return_address_formatted}
+                </p>
+            </div>
+        </div>
+
+        <div style="background-color: #e7f3ff;border: 1px solid #b3d9ff;border-radius: 8px;padding: 20px;margin: 25px 0">
+            <h3 style="margin: 0 0 15px;color: #004085;font-size: 16px">📦 Rücksendung der Waren</h3>
+            <p style="margin: 0 0 10px;font-size: 14px;line-height: 1.6">
+                Sie müssen die Waren unverzüglich und in jedem Fall spätestens binnen 14 Tagen ab dem Tag, an dem Sie uns über den Rücktritt informiert haben, an uns zurücksenden oder übergeben.
+            </p>
+            <p style="margin: 0;font-size: 13px;color: #666;line-height: 1.4">
+                <strong>Rücksendung an:</strong><br>
+                {return_address_formatted}
+            </p>
+        </div>
+
+        <div style="background-color: #f0f8f0;border: 1px solid #c3e6c3;border-radius: 8px;padding: 15px;margin: 25px 0">
+            <p style="margin: 0;font-size: 13px;color: #155724;line-height: 1.4">
+                💰 <strong>Kostenerstattung:</strong> Wir erstatten Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, spätestens binnen 14 Tagen ab Erhalt Ihrer Rücktrittserklärung.
+            </p>
+        </div>
+
+        <hr style="border: none;height: 1px;background-color: #dee2e6;margin: 30px 0">
+
+        <p style="font-size: 14px;line-height: 1.6;color: #333">
+            Bei Fragen zu Ihrem Rücktrittsrecht können Sie sich gerne an uns wenden:
+        </p>
+        
+        <div style="font-size: 13px;color: #666;line-height: 1.4">
+            <p style="margin: 5px 0"><strong>E-Mail:</strong> {contact_email}</p>
+            <p style="margin: 5px 0"><strong>Telefon:</strong> {contact_phone}</p>
+        </div>
+
+        <p style="font-size: 14px;line-height: 1.6;color: #333;margin-top: 20px">
+            Mit freundlichen Grüßen<br>
+            <strong>{site_name}</strong>
+        </p>
+    </div>
+
+    <div style="background-color: #f8f9fa;padding: 15px 20px;border-top: 1px solid #dee2e6">
+        <p style="font-size: 12px;color: #666;margin: 0;text-align: center">
+            Diese Rücktrittsbelehrung wurde gemäß österreichischem Konsumentenschutzgesetz automatisch generiert.
+        </p>
+    </div>
+</div>';
+	}
+
+	/**
+	 * Get default auto withdrawal text template (Austrian)
+	 */
+	private function get_default_auto_withdrawal_text_austrian(): string {
+		return 'RÜCKTRITTSBELEHRUNG
+Bestellung #{order_number}
+
+Sehr geehrte/r {customer_name},
+
+vielen Dank für Ihre Bestellung. Gemäß österreichischem Konsumentenschutzgesetz möchten wir Sie über Ihr Rücktrittsrecht informieren:
+
+=== IHR RÜCKTRITTSRECHT ===
+
+Sie haben das Recht, binnen 14 Tagen ohne Angabe von Gründen von diesem Vertrag zurückzutreten.
+
+Die Rücktrittsfrist beträgt 14 Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht Beförderer ist, die Waren in Besitz genommen haben bzw. hat.
+
+IHRE RÜCKTRITTSFRIST ENDET AM: {withdrawal_deadline}
+
+=== SO KÖNNEN SIE ZURÜCKTRETEN ===
+
+Um Ihr Rücktrittsrecht auszuüben, müssen Sie uns mittels einer eindeutigen Erklärung über Ihren Entschluss, von diesem Vertrag zurückzutreten, informieren.
+
+ONLINE-RÜCKTRITT (empfohlen):
+Nutzen Sie unser Online-Rücktrittsformular: {withdrawal_form_url}
+
+PER E-MAIL:
+E-Mail an: {contact_email}
+
+PER POST:
+{return_address_formatted}
+
+=== RÜCKSENDUNG DER WAREN ===
+
+Sie müssen die Waren unverzüglich und in jedem Fall spätestens binnen 14 Tagen ab dem Tag, an dem Sie uns über den Rücktritt informiert haben, an uns zurücksenden oder übergeben.
+
+Rücksendung an:
+{return_address_formatted}
+
+=== KOSTENERSTATTUNG ===
+
+Wir erstatten Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, spätestens binnen 14 Tagen ab Erhalt Ihrer Rücktrittserklärung.
+
+=== KONTAKT ===
+
+Bei Fragen zu Ihrem Rücktrittsrecht:
+E-Mail: {contact_email}
+Telefon: {contact_phone}
+
+Mit freundlichen Grüßen
+{site_name}
+
+---
+Diese Rücktrittsbelehrung wurde gemäß österreichischem Konsumentenschutzgesetz automatisch generiert.
+
+Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {withdrawal_form_url}, {contact_email}, {contact_phone}, {return_address_formatted}, {site_name}';
+	}
+
+	/**
 	 * Render exceptions tab
 	 */
 	private function render_exceptions_tab(): void {
@@ -4343,168 +4267,350 @@ This email was generated automatically.';
 		$locale = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
-		<div class="shortcodes-documentation">
-			<h2><?php esc_html_e( 'Available Shortcodes', 'widerrufsrecht-button' ); ?></h2>
+		<div class="wr-shortcodes-container">
+			<div class="wr-shortcodes-header">
+				<h2><?php esc_html_e( 'Verfügbare Shortcodes', 'widerrufsrecht-button' ); ?></h2>
+				<p><?php esc_html_e( 'Kopieren Sie die gewünschten Shortcodes und fügen Sie sie in Seiten, Beiträge oder Widgets ein.', 'widerrufsrecht-button' ); ?></p>
+			</div>
 			
-			<div class="shortcode-section">
-				<h3><?php esc_html_e( 'Withdrawal Form', 'widerrufsrecht-button' ); ?></h3>
-				<div class="shortcode-example">
-					<code>[withdrawal_form]</code>
-					<button type="button" class="button copy-shortcode" data-shortcode="[withdrawal_form]">
-						<?php esc_html_e( 'Copy', 'widerrufsrecht-button' ); ?>
-					</button>
-				</div>
-				<p><?php esc_html_e( 'Displays the complete withdrawal form with file upload functionality.', 'widerrufsrecht-button' ); ?></p>
-			</div>
-
-			<div class="shortcode-section">
-				<h3><?php esc_html_e( 'Withdrawal Button', 'widerrufsrecht-button' ); ?></h3>
-				<div class="shortcode-example">
-					<code>[withdrawal_button]</code> <?php esc_html_e( 'or', 'widerrufsrecht-button' ); ?> <code>[widerruf_button]</code>
-					<button type="button" class="button copy-shortcode" data-shortcode="[withdrawal_button]">
-						<?php esc_html_e( 'Copy', 'widerrufsrecht-button' ); ?>
-					</button>
-				</div>
-				<p><?php esc_html_e( 'Displays a button that links to the withdrawal form.', 'widerrufsrecht-button' ); ?></p>
-
-				<h4><?php esc_html_e( 'Parameters:', 'widerrufsrecht-button' ); ?></h4>
-				<ul>
-					<li><code>order_id="123"</code> - <?php esc_html_e( 'Order ID for pre-filled data', 'widerrufsrecht-button' ); ?></li>
-					<li><code>text="Button Text"</code> - <?php esc_html_e( 'Custom button text', 'widerrufsrecht-button' ); ?></li>
-					<li><code>class="custom-class"</code> - <?php esc_html_e( 'Additional CSS classes', 'widerrufsrecht-button' ); ?></li>
-					<li><code>style="color: red;"</code> - <?php esc_html_e( 'Inline CSS styles', 'widerrufsrecht-button' ); ?></li>
-				</ul>
-
-				<h4><?php esc_html_e( 'Examples:', 'widerrufsrecht-button' ); ?></h4>
-				<div class="shortcode-examples">
-					<div class="shortcode-example">
-						<code>[withdrawal_button order_id="123" text="<?php esc_attr_e( 'Withdraw Now', 'widerrufsrecht-button' ); ?>"]</code>
-						<button type="button" class="button copy-shortcode" data-shortcode='[withdrawal_button order_id="123" text="Withdraw Now"]'>
-							<?php esc_html_e( 'Copy', 'widerrufsrecht-button' ); ?>
-						</button>
+			<!-- Main Shortcodes Grid -->
+			<div class="wr-shortcodes-grid">
+				<div class="wr-shortcode-card">
+					<div class="wr-shortcode-header">
+						<h3><?php esc_html_e( 'Widerrufsformular', 'widerrufsrecht-button' ); ?></h3>
+						<span class="wr-shortcode-type"><?php esc_html_e( 'Formular', 'widerrufsrecht-button' ); ?></span>
 					</div>
-					
-					<div class="shortcode-example">
-						<code>[widerruf_button class="custom-btn" style="background: #e74c3c; color: white;"]</code>
-						<button type="button" class="button copy-shortcode" data-shortcode='[widerruf_button class="custom-btn" style="background: #e74c3c; color: white;"]'>
-							<?php esc_html_e( 'Copy', 'widerrufsrecht-button' ); ?>
-						</button>
+					<div class="wr-shortcode-content">
+						<div class="wr-shortcode-copy">
+							<code>[withdrawal_form]</code>
+							<button type="button" class="wr-copy-btn" data-shortcode="[withdrawal_form]">
+								<?php esc_html_e( 'Kopieren', 'widerrufsrecht-button' ); ?>
+							</button>
+						</div>
+						<p><?php esc_html_e( 'Zeigt das komplette Widerrufsformular mit Datei-Upload an.', 'widerrufsrecht-button' ); ?></p>
+					</div>
+				</div>
+
+				<div class="wr-shortcode-card">
+					<div class="wr-shortcode-header">
+						<h3><?php esc_html_e( 'Widerruf-Button', 'widerrufsrecht-button' ); ?></h3>
+						<span class="wr-shortcode-type"><?php esc_html_e( 'Button', 'widerrufsrecht-button' ); ?></span>
+					</div>
+					<div class="wr-shortcode-content">
+						<div class="wr-shortcode-copy">
+							<code>[withdrawal_button]</code>
+							<button type="button" class="wr-copy-btn" data-shortcode="[withdrawal_button]">
+								<?php esc_html_e( 'Kopieren', 'widerrufsrecht-button' ); ?>
+							</button>
+						</div>
+						<p><?php esc_html_e( 'Button-Link zum Widerrufsformular.', 'widerrufsrecht-button' ); ?></p>
+						<div class="wr-shortcode-params">
+							<span class="wr-param"><code>order_id="123"</code></span>
+							<span class="wr-param"><code>text="Button Text"</code></span>
+						</div>
 					</div>
 				</div>
 			</div>
 
-			<div class="shortcode-section">
-				<h3><?php echo $is_german ? 'Vor-Vertrags-Informationen (Art. 6 EU-VRRL)' : esc_html__( 'Pre-Contractual Information (Art. 6 EU Consumer Rights)', 'widerrufsrecht-button' ); ?></h3>
-				<div class="shortcode-example">
-					<code>[pre_contractual_info]</code>
-					<button type="button" class="button copy-shortcode" data-shortcode="[pre_contractual_info]">
-						<?php esc_html_e( 'Copy', 'widerrufsrecht-button' ); ?>
-					</button>
-				</div>
-				<p><?php echo $is_german ? 
-					'Zeigt die rechtlich erforderlichen Vor-Vertrags-Informationen gemäß Art. 6 EU-Verbraucherrechte-Richtlinie an.' : 
-					esc_html__( 'Displays the legally required pre-contractual information according to Art. 6 EU Consumer Rights Directive.', 'widerrufsrecht-button' ); ?></p>
-
-				<h4><?php echo $is_german ? 'Parameter:' : esc_html__( 'Parameters:', 'widerrufsrecht-button' ); ?></h4>
-				<ul>
-					<li><code>product_id="123"</code> - <?php echo $is_german ? 'Produkt-ID für spezifische Informationen' : esc_html__( 'Product ID for specific information', 'widerrufsrecht-button' ); ?></li>
-					<li><code>compact="true"</code> - <?php echo $is_german ? 'Kompakte Darstellung ohne zusätzliche Formatierung' : esc_html__( 'Compact display without additional formatting', 'widerrufsrecht-button' ); ?></li>
-				</ul>
-
-				<h4><?php echo $is_german ? 'Beispiele:' : esc_html__( 'Examples:', 'widerrufsrecht-button' ); ?></h4>
-				<div class="shortcode-examples">
-					<div class="shortcode-example">
-						<code>[pre_contractual_info product_id="123"]</code>
-						<button type="button" class="button copy-shortcode" data-shortcode='[pre_contractual_info product_id="123"]'>
-							<?php esc_html_e( 'Copy', 'widerrufsrecht-button' ); ?>
-						</button>
-					</div>
-					
-					<div class="shortcode-example">
-						<code>[pre_contractual_info compact="true"]</code>
-						<button type="button" class="button copy-shortcode" data-shortcode='[pre_contractual_info compact="true"]'>
-							<?php esc_html_e( 'Copy', 'widerrufsrecht-button' ); ?>
-						</button>
-					</div>
-				</div>
-
-				<div class="wr-legal-notice" style="margin-top: 15px; padding: 12px; background: #f0f8ff; border-left: 4px solid #0073aa;">
-					<h4 style="margin-top: 0; color: #0073aa;"><?php echo $is_german ? 'Rechtliche Grundlage' : 'Legal Basis'; ?></h4>
-					<p style="margin-bottom: 0;"><?php echo $is_german ? 
-						'Art. 6 der EU-Verbraucherrechte-Richtlinie 2011/83/EU verpflichtet Online-Händler zur Bereitstellung bestimmter Informationen vor Vertragsschluss.' : 
-						'Art. 6 of the EU Consumer Rights Directive 2011/83/EU requires online retailers to provide certain information before conclusion of contract.'; ?>
-						<br><a href="http://data.europa.eu/eli/dir/2011/83/oj" target="_blank" rel="noopener noreferrer"><?php echo $is_german ? 'EU-Verbraucherrechte-Richtlinie' : 'EU Consumer Rights Directive'; ?></a>
-					</p>
-				</div>
+			<!-- Premium Exclusion Shortcodes -->
+			<div class="wr-section-header">
+				<h3><?php esc_html_e( 'Widerrufsausnahme-Hinweise', 'widerrufsrecht-button' ); ?></h3>
+				<p><?php esc_html_e( 'Spezifische Hinweise für Produktgruppen ohne Widerrufsrecht (Art. 16 EU-Verbraucherrechte-RL).', 'widerrufsrecht-button' ); ?></p>
 			</div>
 
-			<div class="shortcode-usage">
-				<h3><?php esc_html_e( 'Usage Instructions', 'widerrufsrecht-button' ); ?></h3>
-				<ol>
-					<li><?php esc_html_e( 'Copy the desired shortcode using the copy buttons above', 'widerrufsrecht-button' ); ?></li>
-					<li><?php esc_html_e( 'Paste it into any post, page, or widget where you want the withdrawal functionality to appear', 'widerrufsrecht-button' ); ?></li>
-					<li><?php esc_html_e( 'Customize the parameters as needed for your specific use case', 'widerrufsrecht-button' ); ?></li>
-				</ol>
+			<!-- Premium Exclusion Shortcodes Grid -->
+			<div class="wr-exclusion-grid">
+				<?php
+				// Get exclusion types 
+				$exclusion_types = [
+					'widerruf_massanfertigungen' => ['title' => 'Maßanfertigungen', 'legal' => 'Art. 16 lit. c'],
+					'widerruf_verderbliche_waren' => ['title' => 'Verderbliche Waren', 'legal' => 'Art. 16 lit. d'],
+					'widerruf_hygieneartikel' => ['title' => 'Hygieneartikel', 'legal' => 'Art. 16 lit. e'],
+					'widerruf_versiegelte_medien' => ['title' => 'Audio/Video/Software', 'legal' => 'Art. 16 lit. i'],
+					'widerruf_digitale_inhalte' => ['title' => 'Digitale Inhalte', 'legal' => 'Art. 16 lit. m'],
+					'widerruf_dienstleistungen' => ['title' => 'Dienstleistungen', 'legal' => 'Art. 16 lit. a'],
+					'widerruf_presseprodukte' => ['title' => 'Presseprodukte', 'legal' => 'Art. 16 lit. j'],
+					'widerruf_termingebunden' => ['title' => 'Termingebunden', 'legal' => 'Art. 16 lit. l'],
+					'widerruf_vermischte_waren' => ['title' => 'Vermischte Waren', 'legal' => 'Art. 16 lit. f'],
+					'widerruf_versteigerungen' => ['title' => 'Versteigerungen', 'legal' => 'Art. 16 lit. k'],
+					'widerruf_notdienste' => ['title' => 'Notdienste', 'legal' => 'Art. 16 lit. h'],
+				];
+
+				foreach ( $exclusion_types as $shortcode => $data ) : ?>
+					<div class="wr-shortcode-card wr-exclusion-card">
+						<div class="wr-shortcode-header">
+							<h4><?php echo esc_html( $data['title'] ); ?></h4>
+							<span class="wr-legal-ref"><?php echo esc_html( $data['legal'] ); ?></span>
+						</div>
+						<div class="wr-shortcode-content">
+							<div class="wr-shortcode-copy">
+								<code>[<?php echo esc_html( $shortcode ); ?>]</code>
+								<button type="button" class="wr-copy-btn" data-shortcode="[<?php echo esc_attr( $shortcode ); ?>]">
+									<?php esc_html_e( 'Kopieren', 'widerrufsrecht-button' ); ?>
+								</button>
+							</div>
+						</div>
+					</div>
+				<?php endforeach; ?>
 			</div>
 		</div>
 
 		<style>
-			.shortcodes-documentation .shortcode-section {
-				margin: 30px 0;
-				padding: 20px;
-				background: #fff;
-				border: 1px solid #ddd;
-				border-radius: 4px;
+		.wr-shortcodes-container {
+			max-width: 1200px;
+			margin: 0;
+			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+		}
+
+		.wr-shortcodes-header {
+			margin-bottom: 32px;
+		}
+
+		.wr-shortcodes-header h2 {
+			font-size: 24px;
+			font-weight: 600;
+			color: #1a202c;
+			margin: 0 0 8px 0;
+		}
+
+		.wr-shortcodes-header p {
+			font-size: 16px;
+			color: #718096;
+			margin: 0;
+		}
+
+		.wr-shortcodes-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+			gap: 24px;
+			margin-bottom: 48px;
+		}
+
+		.wr-exclusion-grid {
+			display: grid;
+			grid-template-columns: repeat(2, 1fr);
+			gap: 16px;
+			margin-top: 24px;
+		}
+
+		.wr-shortcode-card {
+			background: #ffffff;
+			border: 1px solid #e2e8f0;
+			border-radius: 8px;
+			padding: 20px;
+			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+			transition: all 0.2s ease;
+		}
+
+		.wr-shortcode-card:hover {
+			border-color: #cbd5e0;
+			box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+		}
+
+		.wr-shortcode-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 16px;
+		}
+
+		.wr-shortcode-header h3 {
+			font-size: 18px;
+			font-weight: 600;
+			color: #2d3748;
+			margin: 0;
+		}
+
+		.wr-shortcode-header h4 {
+			font-size: 14px;
+			font-weight: 600;
+			color: #2d3748;
+			margin: 0;
+		}
+
+		.wr-shortcode-type {
+			background: #edf2f7;
+			color: #4a5568;
+			padding: 4px 8px;
+			border-radius: 4px;
+			font-size: 12px;
+			font-weight: 500;
+		}
+
+		.wr-legal-ref {
+			background: #F1EDFF;
+			color: #3C087E;
+			padding: 2px 6px;
+			border-radius: 4px;
+			font-size: 11px;
+			font-weight: 500;
+		}
+
+		.wr-shortcode-content p {
+			font-size: 14px;
+			color: #718096;
+			margin: 0 0 12px 0;
+			line-height: 1.5;
+		}
+
+		.wr-shortcode-copy {
+			display: flex;
+			align-items: center;
+			gap: 12px;
+			background: #f7fafc;
+			padding: 12px;
+			border-radius: 6px;
+			margin-bottom: 12px;
+		}
+
+		.wr-shortcode-copy code {
+			flex: 1;
+			background: #edf2f7;
+			color: #2d3748;
+			padding: 8px 12px;
+			border-radius: 4px;
+			font-family: 'SF Mono', Monaco, 'Cascadia Code', monospace;
+			font-size: 13px;
+			font-weight: 500;
+		}
+
+		.wr-copy-btn {
+			background: #3C087E;
+			color: white;
+			border: none;
+			padding: 8px 16px;
+			border-radius: 4px;
+			cursor: pointer;
+			font-size: 13px;
+			font-weight: 500;
+			transition: background 0.2s ease;
+		}
+
+		.wr-copy-btn:hover {
+			background: #2A065A;
+		}
+
+		.wr-copy-btn.copied {
+			background: #48bb78 !important;
+		}
+
+		.wr-shortcode-params {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 8px;
+		}
+
+		.wr-param {
+			background: #f7fafc;
+			border: 1px solid #e2e8f0;
+			padding: 4px 8px;
+			border-radius: 4px;
+			font-size: 12px;
+		}
+
+		.wr-section-header {
+			margin: 48px 0 24px 0;
+		}
+
+		.wr-section-header h3 {
+			font-size: 20px;
+			font-weight: 600;
+			color: #2d3748;
+			margin: 0 0 8px 0;
+		}
+
+		.wr-section-header p {
+			font-size: 14px;
+			color: #718096;
+			margin: 0;
+		}
+
+		.wr-exclusion-card {
+			padding: 16px;
+		}
+
+		.wr-exclusion-card .wr-shortcode-content {
+			margin-top: 0;
+		}
+
+		.wr-exclusion-card .wr-shortcode-copy {
+			margin-bottom: 0;
+		}
+
+		@media (max-width: 768px) {
+			.wr-shortcodes-grid {
+				grid-template-columns: 1fr;
 			}
 			
-			.shortcode-example {
-				display: flex;
-				align-items: center;
-				gap: 10px;
-				margin: 10px 0;
-				padding: 10px;
-				background: #f8f9fa;
-				border-radius: 3px;
+			.wr-exclusion-grid {
+				grid-template-columns: 1fr;
 			}
 			
-			.shortcode-example code {
-				flex: 1;
-				padding: 5px 10px;
-				background: #e9ecef;
-				border-radius: 3px;
-				font-family: 'Courier New', monospace;
+			.wr-shortcode-copy {
+				flex-direction: column;
+				align-items: stretch;
 			}
-			
-			.shortcode-examples .shortcode-example {
-				margin: 15px 0;
-			}
-			
-			.shortcode-usage ol li {
-				margin: 10px 0;
-			}
+		}
 		</style>
 
 		<script>
-			document.addEventListener('DOMContentLoaded', function() {
-				const copyButtons = document.querySelectorAll('.copy-shortcode');
-				copyButtons.forEach(button => {
-					button.addEventListener('click', function() {
-						const shortcode = this.getAttribute('data-shortcode');
+		document.addEventListener('DOMContentLoaded', function() {
+			// Handle both button classes for compatibility
+			const copyButtons = document.querySelectorAll('.wr-copy-btn, .copy-shortcode');
+			copyButtons.forEach(button => {
+				button.addEventListener('click', function(e) {
+					e.preventDefault();
+					const shortcode = this.getAttribute('data-shortcode');
+					
+					// Fallback for browsers without clipboard API
+					if (navigator.clipboard && navigator.clipboard.writeText) {
 						navigator.clipboard.writeText(shortcode).then(() => {
 							const originalText = this.textContent;
-							this.textContent = '<?php esc_html_e( 'Copied!', 'widerrufsrecht-button' ); ?>';
-							this.style.background = '#46b450';
-							this.style.color = 'white';
+							this.textContent = 'Kopiert!';
+							this.classList.add('copied');
 							
 							setTimeout(() => {
 								this.textContent = originalText;
-								this.style.background = '';
-								this.style.color = '';
+								this.classList.remove('copied');
 							}, 2000);
+						}).catch(function(err) {
+							// Fallback copy method
+							fallbackCopyToClipboard(shortcode, button);
 						});
-					});
+					} else {
+						// Fallback for older browsers
+						fallbackCopyToClipboard(shortcode, this);
+					}
 				});
 			});
+			
+			// Fallback copy function for older browsers
+			function fallbackCopyToClipboard(text, button) {
+				const textArea = document.createElement("textarea");
+				textArea.value = text;
+				textArea.style.position = "fixed";
+				textArea.style.left = "-999999px";
+				document.body.appendChild(textArea);
+				textArea.focus();
+				textArea.select();
+				
+				try {
+					document.execCommand('copy');
+					const originalText = button.textContent;
+					button.textContent = 'Kopiert!';
+					button.classList.add('copied');
+					
+					setTimeout(() => {
+						button.textContent = originalText;
+						button.classList.remove('copied');
+					}, 2000);
+				} catch (err) {
+					console.error('Fallback: Konnte nicht kopieren', err);
+				}
+				
+				document.body.removeChild(textArea);
+			}
+		});
 		</script>
 		<?php
 	}
@@ -4889,6 +4995,92 @@ This email was generated automatically.';
 	}
 
 	/**
+	 * Render success behavior section description
+	 */
+	public function render_success_description(): void {
+		?>
+		<p><?php esc_html_e( 'Konfigurieren Sie, was nach dem erfolgreichen Absenden des Widerrufsformulars passiert.', 'widerrufsrecht-button' ); ?></p>
+		<?php
+	}
+
+	/**
+	 * Render radio field for success behavior
+	 */
+	public function render_radio_field( array $args ): void {
+		$field = $args['field'] ?? '';
+		$options_data = $args['options'] ?? array();
+		$label = $args['label'] ?? '';
+		
+		if ( empty( $field ) || empty( $options_data ) ) {
+			return;
+		}
+
+		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$current_value = $options[ $field ] ?? '';
+		
+		foreach ( $options_data as $value => $label_text ) {
+			?>
+			<label style="display: block; margin-bottom: 10px;">
+				<input type="radio" 
+					name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field ); ?>]" 
+					value="<?php echo esc_attr( $value ); ?>" 
+					<?php checked( $current_value, $value ); ?> />
+				<?php echo esc_html( $label_text ); ?>
+			</label>
+			<?php
+		}
+	}
+
+	/**
+	 * Render textarea field
+	 */
+	public function render_textarea_field( array $args ): void {
+		$field = $args['field'] ?? '';
+		$placeholder = $args['placeholder'] ?? '';
+		$rows = $args['rows'] ?? 4;
+		$class = $args['class'] ?? 'large-text';
+		
+		if ( empty( $field ) ) {
+			return;
+		}
+
+		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value = $options[ $field ] ?? '';
+		?>
+		<textarea id="<?php echo esc_attr( $field ); ?>" 
+			name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field ); ?>]" 
+			rows="<?php echo esc_attr( $rows ); ?>"
+			placeholder="<?php echo esc_attr( $placeholder ); ?>"
+			class="<?php echo esc_attr( $class ); ?>"><?php echo esc_textarea( $value ); ?></textarea>
+		<?php
+	}
+
+	/**
+	 * Render page dropdown field
+	 */
+	public function render_page_dropdown( array $args ): void {
+		$field = $args['field'] ?? '';
+		
+		if ( empty( $field ) ) {
+			return;
+		}
+
+		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$selected_page_id = $options[ $field ] ?? 0;
+		$pages = get_pages( array( 'post_status' => 'publish' ) );
+		?>
+		<select name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field ); ?>]" class="wr-form-select">
+			<option value="0"><?php esc_html_e( '— Seite auswählen —', 'widerrufsrecht-button' ); ?></option>
+			<?php foreach ( $pages as $page ) : ?>
+				<option value="<?php echo esc_attr( $page->ID ); ?>" <?php selected( $selected_page_id, $page->ID ); ?>>
+					<?php echo esc_html( $page->post_title ); ?>
+				</option>
+			<?php endforeach; ?>
+		</select>
+		<?php
+	}
+
+	/**
 	 * Render withdrawal analytics overview
 	 */
 	private function render_withdrawal_analytics( array $logs ): void {
@@ -5137,6 +5329,32 @@ This email was generated automatically.';
 			'current_month_amount' => $current_month_amount,
 			'current_month_amount_formatted' => function_exists( 'wc_price' ) ? strip_tags( wc_price( $current_month_amount ) ) : '€' . number_format( $current_month_amount, 2 ),
 		);
+	}
+
+	/**
+	 * AJAX handler for resetting logs
+	 */
+	public function ajax_reset_logs(): void {
+		// Check nonce
+		if ( ! isset( $_POST['_wpnonce'] ) || ! wp_verify_nonce( $_POST['_wpnonce'], 'widerruf_reset_logs' ) ) {
+			wp_send_json_error( 'Invalid nonce' );
+		}
+
+		// Check user capabilities
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			wp_send_json_error( 'Insufficient permissions' );
+		}
+
+		// Reset the logs option
+		$result = update_option( 'widerrufsrecht_button_log', array() );
+
+		if ( $result ) {
+			wp_send_json_success( array( 
+				'message' => __( 'Logs have been successfully reset.', 'widerrufsrecht-button' ) 
+			) );
+		} else {
+			wp_send_json_error( 'Failed to reset logs' );
+		}
 	}
 
 }

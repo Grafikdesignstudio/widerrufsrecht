@@ -1,0 +1,52 @@
+RÜCKTRITTSBELEHRUNG
+Bestellung #{order_number}
+
+Sehr geehrte/r {customer_name},
+
+vielen Dank für Ihre Bestellung. Gemäß österreichischem Konsumentenschutzgesetz möchten wir Sie über Ihr Rücktrittsrecht informieren:
+
+=== IHR RÜCKTRITTSRECHT ===
+
+Sie haben das Recht, binnen 14 Tagen ohne Angabe von Gründen von diesem Vertrag zurückzutreten.
+
+Die Rücktrittsfrist beträgt 14 Tage ab dem Tag, an dem Sie oder ein von Ihnen benannter Dritter, der nicht Beförderer ist, die Waren in Besitz genommen haben bzw. hat.
+
+IHRE RÜCKTRITTSFRIST ENDET AM: {withdrawal_deadline}
+
+=== SO KÖNNEN SIE ZURÜCKTRETEN ===
+
+Um Ihr Rücktrittsrecht auszuüben, müssen Sie uns mittels einer eindeutigen Erklärung über Ihren Entschluss, von diesem Vertrag zurückzutreten, informieren.
+
+ONLINE-RÜCKTRITT (empfohlen):
+Nutzen Sie unser Online-Rücktrittsformular: {withdrawal_form_url}
+
+PER E-MAIL:
+E-Mail an: {contact_email}
+
+PER POST:
+{return_address_formatted}
+
+=== RÜCKSENDUNG DER WAREN ===
+
+Sie müssen die Waren unverzüglich und in jedem Fall spätestens binnen 14 Tagen ab dem Tag, an dem Sie uns über den Rücktritt informiert haben, an uns zurücksenden oder übergeben.
+
+Rücksendung an:
+{return_address_formatted}
+
+=== KOSTENERSTATTUNG ===
+
+Wir erstatten Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, spätestens binnen 14 Tagen ab Erhalt Ihrer Rücktrittserklärung.
+
+=== KONTAKT ===
+
+Bei Fragen zu Ihrem Rücktrittsrecht:
+E-Mail: {contact_email}
+Telefon: {contact_phone}
+
+Mit freundlichen Grüßen
+{site_name}
+
+---
+Diese Rücktrittsbelehrung wurde gemäß österreichischem Konsumentenschutzgesetz automatisch generiert.
+
+Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {withdrawal_form_url}, {contact_email}, {contact_phone}, {return_address_formatted}, {site_name}

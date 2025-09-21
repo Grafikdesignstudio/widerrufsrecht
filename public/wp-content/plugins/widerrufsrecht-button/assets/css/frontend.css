@@ -21,7 +21,7 @@
 }
 
 .widerrufsrecht-button {
-	background-color: #0073aa;
+	background-color: #333;
 	border: none;
 	border-radius: 3px;
 	color: #fff;
@@ -37,7 +37,7 @@
 }
 
 .widerrufsrecht-button:hover {
-	background-color: #005a87;
+	background-color: #555;
 	color: #fff;
 }
 
@@ -111,8 +111,8 @@
 .widerrufsrecht-form input[type="text"]:focus,
 .widerrufsrecht-form input[type="email"]:focus,
 .widerrufsrecht-form textarea:focus {
-	border-color: #0073aa;
-	box-shadow: 0 0 0 1px #0073aa;
+	border-color: #333;
+	box-shadow: 0 0 0 1px #333;
 	outline: none;
 }
 
@@ -121,7 +121,7 @@
 }
 
 .widerrufsrecht-form button[type="submit"] {
-	background-color: #0073aa;
+	background-color: #333;
 	border: none;
 	border-radius: 3px;
 	color: #fff;
@@ -134,7 +134,7 @@
 }
 
 .widerrufsrecht-form button[type="submit"]:hover {
-	background-color: #005a87;
+	background-color: #555;
 }
 
 .widerrufsrecht-form button[type="submit"]:disabled {

@@ -37,7 +37,9 @@ class Webhooks {
 		$webhook_secret = $options['webhook_secret'] ?? '';
 
 		if ( empty( $webhook_secret ) ) {
-			error_log( 'Widerrufsrecht Webhook: No webhook secret configured' );
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'Widerrufsrecht Webhook: No webhook secret configured' );
+			}
 			return false;
 		}
 
@@ -45,7 +47,9 @@ class Webhooks {
 		$expected_signature = 'sha256=' . hash_hmac( 'sha256', $body, $webhook_secret );
 
 		if ( ! hash_equals( $expected_signature, $signature ) ) {
-			error_log( 'Widerrufsrecht Webhook: Invalid signature' );
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'Widerrufsrecht Webhook: Invalid signature' );
+			}
 			return false;
 		}
 
@@ -89,7 +93,9 @@ class Webhooks {
 		$expiry = $license_data['expiry'] ?? '';
 
 		if ( empty( $license_key ) ) {
-			error_log( 'Widerrufsrecht Webhook: No license key in webhook data' );
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( 'Widerrufsrecht Webhook: No license key in webhook data' );
+			}
 			return;
 		}
 
@@ -97,7 +103,9 @@ class Webhooks {
 		$orders = $this->find_orders_with_license( $license_key );
 
 		if ( empty( $orders ) ) {
-			error_log( "Widerrufsrecht Webhook: No orders found for license key {$license_key}" );
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( "Widerrufsrecht Webhook: No orders found for license key {$license_key}" );
+			}
 			return;
 		}
 
@@ -111,7 +119,9 @@ class Webhooks {
 				break;
 
 			default:
-				error_log( "Widerrufsrecht Webhook: Unknown event type: {$event}" );
+				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+					error_log( "Widerrufsrecht Webhook: Unknown event type: {$event}" );
+				}
 		}
 	}
 

@@ -139,7 +139,6 @@ class ThemeCompat {
 		
 		/* Button-Reset */
 		.widerrufsrecht-button {
-			background: #e74c3c !important;
 			color: white !important;
 			text-decoration: none !important;
 			border: none !important;
@@ -147,13 +146,6 @@ class ThemeCompat {
 			box-shadow: none !important;
 			text-shadow: none !important;
 			font-weight: 600 !important;
-		}
-		
-		.widerrufsrecht-button:hover,
-		.widerrufsrecht-button:focus {
-			background: #c0392b !important;
-			color: white !important;
-			text-decoration: none !important;
 		}
 		';
 	}
@@ -205,9 +197,6 @@ class ThemeCompat {
 					
 				case 'oceanwp':
 					$css .= '
-					.oceanwp-theme .widerrufsrecht-button {
-						background-color: #e74c3c !important;
-					}
 					#main .widerrufsrecht-form-container {
 						margin: 20px 0 !important;
 					}
@@ -216,10 +205,6 @@ class ThemeCompat {
 					
 				case 'storefront':
 					$css .= '
-					.storefront .widerrufsrecht-button {
-						background-color: #e74c3c !important;
-						border-color: #e74c3c !important;
-					}
 					.storefront .widerrufsrecht-form input.input-text {
 						padding: 12px !important;
 					}
@@ -353,11 +338,6 @@ class ThemeCompat {
 			',
 			'storefront.css' => '
 /* Storefront Theme Compatibility */
-.storefront .widerrufsrecht-button {
-	background-color: #e74c3c !important;
-	border: 2px solid #e74c3c !important;
-}
-
 .storefront .widerrufsrecht-form {
 	border: 1px solid #d3ced2 !important;
 	padding: 1.618em !important;

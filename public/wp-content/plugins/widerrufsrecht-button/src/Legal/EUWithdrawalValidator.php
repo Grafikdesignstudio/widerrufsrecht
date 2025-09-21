@@ -61,8 +61,12 @@ class EUWithdrawalValidator {
      * Validiert Pflichtfelder nach EU-Recht
      */
     private static function validate_mandatory_fields( array $data, array $result ): array {
+        // Support both field name variants for compatibility
+        $consumer_name = $data['customer_name'] ?? $data['consumer_name'] ?? '';
+        $consumer_email = $data['customer_email'] ?? $data['consumer_email'] ?? '';
+        
         // Name des Verbrauchers (Identifikation erforderlich)
-        if ( empty( $data['consumer_name'] ) ) {
+        if ( empty( $consumer_name ) ) {
             $result['errors'][] = array(
                 'field' => 'consumer_name',
                 'code' => 'missing_consumer_name',
@@ -73,7 +77,7 @@ class EUWithdrawalValidator {
         }
 
         // E-Mail-Adresse (für Bestätigung erforderlich)
-        if ( empty( $data['consumer_email'] ) ) {
+        if ( empty( $consumer_email ) ) {
             $result['errors'][] = array(
                 'field' => 'consumer_email',
                 'code' => 'missing_consumer_email',
@@ -81,7 +85,7 @@ class EUWithdrawalValidator {
                 'eu_reference' => 'Art. 11 Abs. 2 EU-Verbraucherrechte-RL 2011/83/EU'
             );
             $result['valid'] = false;
-        } elseif ( ! is_email( $data['consumer_email'] ) ) {
+        } elseif ( ! is_email( $consumer_email ) ) {
             $result['errors'][] = array(
                 'field' => 'consumer_email',
                 'code' => 'invalid_email_format',
@@ -369,7 +373,8 @@ class EUWithdrawalValidator {
             return $result;
         }
 
-        $consumer_email = $data['consumer_email'] ?? '';
+        // Support both field name variants
+        $consumer_email = $data['customer_email'] ?? $data['consumer_email'] ?? '';
         $order_email = $order->get_billing_email();
 
         // Prüfe E-Mail-Übereinstimmung
@@ -383,8 +388,8 @@ class EUWithdrawalValidator {
             $result['valid'] = false;
         }
 
-        // Zusätzliche Identitätsprüfungen
-        $consumer_name = $data['consumer_name'] ?? '';
+        // Zusätzliche Identitätsprüfungen - Support both field name variants  
+        $consumer_name = $data['customer_name'] ?? $data['consumer_name'] ?? '';
         $order_name = trim( $order->get_billing_first_name() . ' ' . $order->get_billing_last_name() );
 
         if ( ! empty( $consumer_name ) && ! empty( $order_name ) ) {

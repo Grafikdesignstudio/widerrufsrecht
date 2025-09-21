@@ -88,8 +88,11 @@ class EnhancedWithdrawalInstruction {
             $days_remaining 
         );
 
-        // E-Mail-Inhalt generieren
-        $message = $this->generate_comprehensive_email_content( $order, $customer_name, $withdrawal_deadline, $days_remaining );
+        // Bestimme das Land für die Vorlage
+        $country_code = $this->determine_country_for_template( $order );
+        
+        // E-Mail-Inhalt generieren mit länderspezifischer Vorlage
+        $message = $this->generate_country_specific_email_content( $order, $customer_name, $withdrawal_deadline, $days_remaining, $country_code );
 
         // HTML-E-Mail senden
         add_filter( 'wp_mail_content_type', array( $this, 'set_html_content_type' ) );
@@ -430,5 +433,106 @@ class EnhancedWithdrawalInstruction {
         remove_filter( 'wp_mail_content_type', array( $this, 'set_html_content_type' ) );
 
         $order->add_order_note( 'Widerrufs-Erinnerung versendet (3 Tage vor Ablauf)' );
+    }
+
+    /**
+     * Bestimme das Land für die Template-Auswahl
+     * Priorität: 1. Shop-Grundeinstellung (maßgeblich für geltendes Recht), 2. Kunden-Rechnungsland (nur informativ)
+     */
+    private function determine_country_for_template( \WC_Order $order ): string {
+        // Shop-Grundeinstellung (Pflichtfeld in WooCommerce)
+        // Standort des Händlers = maßgeblich für das geltende Recht
+        $shop_country = get_option( 'woocommerce_default_country', '' );
+        
+        // Format: "DE:BY" oder "AT" - wir brauchen nur den Ländercode
+        $country_code = explode( ':', $shop_country )[0];
+        return strtolower( $country_code );
+    }
+
+    /**
+     * Länderspezifischen E-Mail-Inhalt generieren
+     */
+    private function generate_country_specific_email_content( \WC_Order $order, string $customer_name, \DateTime $withdrawal_deadline, int $days_remaining, string $country_code ): string {
+        $options = get_option( 'widerrufsrecht_button_options', array() );
+        
+        // Bestimme die Template-Felder basierend auf dem Land
+        $suffix = $this->get_template_suffix_for_country( $country_code );
+        
+        // Lade HTML-Template
+        $html_template = $options["auto_withdrawal_html{$suffix}"] ?? '';
+        
+        // Fallback auf deutsches Template wenn länderspezifisches nicht existiert
+        if ( empty( $html_template ) ) {
+            $html_template = $options['auto_withdrawal_html_de'] ?? $options['auto_withdrawal_html'] ?? '';
+        }
+        
+        // Wenn immer noch leer, verwende Standard-Template
+        if ( empty( $html_template ) ) {
+            $html_template = $this->get_default_template_for_country( $country_code );
+        }
+        
+        // Template-Variablen ersetzen
+        $variables = array(
+            '{customer_name}' => $customer_name,
+            '{order_number}' => $order->get_order_number(),
+            '{order_id}' => $order->get_id(),
+            '{withdrawal_deadline}' => $withdrawal_deadline->format( 'd.m.Y' ),
+            '{withdrawal_form_url}' => $this->get_withdrawal_form_url( $order ),
+            '{return_address_formatted}' => $this->get_return_address_formatted(),
+            '{contact_email}' => $options['contact_email'] ?? get_option( 'admin_email' ),
+            '{contact_phone}' => $options['contact_phone'] ?? '',
+            '{site_name}' => get_option( 'blogname' ),
+            '{site_url}' => home_url(),
+        );
+        
+        return str_replace( array_keys( $variables ), array_values( $variables ), $html_template );
+    }
+
+    /**
+     * Template-Suffix basierend auf Land bestimmen
+     */
+    private function get_template_suffix_for_country( string $country_code ): string {
+        switch ( $country_code ) {
+            case 'at':
+                return '_at';  // Österreich
+            case 'de':
+            default:
+                return '_de';  // Deutschland (Standard)
+        }
+    }
+
+    /**
+     * Standard-Template für Land abrufen (Fallback)
+     */
+    private function get_default_template_for_country( string $country_code ): string {
+        if ( $country_code === 'at' ) {
+            // Österreichisches Standard-Template (Rücktrittsrecht)
+            return '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                <h1 style="color: #3C087E;">Rücktrittsbelehrung</h1>
+                <p>Sehr geehrte/r {customer_name},</p>
+                <p>hiermit informieren wir Sie gemäß österreichischem Konsumentenschutzgesetz über Ihr Rücktrittsrecht bei Ihrer Bestellung #{order_number}.</p>
+                <h2>Rücktrittsrecht</h2>
+                <p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen von diesem Vertrag zurückzutreten.</p>
+                <p>Die Rücktrittsfrist beträgt vierzehn Tage ab dem Tag der Warenübergabe.</p>
+                <p><strong>Ihre Rücktrittsfrist endet am: {withdrawal_deadline}</strong></p>
+                <p><a href="{withdrawal_form_url}" style="background: #3C087E; color: white; padding: 10px 20px; text-decoration: none;">Jetzt online zurücktreten</a></p>
+                <p>Rücksendung an:<br>{return_address_formatted}</p>
+                <p>Mit freundlichen Grüßen<br>{site_name}</p>
+            </div>';
+        } else {
+            // Deutsches Standard-Template (Widerrufsrecht)
+            return '<div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+                <h1 style="color: #3C087E;">Widerrufsbelehrung</h1>
+                <p>Sehr geehrte/r {customer_name},</p>
+                <p>hiermit informieren wir Sie gemäß EU-Richtlinie 2023/2673 Artikel 12 über Ihr Widerrufsrecht bei Ihrer Bestellung #{order_number}.</p>
+                <h2>Widerrufsrecht</h2>
+                <p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.</p>
+                <p>Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag der Warenübergabe.</p>
+                <p><strong>Ihre Widerrufsfrist endet am: {withdrawal_deadline}</strong></p>
+                <p><a href="{withdrawal_form_url}" style="background: #3C087E; color: white; padding: 10px 20px; text-decoration: none;">Jetzt online widerrufen</a></p>
+                <p>Rücksendung an:<br>{return_address_formatted}</p>
+                <p>Mit freundlichen Grüßen<br>{site_name}</p>
+            </div>';
+        }
     }
 }

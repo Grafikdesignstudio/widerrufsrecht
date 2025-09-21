@@ -128,6 +128,10 @@ class LegalIntegration {
 	 * Handle withdrawal form submissions
 	 */
 	public function handle_form_submission(): void {
+		// TEMPORÄR DEAKTIVIERT - Backup in LegalIntegration.php.backup
+		// Um zu reaktivieren: Entferne die return-Anweisung
+		return;
+		
 		if ( ! isset( $_POST['submit_withdrawal_form'] ) || ! isset( $_POST['action'] ) ) {
 			return;
 		}
@@ -375,15 +379,15 @@ Mit freundlichen Grüßen
 		ob_start();
 		
 		// CSS for better styling
-		echo '<div class="withdrawal-privacy-info" style="margin: 20px 0; padding: 15px; background: #f8f9fa; border-left: 4px solid #0073aa; border-radius: 4px;">';
+		echo '<div class="withdrawal-privacy-info" style="margin: 15px 0; padding: 12px; background: #f8f9fa; border-radius: 4px;">';
 		
 		if ( $is_german ) {
-			echo "<{$heading_tag} style='margin-top: 0; color: #0073aa;'>Widerrufsverwaltung - Datenverarbeitung</{$heading_tag}>";
+			echo "<{$heading_tag} style='margin-top: 0; color: #333;'>Widerrufsverwaltung - Datenverarbeitung</{$heading_tag}>";
 			
 			if ( $atts['style'] === 'compact' ) {
 				echo '<p>Bei der Nutzung unserer Online-Widerrufsfunktion verarbeiten wir Ihre personenbezogenen Daten zur rechtmäßigen Abwicklung Ihres Widerrufs gemäß EU-Verbraucherrechte-Richtlinie.</p>';
 			} else {
-				echo '<p>Unser Widerrufssystem verarbeitet folgende personenbezogenen Daten, wenn Sie einen Widerruf über unser Online-System einreichen:</p>';
+				echo '<p>Unser Widerrufssystem verarbeitet zur rechtmäßigen Abwicklung: Kontaktdaten, Bestell-ID, Widerrufsgrund (optional), IP-Adresse/Zeitstempel und Dateien (falls hochgeladen).</p>';
 				
 				if ( $atts['style'] === 'list' ) {
 					echo '<ul style="margin: 10px 0; padding-left: 20px;">';
@@ -404,15 +408,14 @@ Mit freundlichen Grüßen
 					echo '</ul>';
 				}
 				
-				echo '<p><strong>Zweck der Verarbeitung:</strong> Rechtmäßige Abwicklung Ihres Widerrufs gemäß §§ 312g ff. BGB und Art. 6-16 der EU-Verbraucherrechte-Richtlinie 2011/83/EU.</p>';
-				echo '<p><strong>Datenspeicherung:</strong> Die Daten werden in unserer WordPress-Datenbank gespeichert und gemäß unseren Aufbewahrungsrichtlinien und gesetzlichen Anforderungen aufbewahrt.</p>';
+				echo '<p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b+c DSGVO. Speicherung in WordPress-Datenbank gemäß gesetzlichen Aufbewahrungsfristen.</p>';
 			}
 			
 			if ( $atts['include_legal_basis'] === 'true' ) {
 				echo '<p style="font-size: 0.9em; color: #666; margin-top: 15px;"><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) und Art. 6 Abs. 1 lit. c DSGVO (rechtliche Verpflichtung zur Widerrufsabwicklung).</p>';
 			}
 		} else {
-			echo "<{$heading_tag} style='margin-top: 0; color: #0073aa;'>Withdrawal Management - Data Processing</{$heading_tag}>";
+			echo "<{$heading_tag} style='margin-top: 0; color: #333;'>Withdrawal Management - Data Processing</{$heading_tag}>";
 			
 			if ( $atts['style'] === 'compact' ) {
 				echo '<p>When using our online withdrawal function, we process your personal data for the lawful processing of your withdrawal in accordance with the EU Consumer Rights Directive.</p>';

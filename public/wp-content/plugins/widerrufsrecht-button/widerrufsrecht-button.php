@@ -24,6 +24,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Start output buffering to prevent header issues - aggressive approach
+ob_start();
+
+// Suppress all header warnings globally to prevent theme conflicts
+add_action( 'init', function() {
+	// Custom error handler that suppresses header warnings
+	set_error_handler( function( $errno, $errstr ) {
+		if ( $errno === E_WARNING && strpos( $errstr, 'Cannot modify header information' ) !== false ) {
+			return true; // Suppress the warning
+		}
+		return false; // Let other errors be handled normally
+	} );
+}, 1 );
+
 define( 'WIDERRUFSRECHT_BUTTON_VERSION', '1.0.3' );
 define( 'WIDERRUFSRECHT_BUTTON_FILE', __FILE__ );
 define( 'WIDERRUFSRECHT_BUTTON_PATH', plugin_dir_path( __FILE__ ) );
@@ -46,15 +60,35 @@ add_action( 'init', function() {
 }, 5 );
 
 add_action(
-	'plugins_loaded',
+	'init', // Changed from plugins_loaded to init
 	function () {
 		load_plugin_textdomain( 'widerrufsrecht-button', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 
 		$plugin = new Plugin();
 		$plugin->init();
-	}
+	},
+	20 // Load after WordPress core is fully loaded
 );
 
 register_activation_hook( __FILE__, array( Plugin::class, 'activate' ) );
 register_deactivation_hook( __FILE__, array( Plugin::class, 'deactivate' ) );
 
+// Flush output buffer at the end - multiple points
+add_action( 'wp_loaded', function() {
+	if ( ob_get_level() > 0 ) {
+		ob_end_flush();
+	}
+}, 999 );
+
+// Additional buffer flush points
+add_action( 'send_headers', function() {
+	if ( ob_get_level() > 0 ) {
+		ob_end_flush();
+	}
+}, 1 );
+
+add_action( 'wp_head', function() {
+	if ( ob_get_level() > 0 ) {
+		ob_end_flush();
+	}
+}, 1 );

@@ -1,0 +1,693 @@
+# Copyright (C) 2024 DKT
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Widerrufsrecht Button 1.0.0\n"
+"Report-Msgid-Bugs-To: https://widerrufsrecht.eu\n"
+"Last-Translator: DKT <info@dkt.de>\n"
+"Language-Team: German <de@li.org>\n"
+"Language: de_DE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2024-12-12T22:00:00+00:00\n"
+"PO-Revision-Date: 2024-12-12T22:30:00+00:00\n"
+"X-Generator: Claude Code\n"
+"X-Domain: widerrufsrecht-button\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Plugin Name of the plugin
+msgid "Widerrufsrecht Button"
+msgstr "Widerrufsrecht Button"
+
+#. Plugin URI of the plugin
+msgid "https://widerrufsrecht.eu"
+msgstr "https://widerrufsrecht.eu"
+
+#. Description of the plugin
+msgid "Adds a withdrawal button for WooCommerce orders with REST API and logging capabilities."
+msgstr "Fügt einen Widerrufsbutton für WooCommerce Bestellungen mit REST API und Protokollierung hinzu."
+
+#. Author of the plugin
+msgid "DKT"
+msgstr "DKT"
+
+#. Author URI of the plugin
+msgid "https://dkt.de"
+msgstr "https://dkt.de"
+
+#: src/Frontend/OnlineWithdrawal.php:62
+msgid "Are you sure you want to withdraw from this contract?"
+msgstr "Sind Sie sicher, dass Sie von diesem Vertrag zurücktreten möchten?"
+
+#: src/Frontend/OnlineWithdrawal.php:76
+msgid "Invalid data"
+msgstr "Ungültige Daten"
+
+#: src/Frontend/OnlineWithdrawal.php:81
+msgid "Order not found"
+msgstr "Bestellung nicht gefunden"
+
+#: src/Frontend/OnlineWithdrawal.php:86
+msgid "Withdrawal period expired"
+msgstr "Widerrufsfrist abgelaufen"
+
+#: src/Frontend/OnlineWithdrawal.php:91
+msgid "Order cannot be withdrawn"
+msgstr "Bestellung kann nicht widerrufen werden"
+
+#: src/Frontend/OnlineWithdrawal.php:99
+msgid "Withdrawal successful"
+msgstr "Widerruf erfolgreich"
+
+#: src/Frontend/OnlineWithdrawal.php:142
+msgid "Order"
+msgstr "Bestellung"
+
+#: src/Frontend/OnlineWithdrawal.php:143
+msgid "Date"
+msgstr "Datum"
+
+#: src/Frontend/OnlineWithdrawal.php:144
+msgid "Status"
+msgstr "Status"
+
+#: src/Frontend/OnlineWithdrawal.php:145
+msgid "Total"
+msgstr "Gesamt"
+
+#: src/Frontend/OnlineWithdrawal.php:146
+msgid "Actions"
+msgstr "Aktionen"
+
+#: src/Frontend/OnlineWithdrawal.php:175
+msgid "View"
+msgstr "Ansehen"
+
+#: src/Frontend/OnlineWithdrawal.php:181
+msgid "Withdraw"
+msgstr "Widerrufen"
+
+#: src/Frontend/OnlineWithdrawal.php:187
+msgid "Withdrawn"
+msgstr "Widerrufen"
+
+#: src/Frontend/OnlineWithdrawal.php:193
+msgid "Expired"
+msgstr "Abgelaufen"
+
+#: src/Frontend/OnlineWithdrawal.php:199
+msgid "Excluded"
+msgstr "Ausgeschlossen"
+
+#: src/Frontend/OnlineWithdrawal.php:205
+msgid "Download PDF"
+msgstr "PDF herunterladen"
+
+#: src/Frontend/OnlineWithdrawal.php:253
+msgid "Your withdrawal request has been processed successfully."
+msgstr "Ihr Widerrufsantrag wurde erfolgreich bearbeitet."
+
+#: src/Frontend/OnlineWithdrawal.php:254
+msgid "You will receive a confirmation email shortly."
+msgstr "Sie erhalten in Kürze eine Bestätigungs-E-Mail."
+
+#: src/Frontend/OnlineWithdrawal.php:266
+msgid "Customer Name"
+msgstr "Kundenname"
+
+#: src/Frontend/OnlineWithdrawal.php:272
+msgid "Email Address"
+msgstr "E-Mail-Adresse"
+
+#: src/Frontend/OnlineWithdrawal.php:278
+msgid "Phone Number (optional)"
+msgstr "Telefonnummer (optional)"
+
+#: src/Frontend/OnlineWithdrawal.php:284
+msgid "Customer Address"
+msgstr "Kundenadresse"
+
+#: src/Frontend/OnlineWithdrawal.php:291
+msgid "Reason for Withdrawal (optional)"
+msgstr "Grund für Widerruf (optional)"
+
+#: src/Frontend/OnlineWithdrawal.php:296
+msgid "Upload Documents (optional)"
+msgstr "Dokumente hochladen (optional)"
+
+#: src/Frontend/OnlineWithdrawal.php:297
+msgid "Click to select files or drag and drop"
+msgstr "Klicken Sie zum Auswählen oder ziehen Sie Dateien hierher"
+
+#: src/Frontend/OnlineWithdrawal.php:303
+msgid "Submit Withdrawal"
+msgstr "Widerruf einreichen"
+
+#: src/Frontend/OnlineWithdrawal.php:359
+msgid "Order ID"
+msgstr "Bestellnummer"
+
+#: src/Frontend/OnlineWithdrawal.php:367
+msgid "Order Date"
+msgstr "Bestelldatum"
+
+#: src/Frontend/OnlineWithdrawal.php:374
+msgid "Order Total"
+msgstr "Bestellsumme"
+
+#: src/Frontend/OnlineWithdrawal.php:381
+msgid "Withdrawal Deadline"
+msgstr "Widerrufsfrist"
+
+#: src/Frontend/OnlineWithdrawal.php:392 src/Frontend/OnlineWithdrawal.php:398 src/Admin/SettingsPage.php:236
+msgid "days"
+msgstr "Tage"
+
+#: src/Frontend/OnlineWithdrawal.php:392
+msgid "remaining"
+msgstr "verbleibend"
+
+#: src/Frontend/OnlineWithdrawal.php:398
+msgid "expired"
+msgstr "abgelaufen"
+
+#: src/Frontend/OnlineWithdrawal.php:406
+msgid "Order Items"
+msgstr "Bestellte Artikel"
+
+#: src/Admin/SettingsPage.php:42
+msgid "Widerrufsrecht Settings"
+msgstr "Widerrufsrecht Einstellungen"
+
+#: src/Admin/SettingsPage.php:43
+msgid "Widerrufsrecht"
+msgstr "Widerrufsrecht"
+
+#: src/Admin/SettingsPage.php:53
+msgid "General"
+msgstr "Allgemein"
+
+#: src/Admin/SettingsPage.php:54
+msgid "Email"
+msgstr "E-Mail"
+
+#: src/Admin/SettingsPage.php:55
+msgid "Placements"
+msgstr "Platzierungen"
+
+#: src/Admin/SettingsPage.php:56
+msgid "Exceptions"
+msgstr "Ausnahmen"
+
+#: src/Admin/SettingsPage.php:57
+msgid "License"
+msgstr "Lizenz"
+
+#: src/Admin/SettingsPage.php:101
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: src/Admin/SettingsPage.php:102
+msgid "saved."
+msgstr "gespeichert."
+
+#: src/Admin/SettingsPage.php:173
+msgid "License Key"
+msgstr "Lizenz-Schlüssel"
+
+#: src/Admin/SettingsPage.php:179
+msgid "Enter your license key"
+msgstr "Geben Sie Ihren Lizenz-Schlüssel ein"
+
+#: src/Admin/SettingsPage.php:184
+msgid "Activate License"
+msgstr "Lizenz aktivieren"
+
+#: src/Admin/SettingsPage.php:197
+msgid "Return Address"
+msgstr "Rücksendeadresse"
+
+#: src/Admin/SettingsPage.php:203
+msgid "Enter the complete return address for withdrawal forms"
+msgstr "Geben Sie die vollständige Rücksendeadresse für Widerrufsformulare ein"
+
+#: src/Admin/SettingsPage.php:208
+msgid "Contact Email"
+msgstr "Kontakt E-Mail"
+
+#: src/Admin/SettingsPage.php:214
+msgid "Enter email for withdrawal notifications"
+msgstr "Geben Sie die E-Mail für Widerrufs-Benachrichtigungen ein"
+
+#: src/Admin/SettingsPage.php:219
+msgid "Contact Phone"
+msgstr "Kontakt Telefon"
+
+#: src/Admin/SettingsPage.php:225
+msgid "Enter phone number for customer support"
+msgstr "Geben Sie die Telefonnummer für Kundensupport ein"
+
+#: src/Admin/SettingsPage.php:230
+msgid "Withdrawal Period"
+msgstr "Widerrufsfrist"
+
+#: src/Admin/SettingsPage.php:237
+msgid "Number of days customers have to withdraw (default: 14)"
+msgstr "Anzahl der Tage für den Kundenwiderruf (Standard: 14)"
+
+#: src/Admin/SettingsPage.php:242
+msgid "Button Text"
+msgstr "Button Text"
+
+#: src/Admin/SettingsPage.php:248
+msgid "Text displayed on the withdrawal button"
+msgstr "Text, der auf dem Widerrufsbutton angezeigt wird"
+
+#: src/Admin/SettingsPage.php:253
+msgid "Enable Email Notifications"
+msgstr "E-Mail-Benachrichtigungen aktivieren"
+
+#: src/Admin/SettingsPage.php:259
+msgid "Send email notifications when withdrawals are submitted"
+msgstr "E-Mail-Benachrichtigungen senden, wenn Widerrufe eingereicht werden"
+
+#: src/Admin/SettingsPage.php:264
+msgid "Enable Logging"
+msgstr "Protokollierung aktivieren"
+
+#: src/Admin/SettingsPage.php:270
+msgid "Log all withdrawal activities for audit purposes"
+msgstr "Alle Widerrufsaktivitäten für Prüfzwecke protokollieren"
+
+#: src/Admin/SettingsPage.php:281
+msgid "Email Subject"
+msgstr "E-Mail Betreff"
+
+#: src/Admin/SettingsPage.php:287
+msgid "Subject line for withdrawal confirmation emails"
+msgstr "Betreffzeile für Widerrufs-Bestätigungs-E-Mails"
+
+#: src/Admin/SettingsPage.php:292
+msgid "Email Template"
+msgstr "E-Mail Vorlage"
+
+#: src/Admin/SettingsPage.php:298
+msgid "Email template for withdrawal confirmations. Use {{order_id}}, {{customer_name}}, {{order_date}} as placeholders."
+msgstr "E-Mail-Vorlage für Widerrufs-Bestätigungen. Verwenden Sie {{order_id}}, {{customer_name}}, {{order_date}} als Platzhalter."
+
+#: src/Admin/SettingsPage.php:309
+msgid "Show on Order List"
+msgstr "In Bestellliste anzeigen"
+
+#: src/Admin/SettingsPage.php:315
+msgid "Show withdrawal button on WooCommerce order list"
+msgstr "Widerrufsbutton in WooCommerce Bestellliste anzeigen"
+
+#: src/Admin/SettingsPage.php:320
+msgid "Show on Order Details"
+msgstr "In Bestelldetails anzeigen"
+
+#: src/Admin/SettingsPage.php:326
+msgid "Show withdrawal button on order details page"
+msgstr "Widerrufsbutton auf Bestelldetails-Seite anzeigen"
+
+#: src/Admin/SettingsPage.php:331
+msgid "Show on My Account"
+msgstr "In Mein Konto anzeigen"
+
+#: src/Admin/SettingsPage.php:337
+msgid "Show withdrawal button in My Account section"
+msgstr "Widerrufsbutton im Mein Konto Bereich anzeigen"
+
+#: src/Admin/SettingsPage.php:342
+msgid "Show on Checkout"
+msgstr "Im Checkout anzeigen"
+
+#: src/Admin/SettingsPage.php:348
+msgid "Show withdrawal information during checkout"
+msgstr "Widerrufsinformationen während des Checkouts anzeigen"
+
+#: src/Admin/SettingsPage.php:353
+msgid "Show on Product Pages"
+msgstr "Auf Produktseiten anzeigen"
+
+#: src/Admin/SettingsPage.php:359
+msgid "Show withdrawal information on product pages"
+msgstr "Widerrufsinformationen auf Produktseiten anzeigen"
+
+#: src/Admin/SettingsPage.php:370
+msgid "Global Product Exceptions"
+msgstr "Globale Produktausnahmen"
+
+#: src/Admin/SettingsPage.php:376
+msgid "Select product categories that are globally excluded from withdrawal rights"
+msgstr "Produktkategorien auswählen, die global vom Widerrufsrecht ausgeschlossen sind"
+
+#: src/Admin/SettingsPage.php:381
+msgid "Global Product Type Exceptions"
+msgstr "Globale Produkttyp-Ausnahmen"
+
+#: src/Admin/SettingsPage.php:387
+msgid "Select product types that are globally excluded from withdrawal rights"
+msgstr "Produkttypen auswählen, die global vom Widerrufsrecht ausgeschlossen sind"
+
+#: src/Admin/SettingsPage.php:392
+msgid "Minimum Order Value Exception"
+msgstr "Mindestbestellwert-Ausnahme"
+
+#: src/Admin/SettingsPage.php:398
+msgid "Orders below this value are excluded from withdrawal rights (leave empty to disable)"
+msgstr "Bestellungen unter diesem Wert sind vom Widerrufsrecht ausgeschlossen (leer lassen zum Deaktivieren)"
+
+#: src/Admin/SettingsPage.php:403
+msgid "Maximum Order Value Exception"
+msgstr "Höchstbestellwert-Ausnahme"
+
+#: src/Admin/SettingsPage.php:409
+msgid "Orders above this value are excluded from withdrawal rights (leave empty to disable)"
+msgstr "Bestellungen über diesem Wert sind vom Widerrufsrecht ausgeschlossen (leer lassen zum Deaktivieren)"
+
+#: src/Admin/SettingsPage.php:414
+msgid "Shipping Class Exceptions"
+msgstr "Versandklassen-Ausnahmen"
+
+#: src/Admin/SettingsPage.php:420
+msgid "Select shipping classes that are excluded from withdrawal rights"
+msgstr "Versandklassen auswählen, die vom Widerrufsrecht ausgeschlossen sind"
+
+#: src/Helpers/WithdrawalValidator.php:85
+msgid "Withdrawal not possible - order already withdrawn"
+msgstr "Widerruf nicht möglich - Bestellung bereits widerrufen"
+
+#: src/Helpers/WithdrawalValidator.php:91
+msgid "Withdrawal period has expired"
+msgstr "Widerrufsfrist ist abgelaufen"
+
+#: src/Helpers/WithdrawalValidator.php:98
+msgid "This order is excluded from withdrawal rights"
+msgstr "Diese Bestellung ist vom Widerrufsrecht ausgeschlossen"
+
+#: src/Store/ProductMeta.php:28
+msgid "Withdrawal Exception Settings"
+msgstr "Widerrufsausnahme Einstellungen"
+
+#: src/Store/ProductMeta.php:43
+msgid "Withdrawal Exceptions"
+msgstr "Widerrufsausnahmen"
+
+#: src/Store/ProductMeta.php:49
+msgid "Select which withdrawal exceptions apply to this product:"
+msgstr "Wählen Sie aus, welche Widerrufsausnahmen für dieses Produkt gelten:"
+
+#: src/Store/ProductMeta.php:62
+msgid "Custom goods manufactured to customer specifications"
+msgstr "Kundenspezifisch hergestellte Waren"
+
+#: src/Store/ProductMeta.php:63
+msgid "Perishable goods or goods with short expiry date"
+msgstr "Verderbliche Waren oder Waren mit kurzer Haltbarkeit"
+
+#: src/Store/ProductMeta.php:64
+msgid "Sealed audio/video recordings opened by consumer"
+msgstr "Versiegelte Audio-/Videoaufzeichnungen, die vom Verbraucher geöffnet wurden"
+
+#: src/Store/ProductMeta.php:65
+msgid "Newspapers, periodicals, magazines"
+msgstr "Zeitungen, Zeitschriften, Magazine"
+
+#: src/Store/ProductMeta.php:66
+msgid "Digital content without physical medium"
+msgstr "Digitale Inhalte ohne physisches Medium"
+
+#: src/Store/ProductMeta.php:67
+msgid "Accommodation, transport, catering services"
+msgstr "Beherbergungs-, Transport-, Verpflegungsdienstleistungen"
+
+#: src/Store/ProductMeta.php:68
+msgid "Urgent repair and maintenance services"
+msgstr "Dringende Reparatur- und Wartungsdienstleistungen"
+
+#: src/Store/ProductMeta.php:69
+msgid "Services fully performed with consumer consent"
+msgstr "Vollständig erbrachte Dienstleistungen mit Verbrauchereinwilligung"
+
+#: src/Store/ProductMeta.php:70
+msgid "Gambling and lottery services"
+msgstr "Glücksspiel- und Lotteriedienstleistungen"
+
+#: src/Helpers/WithdrawalExceptions.php:89
+msgid "custom_goods"
+msgstr "Kundenspezifische Waren"
+
+#: src/Helpers/WithdrawalExceptions.php:90
+msgid "perishable_goods"
+msgstr "Verderbliche Waren"
+
+#: src/Helpers/WithdrawalExceptions.php:91
+msgid "sealed_media"
+msgstr "Versiegelte Medien"
+
+#: src/Helpers/WithdrawalExceptions.php:92
+msgid "newspapers"
+msgstr "Zeitungen"
+
+#: src/Helpers/WithdrawalExceptions.php:93
+msgid "digital_content"
+msgstr "Digitale Inhalte"
+
+#: src/Helpers/WithdrawalExceptions.php:94
+msgid "accommodation_services"
+msgstr "Beherbergungsdienstleistungen"
+
+#: src/Helpers/WithdrawalExceptions.php:95
+msgid "urgent_services"
+msgstr "Dringende Dienstleistungen"
+
+#: src/Helpers/WithdrawalExceptions.php:96
+msgid "performed_services"
+msgstr "Erbrachte Dienstleistungen"
+
+#: src/Helpers/WithdrawalExceptions.php:97
+msgid "gambling_services"
+msgstr "Glücksspieldienstleistungen"
+
+#: src/Admin/SettingsPage.php:554
+msgid "Shortcodes"
+msgstr "Shortcodes"
+
+#: src/Admin/SettingsPage.php:2273
+msgid "Available Shortcodes"
+msgstr "Verfügbare Shortcodes"
+
+#: src/Admin/SettingsPage.php:2276
+msgid "Withdrawal Form"
+msgstr "Widerrufsformular"
+
+#: src/Admin/SettingsPage.php:2280
+msgid "Copy"
+msgstr "Kopieren"
+
+#: src/Admin/SettingsPage.php:2283
+msgid "Displays the complete withdrawal form with file upload functionality."
+msgstr "Zeigt das komplette Widerrufsformular mit Datei-Upload-Funktion an."
+
+#: src/Admin/SettingsPage.php:2287
+msgid "Withdrawal Button"
+msgstr "Widerrufs-Button"
+
+#: src/Admin/SettingsPage.php:2289
+msgid "or"
+msgstr "oder"
+
+#: src/Admin/SettingsPage.php:2294
+msgid "Displays a button that links to the withdrawal form."
+msgstr "Zeigt einen Button an, der zum Widerrufsformular verlinkt."
+
+#: src/Admin/SettingsPage.php:2296
+msgid "Parameters:"
+msgstr "Parameter:"
+
+#: src/Admin/SettingsPage.php:2298
+msgid "Order ID for pre-filled data"
+msgstr "Bestellnummer für vorausgefüllte Daten"
+
+#: src/Admin/SettingsPage.php:2299
+msgid "Custom button text"
+msgstr "Eigener Button-Text"
+
+#: src/Admin/SettingsPage.php:2300
+msgid "Additional CSS classes"
+msgstr "Zusätzliche CSS-Klassen"
+
+#: src/Admin/SettingsPage.php:2301
+msgid "Inline CSS styles"
+msgstr "Inline CSS-Styles"
+
+#: src/Admin/SettingsPage.php:2304
+msgid "Examples:"
+msgstr "Beispiele:"
+
+#: src/Admin/SettingsPage.php:2307
+msgid "Withdraw Now"
+msgstr "Jetzt widerrufen"
+
+#: src/Admin/SettingsPage.php:2323
+msgid "Usage Instructions"
+msgstr "Verwendungshinweise"
+
+#: src/Admin/SettingsPage.php:2325
+msgid "Copy the desired shortcode using the copy buttons above"
+msgstr "Kopieren Sie den gewünschten Shortcode mit den Kopieren-Buttons oben"
+
+#: src/Admin/SettingsPage.php:2326
+msgid "Paste it into any post, page, or widget where you want the withdrawal functionality to appear"
+msgstr "Fügen Sie ihn in jeden Beitrag, jede Seite oder jedes Widget ein, wo die Widerrufsfunktion erscheinen soll"
+
+#: src/Admin/SettingsPage.php:2327
+msgid "Customize the parameters as needed for your specific use case"
+msgstr "Passen Sie die Parameter nach Bedarf für Ihren spezifischen Anwendungsfall an"
+
+#: src/Admin/SettingsPage.php:2380
+msgid "Copied!"
+msgstr "Kopiert!"
+
+#: src/Admin/SettingsPage.php:931
+msgid "Form Page Settings"
+msgstr "Formular-Seiten Einstellungen"
+
+#: src/Admin/SettingsPage.php:934
+msgid "Withdrawal Form Page"
+msgstr "Widerrufsformular-Seite"
+
+#: src/Admin/SettingsPage.php:938
+msgid "Important:"
+msgstr "Wichtig:"
+
+#: src/Admin/SettingsPage.php:939
+msgid "Select the page where you have added the [withdrawal_form] shortcode. The withdrawal buttons will link to this page."
+msgstr "Wählen Sie die Seite aus, auf der Sie den [withdrawal_form] Shortcode eingefügt haben. Die Widerrufs-Buttons verlinken auf diese Seite."
+
+#: src/Admin/SettingsPage.php:943
+msgid "+ Create New Page"
+msgstr "+ Neue Seite erstellen"
+
+#: src/Admin/SettingsPage.php:950
+msgid "Button Settings"
+msgstr "Button-Einstellungen"
+
+#: src/Admin/SettingsPage.php:942
+msgid "Notice: According to EU Directive 2023/2673, Art. 16a Para. 1, the withdrawal button must clearly lead to a page that contains the withdrawal form. Please select the page with the [withdrawal_form] shortcode here."
+msgstr "Hinweis: Gemäß EU-Richtlinie 2023/2673, Art. 16a Abs. 1 muss der Widerrufsbutton eindeutig auf eine Seite führen, die das Widerrufsformular enthält. Bitte wählen Sie hier die Seite mit dem Shortcode [withdrawal_form] aus."
+
+#: src/Admin/SettingsPage.php:960
+msgid "Notice: The button label is legally required. It must read \"Withdraw Contract\" (§ 312k Para. 2 BGB, Art. 16a Para. 1 EU Directive 2011/83/EU as amended by 2023/2673). Custom labels are not permitted."
+msgstr "Hinweis: Das Button-Label ist gesetzlich vorgeschrieben. Es muss 'Vertrag widerrufen' lauten (§ 312k Abs. 2 BGB, Art. 16a Abs. 1 EU-Richtlinie 2011/83/EU idF 2023/2673). Eigene Beschriftungen sind nicht zulässig."
+
+#: src/Admin/SettingsPage.php:969
+msgid "Notice: A confirmation is required according to Art. 16a Para. 2 EU Directive. The headline can be freely formulated but must clearly confirm the withdrawal."
+msgstr "Hinweis: Eine Bestätigung ist nach Art. 16a Abs. 2 EU-Richtlinie erforderlich. Die Überschrift kann frei formuliert werden, muss aber klar den Widerruf bestätigen."
+
+#: src/Admin/SettingsPage.php:978
+msgid "Notice: The confirmation message informs about the finality of the withdrawal. It must be formulated unambiguously (Art. 16a Para. 2 EU Directive)."
+msgstr "Hinweis: Die Bestätigungsnachricht informiert über die Endgültigkeit des Widerrufs. Sie muss unmissverständlich formuliert sein (Art. 16a Abs. 2 EU-Richtlinie)."
+
+#: src/Admin/SettingsPage.php:953
+msgid "Button Label"
+msgstr "Button Beschriftung"
+
+#: src/Admin/SettingsPage.php:965
+msgid "Confirmation Headline"
+msgstr "Bestätigungsüberschrift"
+
+#: src/Admin/SettingsPage.php:974
+msgid "Confirmation Message"
+msgstr "Bestätigungsmeldung"
+
+msgid "Basic HTML is allowed."
+msgstr "Standard HTML ist erlaubt."
+
+msgid "Page containing the"
+msgstr "Seite mit dem"
+
+#: src/Frontend/OnlineWithdrawal.php:423
+msgid "Withdrawal Confirmation"
+msgstr "Widerrufs-Bestätigung"
+
+#: src/Frontend/OnlineWithdrawal.php:432
+msgid "OK"
+msgstr "OK"
+
+#: src/Frontend/OnlineWithdrawal.php:815
+msgid "Withdrawal Successful"
+msgstr "Widerruf erfolgreich"
+
+#: src/Frontend/OnlineWithdrawal.php:817
+msgid "Error"
+msgstr "Fehler"
+
+msgid "Choose where the withdrawal button should be displayed."
+msgstr "Wählen Sie aus, wo der Widerrufsbutton angezeigt werden soll."
+
+msgid "Thank You Page"
+msgstr "Danke-Seite"
+
+msgid "Show button on order thank you page"
+msgstr "Button auf der Bestell-Danke-Seite anzeigen"
+
+msgid "My Account Orders"
+msgstr "Mein Konto Bestellungen"
+
+msgid "Show action button in My Account orders list"
+msgstr "Aktions-Button in der Mein Konto Bestellliste anzeigen"
+
+msgid "My Account Order View"
+msgstr "Mein Konto Bestellansicht"
+
+msgid "Show button in My Account single order view"
+msgstr "Button in der Mein Konto Einzelbestellansicht anzeigen"
+
+msgid "Customer Emails"
+msgstr "Kunden E-Mails"
+
+msgid "Include withdrawal link in customer emails"
+msgstr "Widerrufslink in Kunden-E-Mails einbinden"
+
+msgid "Processing emails"
+msgstr "Bearbeitung E-Mails"
+
+msgid "Completed emails"
+msgstr "Abgeschlossen E-Mails"
+
+msgid "On-hold emails"
+msgstr "Warteschlangen E-Mails"
+
+msgid "Invoice emails"
+msgstr "Rechnungs E-Mails"
+
+msgid "Button Design"
+msgstr "Button Design"
+
+msgid "Button Width (px)"
+msgstr "Button Breite (px)"
+
+msgid "Width of the withdrawal button in pixels (100-500px)."
+msgstr "Breite des Widerrufs-Buttons in Pixel (100-500px)."
+
+msgid "Button Height (px)"
+msgstr "Button Höhe (px)"
+
+msgid "Height of the withdrawal button in pixels (30-100px)."
+msgstr "Höhe des Widerrufs-Buttons in Pixel (30-100px)."
+
+msgid "Background Color"
+msgstr "Hintergrundfarbe"
+
+msgid "Background color for the withdrawal button."
+msgstr "Hintergrundfarbe für den Widerrufs-Button."
+
+msgid "Hover Color"
+msgstr "Hover-Farbe"
+
+msgid "Background color when hovering over the withdrawal button."
+msgstr "Hintergrundfarbe beim Überfahren des Widerrufs-Buttons."

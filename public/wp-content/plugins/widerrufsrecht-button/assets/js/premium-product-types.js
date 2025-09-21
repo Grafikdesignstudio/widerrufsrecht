@@ -38,10 +38,12 @@
             // Update product type display
             this.updateProductTypeDisplay();
             
-            // Show confirmation for exempt types
-            if (isPremiumExempt && !$(e.target).hasClass('initial-load')) {
-                this.showExemptTypeConfirmation(selectedType);
+            // Ensure pricing fields remain visible for premium types
+            if (isPremiumExempt) {
+                this.ensurePricingFieldsVisible();
             }
+            
+            // Note: Confirmation dialog removed per user request
             
             // Add visual feedback
             $('#product-type').addClass('product-type-selected');
@@ -158,30 +160,37 @@
             `;
         },
 
-        showExemptTypeConfirmation: function(type) {
-            const typeData = this.getTypeData(type);
+        // showExemptTypeConfirmation function removed per user request
+
+        ensurePricingFieldsVisible: function() {
+            // Force pricing fields to be visible for premium exempt types
+            // WooCommerce hides these for certain product types, but we want them visible
             
-            if (!typeData) return;
+            // Show general pricing options
+            $('.options_group.pricing').show();
+            $('._regular_price_field').show();
+            $('._sale_price_field').show();
+            $('._price_field').show();
             
-            const message = `
-                Sie haben einen widerrufsausnahme-pflichtigen Produkttyp ausgewählt:
-                
-                ${typeData.label}
-                
-                ${typeData.description}
-                
-                Rechtliche Grundlage: ${typeData.eu_article}
-                
-                Fortfahren?
-            `;
+            // Show pricing tab
+            $('.general_tab').show();
             
-            if (!confirm(message)) {
-                // Reset to simple product type
-                $('#product-type').val('simple').trigger('change');
-                return false;
+            // Ensure general tab is active if no other tab is selected
+            if (!$('.wc-tabs .active').length) {
+                $('.general_tab a').trigger('click');
             }
             
-            return true;
+            // Force display of all general product data fields
+            $('#general_product_data .options_group').show();
+            
+            // Show inventory fields as well (often hidden with custom types)
+            $('.inventory_options').show();
+            $('._manage_stock_field').show();
+            $('._stock_field').show();
+            $('._stock_status_field').show();
+            
+            // Console log for debugging
+            console.log('Pricing fields ensured visible for premium product type');
         },
 
         initializeTypeSelector: function() {
@@ -190,6 +199,12 @@
             
             // Trigger initial display update
             this.updateProductTypeDisplay();
+            
+            // Check if current product is premium type and ensure pricing fields are visible
+            const currentType = $('#product-type').val();
+            if (this.isPremiumExemptType(currentType)) {
+                this.ensurePricingFieldsVisible();
+            }
             
             // Remove initial load flag after short delay
             setTimeout(function() {

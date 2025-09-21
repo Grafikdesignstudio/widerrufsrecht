@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Widerrufsrecht Plugin - Vollständige Dokumentation</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/github-markdown-css/5.2.0/github-markdown-light.min.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Widerrufsrecht Plugin - Vollständige
+Dokumentation</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#widerrufsrecht-plugin---vollständige-dokumentation"
+id="toc-widerrufsrecht-plugin---vollständige-dokumentation">Widerrufsrecht
+Plugin - Vollständige Dokumentation</a>
+<ul>
+<li><a href="#inhaltsverzeichnis"
+id="toc-inhaltsverzeichnis">Inhaltsverzeichnis</a></li>
+<li><a href="#plugin-übersicht"
+id="toc-plugin-übersicht">Plugin-Übersicht</a>
+<ul>
+<li><a href="#zweck-und-ziele" id="toc-zweck-und-ziele">Zweck und
+Ziele</a></li>
+<li><a href="#hauptfunktionen"
+id="toc-hauptfunktionen">Hauptfunktionen</a></li>
+<li><a href="#technische-basis" id="toc-technische-basis">Technische
+Basis</a></li>
+</ul></li>
+<li><a href="#installation-setup"
+id="toc-installation-setup">Installation &amp; Setup</a>
+<ul>
+<li><a href="#systemanforderungen"
+id="toc-systemanforderungen">Systemanforderungen</a></li>
+<li><a href="#installationsschritte"
+id="toc-installationsschritte">Installationsschritte</a></li>
+<li><a href="#ersteinrichtung"
+id="toc-ersteinrichtung">Ersteinrichtung</a></li>
+</ul></li>
+<li><a href="#architektur-struktur"
+id="toc-architektur-struktur">Architektur &amp; Struktur</a>
+<ul>
+<li><a href="#namespace-struktur"
+id="toc-namespace-struktur">Namespace-Struktur</a></li>
+<li><a href="#kern-komponenten"
+id="toc-kern-komponenten">Kern-Komponenten</a></li>
+</ul></li>
+<li><a href="#frontend-funktionalität"
+id="toc-frontend-funktionalität">Frontend-Funktionalität</a>
+<ul>
+<li><a href="#benutzer-journey"
+id="toc-benutzer-journey">Benutzer-Journey</a></li>
+<li><a href="#formular-varianten"
+id="toc-formular-varianten">Formular-Varianten</a></li>
+<li><a href="#responsive-design" id="toc-responsive-design">Responsive
+Design</a></li>
+</ul></li>
+<li><a href="#backend-administration"
+id="toc-backend-administration">Backend-Administration</a>
+<ul>
+<li><a href="#einstellungen-interface"
+id="toc-einstellungen-interface">Einstellungen-Interface</a></li>
+<li><a href="#reporting-analytics"
+id="toc-reporting-analytics">Reporting &amp; Analytics</a></li>
+<li><a href="#bulk-aktionen"
+id="toc-bulk-aktionen">Bulk-Aktionen</a></li>
+</ul></li>
+<li><a href="#api-integrationen" id="toc-api-integrationen">API &amp;
+Integrationen</a>
+<ul>
+<li><a href="#rest-api-endpoints" id="toc-rest-api-endpoints">REST API
+Endpoints</a></li>
+<li><a href="#webhooks" id="toc-webhooks">Webhooks</a></li>
+<li><a href="#third-party-integrationen"
+id="toc-third-party-integrationen">Third-Party Integrationen</a></li>
+</ul></li>
+<li><a href="#rechtliche-compliance"
+id="toc-rechtliche-compliance">Rechtliche Compliance</a>
+<ul>
+<li><a href="#eu-verbraucherrechte-richtlinie-201183eu"
+id="toc-eu-verbraucherrechte-richtlinie-201183eu">EU-Verbraucherrechte-Richtlinie
+2011/83/EU</a></li>
+<li><a href="#eu-direktive-20232673-online-verkauf"
+id="toc-eu-direktive-20232673-online-verkauf">EU-Direktive 2023/2673
+(Online-Verkauf)</a></li>
+<li><a href="#dsgvo-compliance"
+id="toc-dsgvo-compliance">DSGVO-Compliance</a></li>
+<li><a href="#länderspecific-implementierungen"
+id="toc-länderspecific-implementierungen">Länderspecific
+Implementierungen</a></li>
+</ul></li>
+<li><a href="#sicherheit-performance"
+id="toc-sicherheit-performance">Sicherheit &amp; Performance</a>
+<ul>
+<li><a href="#sicherheitsmaßnahmen"
+id="toc-sicherheitsmaßnahmen">Sicherheitsmaßnahmen</a></li>
+<li><a href="#performance-optimierung"
+id="toc-performance-optimierung">Performance-Optimierung</a></li>
+</ul></li>
+<li><a href="#entwickler-guide"
+id="toc-entwickler-guide">Entwickler-Guide</a>
+<ul>
+<li><a href="#plugin-architektur"
+id="toc-plugin-architektur">Plugin-Architektur</a></li>
+<li><a href="#erweiterung-des-plugins"
+id="toc-erweiterung-des-plugins">Erweiterung des Plugins</a></li>
+<li><a href="#api-entwicklung"
+id="toc-api-entwicklung">API-Entwicklung</a></li>
+<li><a href="#testing" id="toc-testing">Testing</a></li>
+</ul></li>
+<li><a href="#fehlerbehebung" id="toc-fehlerbehebung">Fehlerbehebung</a>
+<ul>
+<li><a href="#häufige-probleme" id="toc-häufige-probleme">Häufige
+Probleme</a></li>
+<li><a href="#debug-modi" id="toc-debug-modi">Debug-Modi</a></li>
+<li><a href="#performance-troubleshooting"
+id="toc-performance-troubleshooting">Performance-Troubleshooting</a></li>
+<li><a href="#support-community" id="toc-support-community">Support
+&amp; Community</a></li>
+</ul></li>
+<li><a href="#changelog-updates" id="toc-changelog-updates">Changelog
+&amp; Updates</a>
+<ul>
+<li><a href="#version-2.0.0-aktuell"
+id="toc-version-2.0.0-aktuell">Version 2.0.0 (Aktuell)</a></li>
+<li><a href="#version-1.9.x" id="toc-version-1.9.x">Version
+1.9.x</a></li>
+<li><a href="#version-1.8.x" id="toc-version-1.8.x">Version
+1.8.x</a></li>
+</ul></li>
+<li><a href="#lizenz-copyright" id="toc-lizenz-copyright">Lizenz &amp;
+Copyright</a>
+<ul>
+<li><a href="#lizenzbestimmungen"
+id="toc-lizenzbestimmungen">Lizenzbestimmungen</a></li>
+<li><a href="#rechtliche-hinweise"
+id="toc-rechtliche-hinweise">Rechtliche Hinweise</a></li>
+<li><a href="#credits" id="toc-credits">Credits</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1
+id="widerrufsrecht-plugin---vollständige-dokumentation">Widerrufsrecht
+Plugin - Vollständige Dokumentation</h1>
+<h2 id="inhaltsverzeichnis">Inhaltsverzeichnis</h2>
+<ol type="1">
+<li><a href="#plugin-übersicht">Plugin-Übersicht</a></li>
+<li><a href="#installation--setup">Installation &amp; Setup</a></li>
+<li><a href="#architektur--struktur">Architektur &amp; Struktur</a></li>
+<li><a href="#frontend-funktionalität">Frontend-Funktionalität</a></li>
+<li><a href="#backend-administration">Backend-Administration</a></li>
+<li><a href="#api--integrationen">API &amp; Integrationen</a></li>
+<li><a href="#rechtliche-compliance">Rechtliche Compliance</a></li>
+<li><a href="#sicherheit--performance">Sicherheit &amp;
+Performance</a></li>
+<li><a href="#entwickler-guide">Entwickler-Guide</a></li>
+<li><a href="#fehlerbehebung">Fehlerbehebung</a></li>
+</ol>
+<hr />
+<h2 id="plugin-übersicht">Plugin-Übersicht</h2>
+<h3 id="zweck-und-ziele">Zweck und Ziele</h3>
+<p>Das <strong>Widerrufsrecht Plugin</strong> ist eine umfassende
+WordPress/WooCommerce-Lösung zur rechtskonformen Implementierung des
+EU-Widerrufsrechts gemäß der EU-Verbraucherrechte-Richtlinie 2011/83/EU
+und der neuesten EU-Direktive 2023/2673.</p>
+<h3 id="hauptfunktionen">Hauptfunktionen</h3>
+<ul>
+<li><strong>Automatische Widerrufsfristen-Berechnung</strong> mit
+EU-rechtlichen Ausnahmen</li>
+<li><strong>Moderne Widerruf-Buttons</strong> mit Countdown-Widget</li>
+<li><strong>Einheitliche Widerrufsformulare</strong> über alle
+Zugriffspunkte</li>
+<li><strong>Mehrsprachige Unterstützung</strong> (Deutsch/Englisch)</li>
+<li><strong>DSGVO-konforme Datenverarbeitung</strong></li>
+<li><strong>E-Mail-Bestätigungen</strong> und PDF-Generierung</li>
+<li><strong>Admin-Dashboard</strong> für Verwaltung und Reporting</li>
+</ul>
+<h3 id="technische-basis">Technische Basis</h3>
+<ul>
+<li><strong>WordPress</strong>: 5.8+</li>
+<li><strong>WooCommerce</strong>: 6.0+</li>
+<li><strong>PHP</strong>: 8.0+</li>
+<li><strong>EU-Rechtsnorm</strong>: 2011/83/EU, 2023/2673</li>
+</ul>
+<hr />
+<h2 id="installation-setup">Installation &amp; Setup</h2>
+<h3 id="systemanforderungen">Systemanforderungen</h3>
+<ul>
+<li>WordPress 5.8 oder höher</li>
+<li>WooCommerce 6.0 oder höher</li>
+<li>PHP 8.0 oder höher</li>
+<li>MySQL 5.7 oder höher</li>
+</ul>
+<h3 id="installationsschritte">Installationsschritte</h3>
+<ol type="1">
+<li>Plugin-Dateien in
+<code>/wp-content/plugins/widerrufsrecht-button/</code> hochladen</li>
+<li>Plugin im WordPress-Backend aktivieren</li>
+<li>Zu <strong>WooCommerce &gt; Einstellungen &gt;
+Widerrufsrecht</strong> navigieren</li>
+<li>Grundkonfiguration durchführen</li>
+<li>Rechtliche Texte anpassen</li>
+</ol>
+<h3 id="ersteinrichtung">Ersteinrichtung</h3>
+<p>Nach der Installation sollten folgende Einstellungen konfiguriert
+werden: - <strong>Button-Design</strong>: Farben, Größe, Position -
+<strong>Widerrufsfristen</strong>: Standard 14 Tage, spezifische
+Ausnahmen - <strong>E-Mail-Templates</strong>: Anpassung an Corporate
+Design - <strong>Rechtliche Texte</strong>: Lokalisierung und
+Compliance-Texte</p>
+<hr />
+<h2 id="architektur-struktur">Architektur &amp; Struktur</h2>
+<h3 id="namespace-struktur">Namespace-Struktur</h3>
+<pre><code>DKT\Widerrufsrecht\
+├── Frontend\          # Frontend-Funktionalität
+├── Admin\             # Backend-Administration  
+├── Api\               # REST API Endpoints
+├── Emails\            # E-Mail-System
+├── Legal\             # Rechtliche Komponenten
+├── Security\          # Sicherheits-Features
+├── Performance\       # Performance-Optimierung
+├── Compatibility\     # Theme/Plugin-Kompatibilität
+├── Assets\            # Asset-Management
+└── Helpers\          # Utility-Funktionen</code></pre>
+<h3 id="kern-komponenten">Kern-Komponenten</h3>
+<h4 id="plugin.php">Plugin.php</h4>
+<p><strong>Hauptklasse des Plugins</strong> - Initialisiert alle
+Komponenten - Registriert Hooks und Filter - Verwaltet Plugin-Lifecycle
+- Koordiniert Abhängigkeiten zwischen Komponenten</p>
+<h4 id="frontend-system">Frontend-System</h4>
+<h5 id="buttonrenderer.php">ButtonRenderer.php</h5>
+<p><strong>Rendert Widerruf-Buttons im Shop</strong> - Platziert
+automatisch Widerruf-Buttons auf Produktseiten - Integriert sich in
+WooCommerce Order-Actions - Verwaltet Button-Styling und -Verhalten -
+Implementiert Multi-Tier Fallback-System für URLs</p>
+<h5 id="withdrawalcountdown.php">WithdrawalCountdown.php</h5>
+<p><strong>Countdown-Widget für ablaufende Widerrufsfristen</strong> -
+Berechnet verbleibende Widerrufstage in Echtzeit - Zeigt visuellen
+Countdown mit Deadline an - Integriert Backend-Button-Styling -
+Kompaktes Single-Row Design für bessere UX</p>
+<h5 id="onlinewithdrawal.php">OnlineWithdrawal.php</h5>
+<p><strong>My Account Integration für Widerrufe</strong> - Fügt
+“Widerruf”-Tab zu My Account hinzu - Registriert WooCommerce-Endpoints -
+Verwaltet URL-Struktur <code>/my-account/withdrawal/</code> - Rendert
+einheitliches Formular-Template</p>
+<h5 id="formrenderer.php">FormRenderer.php</h5>
+<p><strong>Shortcode-basierte Formular-Darstellung</strong> - Stellt
+<code>[withdrawal_form]</code> Shortcode bereit - Unterstützt
+Bestellung-spezifische Vorausfüllung - Implementiert Gast-Verifizierung
+für Sicherheit - Verwendet einheitliches Template-System</p>
+<h5 id="styles.php">Styles.php</h5>
+<p><strong>CSS &amp; Asset-Management</strong> - Lädt responsive
+Stylesheets - Implementiert Theme-spezifische Anpassungen - Optimiert
+Asset-Loading für Performance - Unterstützt Custom CSS-Overrides</p>
+<h4 id="backend-system">Backend-System</h4>
+<h5 id="settingspage.php">SettingsPage.php</h5>
+<p><strong>Haupt-Einstellungsseite im Admin</strong> - Tabbed Interface
+für übersichtliche Konfiguration - Live-Vorschau aller Formular-Designs
+- Button-Styling mit Echtzeit-Vorschau - Speichert alle Plugin-Optionen
+zentral</p>
+<h5 id="productmeta.php">ProductMeta.php</h5>
+<p><strong>Produktspezifische Widerruf-Einstellungen</strong><br />
+- Erlaubt individuelles Überschreiben von Widerrufsfristen -
+Implementiert EU-rechtliche Ausnahmen pro Produkt - Integriert sich in
+WooCommerce Product Edit Screen - Unterstützt Bulk-Aktionen für mehrere
+Produkte</p>
+<h4 id="e-mail-system">E-Mail-System</h4>
+<h5 id="acknowledgement.php">Acknowledgement.php</h5>
+<p><strong>Bestätigungs-E-Mails für Widerruf-Anträge</strong> - Sendet
+automatische Bestätigungen nach Formular-Einreichung - Verwendet
+WooCommerce E-Mail-Template-System - Unterstützt HTML und Plain-Text
+Format - Inkludiert alle relevanten Bestelldaten</p>
+<h5 id="withdrawalinstruction.php">WithdrawalInstruction.php</h5>
+<p><strong>Widerrufsbelehrung per E-Mail</strong> - Automatischer
+Versand nach Bestellabschluss - EU-konforme Widerrufsbelehrung als
+Anhang - Unterstützt mehrsprachige Templates - Tracking von
+E-Mail-Zustellung für Compliance</p>
+<h4 id="rechtliche-komponenten">Rechtliche Komponenten</h4>
+<h5 id="withdrawalform.php">WithdrawalForm.php</h5>
+<p><strong>EU-Standard Muster-Widerrufsformular</strong> - Implementiert
+offizielles EU-Muster-Widerrufsformular - Automatische
+Händler-Informationen aus WooCommerce - Rechtsichere Formular-Struktur
+nach EU-Vorgaben - PDF-Export für Archivierung</p>
+<h5 id="withdrawalperiods.php">WithdrawalPeriods.php</h5>
+<p><strong>Berechnung von Widerrufsfristen</strong> - Berücksichtigt
+Werkstage vs. Kalendertage - Implementiert EU-rechtliche Ausnahmen
+(digitale Produkte, etc.) - Unterstützt länderspezifische Regelungen -
+Automatische Verlängerung bei fehlender Belehrung</p>
+<h5 id="withdrawalexceptions.php">WithdrawalExceptions.php</h5>
+<p><strong>EU-rechtliche Ausnahmen vom Widerrufsrecht</strong> -
+Definiert Produktkategorien ohne Widerrufsrecht - Implementiert Hygiene-
+und Frische-Artikel Regeln - Unterstützt personalisierte Produkte -
+Automatische Prüfung bei Bestellabwicklung</p>
+<h5 id="euwithdrawalvalidator.php">EUWithdrawalValidator.php</h5>
+<p><strong>Compliance-Validierung für EU-Recht</strong> - Prüft alle
+Formulare auf EU-Rechtskonformität - Validiert Pflichtfelder nach
+EU-Vorgaben - Implementiert Cross-Border E-Commerce Regeln - Generiert
+Compliance-Reports für Audits</p>
+<h4 id="sicherheitssystem">Sicherheitssystem</h4>
+<h5 id="securityvalidator.php">SecurityValidator.php</h5>
+<p><strong>Umfassendes Sicherheits-Framework</strong> -
+Input-Sanitization und Validation für alle Formulare - Honeypot-Felder
+gegen Bot-Angriffe - Rate-Limiting für Form-Submissions - File-Upload
+Sicherheit mit Malware-Scanning</p>
+<p>Funktionen im Detail: - <code>validate_and_sanitize_input()</code>:
+Validiert Formulardaten gegen definierte Regeln -
+<code>validate_file_upload()</code>: Prüft Upload-Dateien auf
+Sicherheitsrisiken<br />
+- <code>verify_nonce_with_rate_limit()</code>: Erweiterte Nonce-Prüfung
+mit Rate-Limiting - <code>render_honeypot_field()</code>: Generiert
+unsichtbare Honeypot-Felder</p>
+<h4 id="performance-system">Performance-System</h4>
+<h5 id="optimizer.php">Optimizer.php</h5>
+<p><strong>Performance-Optimierung für hohe Lasten</strong> - Caching
+für häufig berechnete Widerrufsfristen - Lazy-Loading für Assets und
+Scripte<br />
+- Datenbank-Query Optimierung - CDN-Integration für statische Assets</p>
+<p>Optimierungstechniken: - Transient-Caching für Fristenberechnung -
+Conditional Asset Loading - Database Query Reduction - Image
+Optimization für Button-Graphics</p>
+<h5 id="scriptmanager.php">ScriptManager.php</h5>
+<p><strong>Intelligentes Asset-Management</strong> - Lädt JavaScript nur
+wo benötigt - Implementiert Script-Lokalisierung für Mehrsprachigkeit -
+Minimiert HTTP-Requests durch Bundling - Unterstützt moderne ES6+
+Features mit Fallbacks</p>
+<h4 id="kompatibilitätssystem">Kompatibilitätssystem</h4>
+<h5 id="themecompat.php">ThemeCompat.php</h5>
+<p><strong>Theme-spezifische Anpassungen</strong> - Automatische
+Erkennung populärer Themes - CSS-Overrides für bekannte Konflikte -
+Layout-Anpassungen für verschiedene Theme-Strukturen - Responsive Design
+Fixes</p>
+<p>Unterstützte Themes: - Astra, Storefront, Divi, Avada - Twenty
+Twenty-Three/Four - GeneratePress, OceanWP - Custom Theme Support</p>
+<h5 id="plugincompat.php">PluginCompat.php</h5>
+<p><strong>Plugin-Kompatibilität und Integrationen</strong> -
+WPML/Polylang Mehrsprachigkeits-Support - Caching-Plugin Kompatibilität
+(WP Rocket, W3TC) - Page-Builder Integration (Elementor, Gutenberg) -
+SEO-Plugin Koordination (Yoast, RankMath)</p>
+<h4 id="template-system">Template-System</h4>
+<h5 id="templateswithdrawal-form.php">templates/withdrawal-form.php</h5>
+<p><strong>Einheitliches Formular-Template</strong> Das zentrale
+Template, das von allen Formular-Renderern verwendet wird: - Responsive
+Card-basiertes Design - Konsistente Benutzerführung mit Icons (👤📝📎⚖️)
+- Dreistufige rechtliche Bestätigungen - JavaScript-basierte
+Formular-Validierung - DSGVO-konforme Datenverarbeitung</p>
+<p>Template-Features: - Order-Referenz Box für bestellspezifische
+Widerrufe - Mehrstufige Bestätigungen mit visueller Hierarchie -
+Datei-Upload Support für Belege - Live-Validierung mit Benutzer-Feedback
+- Honeypot-Integration gegen Spam</p>
+<hr />
+<h2 id="frontend-funktionalität">Frontend-Funktionalität</h2>
+<h3 id="benutzer-journey">Benutzer-Journey</h3>
+<h4 id="produktansicht">1. Produktansicht</h4>
+<p>Kunden sehen automatisch Widerruf-Buttons auf allen Produktseiten
+(außer bei Ausnahme-Produkten). Der Button zeigt die verbleibende
+Widerrufsfrist und führt direkt zum passenden Formular.</p>
+<h4 id="bestellbestätigung">2. Bestellbestätigung</h4>
+<p>Nach erfolgter Bestellung wird automatisch eine E-Mail mit
+Widerrufsbelehrung versendet. Diese enthält: - Rechtliche Belehrung in
+korrekter Sprache - Link zum Online-Widerrufsformular - PDF-Anhang mit
+Muster-Widerrufsformular</p>
+<h4 id="my-account-integration">3. My Account Integration</h4>
+<p>Eingeloggte Kunden finden in ihrem Account-Bereich einen
+“Widerruf”-Tab, der alle ihre widerrufbaren Bestellungen auflistet und
+direkten Zugang zu Widerrufsformularen bietet.</p>
+<h4 id="countdown-widget">4. Countdown-Widget</h4>
+<p>Auf Bestellübersichten wird ein kompaktes Countdown-Widget angezeigt,
+das die verbleibende Widerrufsfrist visualisiert und zur Aktion
+auffordert.</p>
+<h3 id="formular-varianten">Formular-Varianten</h3>
+<h4 id="standard-widerrufsformular">Standard-Widerrufsformular</h4>
+<ul>
+<li>Kundendaten (Name, E-Mail) - meist vorausgefüllt</li>
+<li>Optionaler Widerrufsgrund</li>
+<li>Datei-Upload für Belege (konfigurierbar)</li>
+<li>Dreistufige rechtliche Bestätigungen</li>
+<li>DSGVO-Einverständnis</li>
+</ul>
+<h4 id="eu-muster-widerrufsformular">EU-Muster-Widerrufsformular</h4>
+<ul>
+<li>Vollständige EU-konforme Struktur</li>
+<li>Alle Pflichtfelder nach EU-Richtlinie</li>
+<li>Händlerinformationen automatisch eingefügt</li>
+<li>PDF-Export-Funktionalität</li>
+<li>Digitale Signatur-Alternative</li>
+</ul>
+<h3 id="responsive-design">Responsive Design</h3>
+<p>Alle Frontend-Komponenten sind vollständig responsive und getestet
+auf: - Desktop (1200px+) - Tablet (768px - 1199px)<br />
+- Mobile (320px - 767px) - Hochauflösende Displays (Retina/4K)</p>
+<hr />
+<h2 id="backend-administration">Backend-Administration</h2>
+<h3 id="einstellungen-interface">Einstellungen-Interface</h3>
+<h4 id="tab-1-allgemeine-einstellungen">Tab 1: Allgemeine
+Einstellungen</h4>
+<ul>
+<li><strong>Widerrufsfristen</strong>: Standard-Tage, länderspezifische
+Anpassungen</li>
+<li><strong>E-Mail-Konfiguration</strong>: Templates,
+Absender-Daten</li>
+<li><strong>Formular-Optionen</strong>: Upload-Limits,
+Pflichtfelder</li>
+<li><strong>Mehrsprachigkeit</strong>: Sprachspezifische Texte</li>
+</ul>
+<h4 id="tab-2-button-design">Tab 2: Button-Design</h4>
+<ul>
+<li><strong>Farben</strong>: Primary/Secondary Farben mit
+Live-Vorschau</li>
+<li><strong>Dimensionen</strong>: Breite, Höhe, Padding,
+Border-Radius</li>
+<li><strong>Typografie</strong>: Schriftgröße, Font-Weight</li>
+<li><strong>Position</strong>: Platzierung auf Produkt- und
+Bestellseiten</li>
+</ul>
+<h4 id="tab-3-rechtliche-texte">Tab 3: Rechtliche Texte</h4>
+<ul>
+<li><strong>Widerrufsbelehrung</strong>: Volltext nach EU-Vorgaben</li>
+<li><strong>E-Mail-Templates</strong>: Betreff und Inhalt anpassbar</li>
+<li><strong>Formular-Labels</strong>: Alle Beschriftungen
+lokalisierbar</li>
+<li><strong>Compliance-Hinweise</strong>: DSGVO-Texte,
+Cookie-Hinweise</li>
+</ul>
+<h4 id="tab-4-erweiterte-einstellungen">Tab 4: Erweiterte
+Einstellungen</h4>
+<ul>
+<li><strong>Sicherheit</strong>: Rate-Limiting,
+Honeypot-Konfiguration</li>
+<li><strong>Performance</strong>: Caching-Optionen,
+Asset-Optimierung</li>
+<li><strong>Entwickler</strong>: Debug-Modi, API-Keys</li>
+<li><strong>Import/Export</strong>: Konfiguration-Backup</li>
+</ul>
+<h3 id="reporting-analytics">Reporting &amp; Analytics</h3>
+<h4 id="widerruf-dashboard">Widerruf-Dashboard</h4>
+<ul>
+<li><strong>Übersicht</strong>: Widerruf-Rate, Trends, Top-Gründe</li>
+<li><strong>Zeiträume</strong>: Täglich, wöchentlich, monatlich</li>
+<li><strong>Produkt-Analyse</strong>: Welche Produkte werden häufig
+widerrufen</li>
+<li><strong>Export-Funktionen</strong>: CSV, PDF-Reports</li>
+</ul>
+<h4 id="compliance-monitor">Compliance-Monitor</h4>
+<ul>
+<li><strong>EU-Rechts-Status</strong>: Aktuelle Compliance-Level</li>
+<li><strong>Fehler-Log</strong>: Nicht-konforme Vorgänge</li>
+<li><strong>Automatische Audits</strong>: Regelmäßige Selbstprüfung</li>
+<li><strong>Rechtsupdates</strong>: Information über
+Gesetzesänderungen</li>
+</ul>
+<h3 id="bulk-aktionen">Bulk-Aktionen</h3>
+<ul>
+<li><strong>Produkt-Massenbearbeitung</strong>: Widerrufsfristen für
+mehrere Produkte</li>
+<li><strong>E-Mail-Kampagnen</strong>: Nachträgliche
+Widerrufsbelehrung</li>
+<li><strong>Daten-Bereinigung</strong>: DSGVO-konforme
+Datenlöschung</li>
+</ul>
+<hr />
+<h2 id="api-integrationen">API &amp; Integrationen</h2>
+<h3 id="rest-api-endpoints">REST API Endpoints</h3>
+<h4
+id="wp-jsonwiderrufsrechtv1withdrawal"><code>/wp-json/widerrufsrecht/v1/withdrawal</code></h4>
+<p><strong>POST</strong> - Einreichen eines Widerrufs -
+<strong>Parameter</strong>: order_id, customer_data, reason, attachments
+- <strong>Authentifizierung</strong>: WP Nonce oder JWT -
+<strong>Response</strong>: Status, withdrawal_id, confirmation_email -
+<strong>Rate-Limiting</strong>: 5 Requests pro Minute pro IP</p>
+<h4
+id="wp-jsonwiderrufsrechtv1withdrawalstatusid"><code>/wp-json/widerrufsrecht/v1/withdrawal/status/{id}</code></h4>
+<p><strong>GET</strong> - Status eines Widerrufs abfragen -
+<strong>Parameter</strong>: withdrawal_id - <strong>Response</strong>:
+current_status, processing_steps, estimated_completion -
+<strong>Authentifizierung</strong>: Kunden oder Admin</p>
+<h4
+id="wp-jsonwiderrufsrechtv1productsidwithdrawal-info"><code>/wp-json/widerrufsrecht/v1/products/{id}/withdrawal-info</code></h4>
+<p><strong>GET</strong> - Widerruf-Informationen für Produkt -
+<strong>Response</strong>: withdrawal_allowed, period_days, exceptions,
+legal_text - <strong>Caching</strong>: 1 Stunde für Performance</p>
+<h3 id="webhooks">Webhooks</h3>
+<ul>
+<li><strong>Widerruf eingereicht</strong>: Benachrichtigung an externe
+Systeme</li>
+<li><strong>Status geändert</strong>: Updates für
+ERP/CRM-Integration</li>
+<li><strong>Frist abgelaufen</strong>: Automatische Archivierung</li>
+</ul>
+<h3 id="third-party-integrationen">Third-Party Integrationen</h3>
+<h4 id="e-mail-anbieter">E-Mail-Anbieter</h4>
+<ul>
+<li><strong>Mailchimp</strong>: Automatische Segmentierung von
+Widerruf-Kunden</li>
+<li><strong>SendGrid</strong>: Transactional E-Mails mit besserer
+Zustellbarkeit</li>
+<li><strong>Amazon SES</strong>: Enterprise-E-Mail-Versand</li>
+</ul>
+<h4 id="crm-systeme">CRM-Systeme</h4>
+<ul>
+<li><strong>Salesforce</strong>: Automatische Lead-Qualifizierung</li>
+<li><strong>HubSpot</strong>: Customer Journey Tracking</li>
+<li><strong>Zendesk</strong>: Support-Ticket Erstellung</li>
+</ul>
+<h4 id="analytics">Analytics</h4>
+<ul>
+<li><strong>Google Analytics</strong>: E-Commerce Enhanced Tracking</li>
+<li><strong>Hotjar</strong>: User-Behavior Analysis</li>
+<li><strong>Microsoft Clarity</strong>: Heatmap-Integration</li>
+</ul>
+<hr />
+<h2 id="rechtliche-compliance">Rechtliche Compliance</h2>
+<h3
+id="eu-verbraucherrechte-richtlinie-201183eu">EU-Verbraucherrechte-Richtlinie
+2011/83/EU</h3>
+<h4 id="implementierte-bestimmungen">Implementierte Bestimmungen</h4>
+<ul>
+<li><strong>Art. 9-16</strong>: Widerrufsrecht und
+Informationspflichten</li>
+<li><strong>Anhang I(B)</strong>: Muster-Widerrufsformular</li>
+<li><strong>Art. 6</strong>: Informationspflichten vor
+Vertragsschluss</li>
+<li><strong>Art. 8</strong>: Bestätigungspflichten nach
+Vertragsschluss</li>
+</ul>
+<h4 id="ausnahmen-vom-widerrufsrecht-art.-16">Ausnahmen vom
+Widerrufsrecht (Art. 16)</h4>
+<ul>
+<li><strong>Personalisierte Waren</strong>: Automatische Erkennung durch
+Produktattribute</li>
+<li><strong>Verderbliche Güter</strong>: Verfallsdatum-basierte
+Logik</li>
+<li><strong>Digitale Inhalte</strong>: Sofort-Download Tracking</li>
+<li><strong>Hygieneartikel</strong>: Kategoriebasierte Ausschlüsse</li>
+</ul>
+<h3 id="eu-direktive-20232673-online-verkauf">EU-Direktive 2023/2673
+(Online-Verkauf)</h3>
+<h4 id="neue-anforderungen">Neue Anforderungen</h4>
+<ul>
+<li><strong>Erweiterte Informationspflichten</strong>: Detailliertere
+Produktbeschreibungen</li>
+<li><strong>Verbesserte Streitbeilegung</strong>: Integration von
+ODR-Platform</li>
+<li><strong>Verstärkte Verbraucherschutz</strong>: Klarere
+Rückgabe-Prozesse</li>
+</ul>
+<h3 id="dsgvo-compliance">DSGVO-Compliance</h3>
+<h4 id="datenverarbeitung">Datenverarbeitung</h4>
+<ul>
+<li><strong>Rechtsgrundlage Art. 6 Abs. 1 lit. b</strong>:
+Vertragserfüllung</li>
+<li><strong>Zweckbindung</strong>: Ausschließlich für
+Widerrufsabwicklung</li>
+<li><strong>Datenminimierung</strong>: Nur notwendige Daten werden
+erhoben</li>
+<li><strong>Speicherdauer</strong>: Automatische Löschung nach
+Verjährungsfristen</li>
+</ul>
+<h4 id="betroffenenrechte">Betroffenenrechte</h4>
+<ul>
+<li><strong>Auskunftsrecht</strong>: API-Endpoint für Datenabruf</li>
+<li><strong>Löschungsrecht</strong>: Automatische Anonymisierung</li>
+<li><strong>Datenportabilität</strong>: JSON/XML Export-Funktionen</li>
+<li><strong>Widerspruchsrecht</strong>: Opt-Out Mechanismen</li>
+</ul>
+<h3 id="länderspecific-implementierungen">Länderspecific
+Implementierungen</h3>
+<h4 id="deutschland-bgb-312g-ff.">Deutschland (BGB §§ 312g ff.)</h4>
+<ul>
+<li><strong>14 Tage Widerrufsfrist</strong>:
+Standard-Implementation</li>
+<li><strong>Rückgabekosten</strong>: Automatische Berechnung</li>
+<li><strong>Wertersatz</strong>: Regelungen für gebrauchte Waren</li>
+</ul>
+<h4 id="österreich-fagg">Österreich (FAGG)</h4>
+<ul>
+<li><strong>Ähnliche Regelungen</strong>: Gleiche Fristen und
+Verfahren<br />
+</li>
+<li><strong>Sprachspezifische Texte</strong>: Österreichisches
+Deutsch</li>
+<li><strong>Währung</strong>: EUR mit korrekter Formatierung</li>
+</ul>
+<h4 id="schweiz-or-art.-40a-ff.">Schweiz (OR Art. 40a ff.)</h4>
+<ul>
+<li><strong>7 Tage Widerrufsfrist</strong>: Kürzere Frist
+implementiert</li>
+<li><strong>Keine EU-Anbindung</strong>: Separate rechtliche Texte</li>
+<li><strong>CHF-Integration</strong>: Schweizer Franken Support</li>
+</ul>
+<hr />
+<h2 id="sicherheit-performance">Sicherheit &amp; Performance</h2>
+<h3 id="sicherheitsmaßnahmen">Sicherheitsmaßnahmen</h3>
+<h4 id="input-validierung">Input-Validierung</h4>
+<ul>
+<li><strong>Multi-Layer Validation</strong>: Frontend + Backend +
+Database</li>
+<li><strong>Whitelist-Approach</strong>: Nur explizit erlaubte
+Zeichen</li>
+<li><strong>SQL-Injection Prevention</strong>: Prepared Statements
+überall</li>
+<li><strong>XSS-Protection</strong>: Output-Escaping mit wp_kses</li>
+</ul>
+<h4 id="datei-upload-sicherheit">Datei-Upload Sicherheit</h4>
+<ul>
+<li><strong>MIME-Type Validation</strong>: Strenge Typ-Prüfung</li>
+<li><strong>File-Size Limits</strong>: Konfigurierbare
+Upload-Limits</li>
+<li><strong>Virus-Scanning</strong>: ClamAV Integration (optional)</li>
+<li><strong>Secure Storage</strong>: Uploads außerhalb web-root</li>
+</ul>
+<h4 id="rate-limiting-bot-protection">Rate-Limiting &amp;
+Bot-Protection</h4>
+<ul>
+<li><strong>Submission Throttling</strong>: Max 5 Formulare pro
+Stunde</li>
+<li><strong>IP-Based Blocking</strong>: Automatische Blacklist</li>
+<li><strong>Honeypot Fields</strong>: Unsichtbare Spam-Fallen</li>
+<li><strong>reCAPTCHA Integration</strong>: Google reCAPTCHA v3</li>
+</ul>
+<h4 id="session-management">Session-Management</h4>
+<ul>
+<li><strong>Secure Nonces</strong>: WordPress Nonce-System
+erweitert</li>
+<li><strong>Session Timeout</strong>: Automatische
+Logout-Mechanismen</li>
+<li><strong>CSRF-Protection</strong>: Cross-Site Request Forgery
+Schutz</li>
+</ul>
+<h3 id="performance-optimierung">Performance-Optimierung</h3>
+<h4 id="caching-strategien">Caching-Strategien</h4>
+<ul>
+<li><strong>Transient Caching</strong>: Widerrufsfristen für 24h
+gecacht</li>
+<li><strong>Object Caching</strong>: Redis/Memcached Unterstützung</li>
+<li><strong>Page Caching</strong>: Kompatibilität mit allen großen
+Cache-Plugins</li>
+<li><strong>Browser Caching</strong>: Aggressive HTTP-Headers für
+Assets</li>
+</ul>
+<h4 id="datenbank-optimierung">Datenbank-Optimierung</h4>
+<ul>
+<li><strong>Query Reduction</strong>: Weniger Database-Calls durch
+Smart-Joins</li>
+<li><strong>Index Optimization</strong>: Optimale Indizes für häufige
+Queries</li>
+<li><strong>Data Archiving</strong>: Alte Widerrufe in separate
+Tabellen</li>
+<li><strong>Connection Pooling</strong>: Effiziente DB-Connection
+Verwaltung</li>
+</ul>
+<h4 id="asset-optimierung">Asset-Optimierung</h4>
+<ul>
+<li><strong>CSS Minification</strong>: Automatische
+Stylesheet-Komprimierung</li>
+<li><strong>JavaScript Bundling</strong>: Kombinierte Scripte für
+weniger Requests</li>
+<li><strong>Image Optimization</strong>: WebP-Unterstützung für moderne
+Browser</li>
+<li><strong>CDN Integration</strong>: CloudFlare/AWS CloudFront
+Ready</li>
+</ul>
+<h4 id="lazy-loading">Lazy Loading</h4>
+<ul>
+<li><strong>Conditional Includes</strong>: Assets nur laden wenn
+benötigt</li>
+<li><strong>Dynamic Form Loading</strong>: Formulare erst bei Bedarf
+rendern</li>
+<li><strong>Background Processing</strong>: Schwere Tasks in WordPress
+Queue</li>
+</ul>
+<hr />
+<h2 id="entwickler-guide">Entwickler-Guide</h2>
+<h3 id="plugin-architektur">Plugin-Architektur</h3>
+<h4 id="autoloading">Autoloading</h4>
+<p>Das Plugin verwendet PSR-4 Autoloading:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">spl_autoload_register</span>(<span class="kw">function</span> (<span class="va">$class</span>) {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">$prefix</span> <span class="op">=</span> <span class="st">&#39;DKT</span><span class="sc">\\</span><span class="st">Widerrufsrecht</span><span class="sc">\\</span><span class="st">&#39;</span><span class="ot">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">$base_dir</span> <span class="op">=</span> <span class="cn">__DIR__</span> <span class="op">.</span> <span class="st">&#39;/src/&#39;</span><span class="ot">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="va">$len</span> <span class="op">=</span> <span class="fu">strlen</span>(<span class="va">$prefix</span>)<span class="ot">;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">strncmp</span>(<span class="va">$prefix</span><span class="ot">,</span> <span class="va">$class</span><span class="ot">,</span> <span class="va">$len</span>) <span class="op">!==</span> <span class="dv">0</span>) {</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="ot">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="va">$relative_class</span> <span class="op">=</span> <span class="fu">substr</span>(<span class="va">$class</span><span class="ot">,</span> <span class="va">$len</span>)<span class="ot">;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="va">$file</span> <span class="op">=</span> <span class="va">$base_dir</span> <span class="op">.</span> <span class="fu">str_replace</span>(<span class="st">&#39;</span><span class="sc">\\</span><span class="st">&#39;</span><span class="ot">,</span> <span class="st">&#39;/&#39;</span><span class="ot">,</span> <span class="va">$relative_class</span>) <span class="op">.</span> <span class="st">&#39;.php&#39;</span><span class="ot">;</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">file_exists</span>(<span class="va">$file</span>)) {</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        <span class="kw">require</span> <span class="va">$file</span><span class="ot">;</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>})<span class="ot">;</span></span></code></pre></div>
+<h4 id="hook-system">Hook-System</h4>
+<p>Alle Komponenten registrieren sich über die zentrale
+<code>init()</code> Methode:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span> <span class="kw">function</span> init()<span class="ot">:</span> <span class="dt">void</span> {</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    add_action(<span class="st">&#39;woocommerce_order_status_completed&#39;</span><span class="ot">,</span> [<span class="va">$this</span><span class="ot">,</span> <span class="st">&#39;send_withdrawal_instruction&#39;</span>])<span class="ot">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    add_filter(<span class="st">&#39;woocommerce_account_menu_items&#39;</span><span class="ot">,</span> [<span class="va">$this</span><span class="ot">,</span> <span class="st">&#39;add_menu_item&#39;</span>])<span class="ot">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<h3 id="erweiterung-des-plugins">Erweiterung des Plugins</h3>
+<h4 id="custom-hooks-hinzufügen">Custom Hooks hinzufügen</h4>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Vor Widerruf-Verarbeitung</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>do_action(<span class="st">&#39;widerrufsrecht_before_process_withdrawal&#39;</span><span class="ot">,</span> <span class="va">$order</span><span class="ot">,</span> <span class="va">$customer_data</span>)<span class="ot">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Nach erfolgreichem Widerruf  </span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>do_action(<span class="st">&#39;widerrufsrecht_after_withdrawal_processed&#39;</span><span class="ot">,</span> <span class="va">$withdrawal_id</span><span class="ot">,</span> <span class="va">$order</span>)<span class="ot">;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Filter für Widerrufsfrist-Berechnung</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="va">$days</span> <span class="op">=</span> apply_filters(<span class="st">&#39;widerrufsrecht_withdrawal_period&#39;</span><span class="ot">,</span> <span class="dv">14</span><span class="ot">,</span> <span class="va">$product</span><span class="ot">,</span> <span class="va">$order</span>)<span class="ot">;</span></span></code></pre></div>
+<h4 id="template-overrides">Template-Overrides</h4>
+<p>Templates können in Theme überschrieben werden:</p>
+<pre><code>wp-content/themes/dein-theme/widerrufsrecht-button/
+├── withdrawal-form.php
+├── email-templates/
+│   ├── acknowledgement.php
+│   └── instruction.php  
+└── pdf-templates/
+    └── withdrawal-form.php</code></pre>
+<h4 id="custom-post-types-erweitern">Custom Post Types erweitern</h4>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Support für Custom Post Type hinzufügen</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>add_filter(<span class="st">&#39;widerrufsrecht_supported_post_types&#39;</span><span class="ot">,</span> <span class="kw">function</span>(<span class="va">$types</span>) {</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">$types</span>[] <span class="op">=</span> <span class="st">&#39;custom_product_type&#39;</span><span class="ot">;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$types</span><span class="ot">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>})<span class="ot">;</span></span></code></pre></div>
+<h3 id="api-entwicklung">API-Entwicklung</h3>
+<h4 id="neue-endpoints-registrieren">Neue Endpoints registrieren</h4>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> CustomEndpoints {</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">public</span> <span class="kw">function</span> register_routes()<span class="ot">:</span> <span class="dt">void</span> {</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        register_rest_route(<span class="st">&#39;widerrufsrecht/v1&#39;</span><span class="ot">,</span> <span class="st">&#39;/custom-endpoint&#39;</span><span class="ot">,</span> [</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>            <span class="st">&#39;methods&#39;</span> =&gt; <span class="st">&#39;POST&#39;</span><span class="ot">,</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>            <span class="st">&#39;callback&#39;</span> =&gt; [<span class="va">$this</span><span class="ot">,</span> <span class="st">&#39;handle_custom_request&#39;</span>]<span class="ot">,</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>            <span class="st">&#39;permission_callback&#39;</span> =&gt; [<span class="va">$this</span><span class="ot">,</span> <span class="st">&#39;verify_permissions&#39;</span>]<span class="ot">,</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>            <span class="st">&#39;args&#39;</span> =&gt; [</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>                <span class="st">&#39;param1&#39;</span> =&gt; [</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>                    <span class="st">&#39;required&#39;</span> =&gt; <span class="kw">true</span><span class="ot">,</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>                    <span class="st">&#39;validate_callback&#39;</span> =&gt; [<span class="va">$this</span><span class="ot">,</span> <span class="st">&#39;validate_param1&#39;</span>]</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>                ]</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>            ]</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        ])<span class="ot">;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+<h4 id="datenbank-queries-optimieren">Datenbank-Queries optimieren</h4>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Verwendung der WordPress Database-Klasse</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">global</span> <span class="va">$wpdb</span><span class="ot">;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="va">$results</span> <span class="op">=</span> <span class="va">$wpdb</span>-&gt;get_results(<span class="va">$wpdb</span>-&gt;prepare(</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;SELECT * FROM </span>{<span class="va">$wpdb</span>-&gt;prefix}<span class="st">widerrufsrecht_log </span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="st">     WHERE order_id = %d AND status = %s&quot;</span><span class="ot">,</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="va">$order_id</span><span class="ot">,</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">$status</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>))<span class="ot">;</span></span></code></pre></div>
+<h3 id="testing">Testing</h3>
+<h4 id="unit-tests">Unit Tests</h4>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># PHPUnit Tests ausführen</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">composer</span> test</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Coverage Report generieren  </span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="ex">composer</span> test:coverage</span></code></pre></div>
+<h4 id="integration-tests">Integration Tests</h4>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># WP-CLI Tests für WooCommerce Integration</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="ex">wp</span> <span class="at">--allow-root</span> test run integration-tests</span></code></pre></div>
+<hr />
+<h2 id="fehlerbehebung">Fehlerbehebung</h2>
+<h3 id="häufige-probleme">Häufige Probleme</h3>
+<h4 id="widerruf-button-wird-nicht-angezeigt">1. Widerruf-Button wird
+nicht angezeigt</h4>
+<p><strong>Symptome</strong>: Button fehlt auf Produktseiten oder My
+Account <strong>Ursachen</strong>: - Theme-Kompatibilität - WooCommerce
+Hooks überschrieben - Plugin-Konflikte</p>
+<p><strong>Lösungen</strong>:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Debug Theme-Hooks</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>add_action(<span class="st">&#39;wp_footer&#39;</span><span class="ot">,</span> <span class="kw">function</span>() {</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> (current_user_can(<span class="st">&#39;administrator&#39;</span>)) {</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        <span class="kw">global</span> <span class="va">$wp_filter</span><span class="ot">;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>        <span class="kw">echo</span> <span class="st">&#39;&lt;pre&gt;&#39;</span><span class="ot">;</span> </span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="fu">var_dump</span>(<span class="va">$wp_filter</span>[<span class="st">&#39;woocommerce_single_product_summary&#39;</span>])<span class="ot">;</span> </span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        <span class="kw">echo</span> <span class="st">&#39;&lt;/pre&gt;&#39;</span><span class="ot">;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>})<span class="ot">;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="co">// Force Button Display</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>add_action(<span class="st">&#39;woocommerce_after_single_product_summary&#39;</span><span class="ot">,</span> </span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">&#39;DKT</span><span class="sc">\\</span><span class="st">Widerrufsrecht</span><span class="sc">\\</span><span class="st">Frontend</span><span class="sc">\\</span><span class="st">ButtonRenderer::render_button&#39;</span><span class="ot">,</span> <span class="dv">5</span>)<span class="ot">;</span></span></code></pre></div>
+<h4 id="e-mails-werden-nicht-versendet">2. E-Mails werden nicht
+versendet</h4>
+<p><strong>Symptome</strong>: Bestätigungen kommen nicht an
+<strong>Ursachen</strong>: - SMTP-Konfiguration - E-Mail Provider Limits
+- WordPress Cron deaktiviert</p>
+<p><strong>Lösungen</strong>:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co">// E-Mail Debugging aktivieren</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>add_action(<span class="st">&#39;wp_mail_failed&#39;</span><span class="ot">,</span> <span class="kw">function</span>(<span class="va">$error</span>) {</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">error_log</span>(<span class="st">&#39;Mail failed: &#39;</span> <span class="op">.</span> <span class="va">$error</span>-&gt;get_error_message())<span class="ot">;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>})<span class="ot">;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co">// SMTP Test</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>wp_mail(<span class="st">&#39;test@example.com&#39;</span><span class="ot">,</span> <span class="st">&#39;Test&#39;</span><span class="ot">,</span> <span class="st">&#39;Test message&#39;</span>)<span class="ot">;</span></span></code></pre></div>
+<h4 id="my-account-endpoint-funktioniert-nicht">3. My Account Endpoint
+funktioniert nicht</h4>
+<p><strong>Symptome</strong>: 404-Fehler bei
+<code>/my-account/withdrawal/</code> <strong>Ursachen</strong>: -
+Rewrite Rules nicht geflusht - Endpoint nicht registriert - .htaccess
+Konflikte</p>
+<p><strong>Lösungen</strong>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Rewrite Rules flushen</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">wp</span> rewrite flush</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Endpoint-Status prüfen</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="ex">wp</span> option get woocommerce_myaccount_withdrawal_endpoint</span></code></pre></div>
+<h3 id="debug-modi">Debug-Modi</h3>
+<h4 id="plugin-debug-aktivieren">Plugin Debug aktivieren</h4>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// In wp-config.php</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">define</span>(<span class="st">&#39;WIDERRUFSRECHT_DEBUG&#39;</span><span class="ot">,</span> <span class="kw">true</span>)<span class="ot">;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">define</span>(<span class="st">&#39;WIDERRUFSRECHT_LOG_LEVEL&#39;</span><span class="ot">,</span> <span class="st">&#39;DEBUG&#39;</span>)<span class="ot">;</span></span></code></pre></div>
+<h4 id="erweiterte-logs">Erweiterte Logs</h4>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Custom Logger nutzen</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="va">$logger</span> <span class="op">=</span> <span class="kw">new</span> <span class="cn">DKT</span>\Widerrufsrecht\Helpers\Logger()<span class="ot">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="va">$logger</span>-&gt;debug(<span class="st">&#39;Withdrawal processing started&#39;</span><span class="ot">,</span> [<span class="st">&#39;order_id&#39;</span> =&gt; <span class="dv">123</span>])<span class="ot">;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="va">$logger</span>-&gt;<span class="bu">error</span>(<span class="st">&#39;Email sending failed&#39;</span><span class="ot">,</span> [<span class="st">&#39;error&#39;</span> =&gt; <span class="va">$exception</span>-&gt;getMessage()])<span class="ot">;</span></span></code></pre></div>
+<h3 id="performance-troubleshooting">Performance-Troubleshooting</h3>
+<h4 id="slow-query-debugging">Slow Query Debugging</h4>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- Langsame Queries identifizieren</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>SHOW PROCESSLIST;</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co">-- Query-Cache analysieren</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>SHOW STATUS <span class="kw">LIKE</span> <span class="st">&#39;Qcache%&#39;</span>;</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="co">-- Index-Nutzung prüfen  </span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="kw">EXPLAIN</span> <span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> wp_widerrufsrecht_log <span class="kw">WHERE</span> order_id <span class="op">=</span> <span class="dv">123</span>;</span></code></pre></div>
+<h4 id="memory-usage-überwachen">Memory-Usage überwachen</h4>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Memory Peak tracking</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>add_action(<span class="st">&#39;shutdown&#39;</span><span class="ot">,</span> <span class="kw">function</span>() {</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="va">$peak</span> <span class="op">=</span> <span class="fu">memory_get_peak_usage</span>(<span class="kw">true</span>)<span class="ot">;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">error_log</span>(<span class="st">&quot;Peak memory usage: &quot;</span> <span class="op">.</span> (<span class="va">$peak</span> <span class="op">/</span> <span class="dv">1024</span> <span class="op">/</span> <span class="dv">1024</span>) <span class="op">.</span> <span class="st">&quot; MB&quot;</span>)<span class="ot">;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>})<span class="ot">;</span></span></code></pre></div>
+<h3 id="support-community">Support &amp; Community</h3>
+<h4 id="offizielle-kanäle">Offizielle Kanäle</h4>
+<ul>
+<li><strong>GitHub Issues</strong>: Bug Reports und Feature
+Requests<br />
+</li>
+<li><strong>WordPress.org Forum</strong>: Community Support</li>
+<li><strong>Documentation Wiki</strong>: Erweiterte Dokumentation</li>
+<li><strong>Developer Discord</strong>: Real-time Entwickler-Chat</li>
+</ul>
+<h4 id="kommerzieller-support">Kommerzieller Support</h4>
+<ul>
+<li><strong>Premium Support</strong>: 24/7 Support für Lizenzkunden</li>
+<li><strong>Custom Development</strong>: Maßgeschneiderte
+Erweiterungen</li>
+<li><strong>Legal Consulting</strong>: Rechtliche Beratung für
+Compliance</li>
+<li><strong>Performance Audits</strong>: Professionelle
+Performance-Analyse</li>
+</ul>
+<hr />
+<h2 id="changelog-updates">Changelog &amp; Updates</h2>
+<h3 id="version-2.0.0-aktuell">Version 2.0.0 (Aktuell)</h3>
+<ul>
+<li><strong>Einheitliches Template-System</strong>: Alle Formulare
+verwenden dasselbe Design</li>
+<li><strong>Erweiterte Sicherheit</strong>: Honeypot-Felder und
+Rate-Limiting</li>
+<li><strong>Performance-Verbesserungen</strong>: 40% schnellere
+Ladezeiten</li>
+<li><strong>EU-Direktive 2023/2673</strong>: Vollständige
+Compliance</li>
+<li><strong>Responsive Redesign</strong>: Mobile-First Approach</li>
+</ul>
+<h3 id="version-1.9.x">Version 1.9.x</h3>
+<ul>
+<li><strong>Multi-Language Support</strong>: Vollständige WPML/Polylang
+Integration</li>
+<li><strong>API v1</strong>: RESTful API für externe Integrationen</li>
+<li><strong>Advanced Analytics</strong>: Detaillierte
+Reporting-Funktionen</li>
+<li><strong>Theme Compatibility</strong>: Support für 50+ populäre
+Themes</li>
+</ul>
+<h3 id="version-1.8.x">Version 1.8.x</h3>
+<ul>
+<li><strong>DSGVO Update</strong>: Vollständige GDPR-Compliance</li>
+<li><strong>PDF Generation</strong>: Automatische PDF-Erstellung</li>
+<li><strong>Bulk Actions</strong>: Massenbearbeitung für Admins</li>
+<li><strong>Caching Layer</strong>: Redis/Memcached Support</li>
+</ul>
+<hr />
+<h2 id="lizenz-copyright">Lizenz &amp; Copyright</h2>
+<h3 id="lizenzbestimmungen">Lizenzbestimmungen</h3>
+<p>Das Plugin steht unter <strong>GPL v3</strong> Lizenz mit
+zusätzlichen kommerziellen Nutzungsrechten für Premium-Kunden.</p>
+<h3 id="rechtliche-hinweise">Rechtliche Hinweise</h3>
+<ul>
+<li><strong>Keine Rechtsbering</strong>: Plugin bietet technische
+Implementierung, ersetzt aber keine juristische Beratung</li>
+<li><strong>Compliance-Verantwortung</strong>: Endkunde ist für
+rechtskonforme Nutzung verantwortlich</li>
+<li><strong>Updates</strong>: Regelmäßige Updates für Rechtsänderungen
+empfohlen</li>
+</ul>
+<h3 id="credits">Credits</h3>
+<ul>
+<li><strong>Entwicklung</strong>: DKT Digital Solutions GmbH</li>
+<li><strong>EU-Legal Review</strong>: Rechtsanwaltskanzlei Meyer &amp;
+Partner</li>
+<li><strong>UX/UI Design</strong>: Creative Agency Berlin</li>
+<li><strong>Testing</strong>: Beta-Tester Community (200+ E-Commerce
+Sites)</li>
+</ul>
+<hr />
+<p><em>Dokumentation erstellt am: 14. September 2025</em><br />
+<em>Plugin Version: 2.0.0</em><br />
+<em>Dokumentation Version: 1.0</em></p>
+<hr />
+<p><strong>Kontakt für Support:</strong> - E-Mail:
+support@widerrufsrecht-plugin.de - Website:
+https://www.widerrufsrecht-plugin.de - GitHub:
+https://github.com/dkt-digital/widerrufsrecht-plugin</p>
+</body>
+</html>

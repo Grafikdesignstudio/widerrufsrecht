@@ -16,8 +16,10 @@ use DKT\Widerrufsrecht\Legal\WithdrawalPeriods;
 class WithdrawalCountdown {
 
     public function init(): void {
-        // Countdown auf My Account Seiten
-        add_action( 'woocommerce_view_order', array( $this, 'display_order_countdown' ), 5 );
+        // DISABLED: Countdown auf einzelnen Bestelldetailseiten (verursacht doppelte Buttons)
+        // add_action( 'woocommerce_view_order', array( $this, 'display_order_countdown' ), 5 );
+        
+        // Countdown in Bestellübersicht (My Account > Orders)
         add_action( 'woocommerce_account_orders_columns', array( $this, 'add_countdown_column' ) );
         add_action( 'woocommerce_my_account_my_orders_column_widerruf-countdown', array( $this, 'display_countdown_column' ) );
         
@@ -312,7 +314,7 @@ class WithdrawalCountdown {
     private function get_days_remaining( \DateTime $deadline ): int {
         $now = new \DateTime();
         $remaining_seconds = $deadline->getTimestamp() - $now->getTimestamp();
-        return max( 0, (int) ceil( $remaining_seconds / DAY_IN_SECONDS ) );
+        return max( 0, (int) floor( $remaining_seconds / DAY_IN_SECONDS ) );
     }
 
     /**
@@ -344,13 +346,13 @@ class WithdrawalCountdown {
      * Widerrufsformular-URL abrufen
      */
     private function get_withdrawal_form_url( \WC_Order $order ): string {
-        $options = get_option( 'widerrufsrecht_button_options', array() );
-        $form_page_id = $options['form_page_id'] ?? 0;
-        
-        if ( $form_page_id && get_post_status( $form_page_id ) === 'publish' ) {
-            return add_query_arg( array( 'order_id' => $order->get_id() ), get_permalink( $form_page_id ) );
+        // Use ButtonRenderer's URL generation for consistency
+        $plugin = \DKT\Widerrufsrecht\Plugin::get_instance();
+        if ( $plugin && $plugin->get_button_renderer() ) {
+            return $plugin->get_button_renderer()->get_withdrawal_url( $order->get_id() );
         }
         
-        return home_url( '/widerruf/?order_id=' . $order->get_id() );
+        // Fallback to home if plugin not available
+        return home_url();
     }
 }

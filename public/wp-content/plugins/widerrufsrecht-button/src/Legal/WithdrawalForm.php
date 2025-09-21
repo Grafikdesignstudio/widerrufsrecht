@@ -173,7 +173,7 @@ class WithdrawalForm {
 				</div>
 
 				<div class="form-actions">
-					<button type="submit" class="withdrawal-submit-btn" disabled>
+					<button type="submit" name="online_withdrawal_submit" class="withdrawal-submit-btn" disabled>
 						📤 <?php esc_html_e( 'Submit withdrawal binding', 'widerrufsrecht-button' ); ?>
 					</button>
 				</div>

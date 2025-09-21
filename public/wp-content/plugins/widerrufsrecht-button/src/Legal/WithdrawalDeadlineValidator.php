@@ -42,7 +42,6 @@ class WithdrawalDeadlineValidator {
         if ( self::is_already_withdrawn( $order ) ) {
             return false;
         }
-
         return true;
     }
 

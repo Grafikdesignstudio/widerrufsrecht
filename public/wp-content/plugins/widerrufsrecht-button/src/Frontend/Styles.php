@@ -12,25 +12,36 @@ namespace DKT\Widerrufsrecht\Frontend;
 class Styles {
 
 	public function init(): void {
-		add_action( 'wp_head', array( $this, 'output_styles' ) );
+		add_action( 'wp_head', array( $this, 'output_styles' ), 1 );
 		add_action( 'woocommerce_email_styles', array( $this, 'output_email_styles' ) );
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_pre_contractual_styles' ) );
 	}
 
 	public function output_styles(): void {
+		// Prevent output if headers already sent
+		if ( headers_sent() ) {
+			return;
+		}
+		
 		$options = get_option( 'widerrufsrecht_button_options', array() );
+		
+		// Force reload options if empty
+		if ( empty( $options['button_bg_color'] ) || empty( $options['button_hover_color'] ) ) {
+			// Get fresh from database
+			$options = get_option( 'widerrufsrecht_button_options', array() );
+		}
 		
 		$width = absint( $options['button_width_px'] ?? 220 );
 		$height = absint( $options['button_height_px'] ?? 48 );
-		$bg_color = sanitize_hex_color( $options['button_bg_color'] ?? '#DC3545' );
-		$hover_color = sanitize_hex_color( $options['button_hover_color'] ?? '#B02A35' );
+		$bg_color = sanitize_hex_color( $options['button_bg_color'] ?? '#6F42BF' );
+		$hover_color = sanitize_hex_color( $options['button_hover_color'] ?? '#8E43AD' );
 		
-		// Update old blue defaults to new red defaults
-		if ( $bg_color === '#0A7CFF' ) {
-			$bg_color = '#DC3545';
+		// Ensure we have valid colors
+		if ( empty( $bg_color ) ) {
+			$bg_color = '#6F42BF';
 		}
-		if ( $hover_color === '#085FCC' ) {
-			$hover_color = '#B02A35';
+		if ( empty( $hover_color ) ) {
+			$hover_color = '#8E43AD';
 		}
 		
 		?>

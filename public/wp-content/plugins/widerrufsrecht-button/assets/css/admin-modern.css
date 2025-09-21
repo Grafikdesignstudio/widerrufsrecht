@@ -244,10 +244,18 @@
 /* Line-style Input Fields */
 .wr-form-input,
 .wr-form-select,
-.wr-form-textarea {
+.wr-form-textarea,
+.wr-admin-wrap input[type="text"],
+.wr-admin-wrap input[type="email"],
+.wr-admin-wrap input[type="number"],
+.wr-admin-wrap input[type="url"],
+.wr-admin-wrap input[type="password"],
+.wr-admin-wrap input[type="color"],
+.wr-admin-wrap select,
+.wr-admin-wrap textarea {
   width: 100%;
   padding: var(--space-md);
-  border: 1px solid var(--gray-300);
+  border: 1px solid #3C087E !important;
   border-radius: var(--border-radius);
   font-size: var(--font-size-sm);
   background: var(--white);
@@ -269,7 +277,7 @@ select#return_country {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23646970' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%233C087E' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right var(--space-md) center;
   background-size: 12px;
@@ -278,7 +286,7 @@ select#return_country {
 
 .wr-form-textarea {
   padding: var(--space-md);
-  border: 2px solid var(--gray-300);
+  border: 1px solid #3C087E;
   border-radius: var(--border-radius);
   resize: vertical;
   min-height: 120px;
@@ -287,15 +295,15 @@ select#return_country {
 .wr-form-input:hover,
 .wr-form-select:hover,
 .wr-form-textarea:hover {
-  border-color: var(--gray-400);
+  border-color: #5A0BC2;
 }
 
 .wr-form-input:focus,
 .wr-form-select:focus,
 .wr-form-textarea:focus {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 1px var(--primary);
+  border-color: #3C087E;
+  box-shadow: 0 0 0 2px rgba(60, 8, 126, 0.1);
 }
 
 /* Specific styling for select dropdown arrow on hover/focus */
@@ -686,6 +694,26 @@ p.description {
   }
 }
 
+/* Tab Description Styling */
+.wr-tab-header p {
+  font-family: -apple-system, system-ui, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 18px !important;
+  line-height: 26px !important;
+  color: rgb(51, 51, 51) !important;
+  margin-top: var(--space-sm) !important;
+  font-style: normal !important;
+}
+
+/* Specific styling for emails tab description */
+.wr-tab-content[data-tab="emails"] .wr-tab-header p,
+body.toplevel_page_widerrufsrecht-button .wr-tab-header p {
+  font-family: -apple-system, system-ui, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 18px !important;
+  line-height: 26px !important;
+}
+
 /* WordPress Admin Integration */
 .wrap.widerrufsrecht-admin-wrapper {
   margin: 0;
@@ -699,12 +727,17 @@ p.description {
 
 /* Color Contrast Compliance */
 a:focus,
-button:focus,
+button:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 input:focus,
 select:focus,
 textarea:focus {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  outline: none !important;
+  border-color: #3C087E !important;
+  box-shadow: 0 0 0 2px rgba(60, 8, 126, 0.1) !important;
 }
 
 /* Disabled States */
@@ -782,7 +815,7 @@ textarea:focus {
 .wr-preview-form textarea {
   width: 100%;
   padding: var(--space-sm) var(--space-md);
-  border: 1px solid var(--gray-300);
+  border: 1px solid #3C087E;
   border-radius: var(--border-radius);
   font-size: var(--font-size-base);
   background: var(--white);
@@ -793,8 +826,8 @@ textarea:focus {
 .wr-preview-form input[type="email"]:focus,
 .wr-preview-form textarea:focus {
   outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(60, 8, 126, 0.1);
+  border-color: #3C087E;
+  box-shadow: 0 0 0 2px rgba(60, 8, 126, 0.1);
 }
 
 .wr-preview-form .form-info {
@@ -1013,6 +1046,97 @@ textarea:focus {
 .copy-shortcode:active {
   background: var(--primary-light) !important;
   transform: translateY(1px) !important;
+}
+
+/* Email Template Textareas */
+textarea[id*="auto_withdrawal_html"],
+textarea[id*="auto_withdrawal_text"] {
+  background-color: #f8f9fa !important;
+  border: 1px solid var(--gray-300) !important;
+  border-radius: var(--border-radius) !important;
+  font-family: 'Courier New', Consolas, monospace !important;
+}
+
+textarea[id*="auto_withdrawal_html"]:focus,
+textarea[id*="auto_withdrawal_text"]:focus {
+  background-color: #f8f9fa !important;
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 1px var(--primary) !important;
+}
+
+/* Country Selection Tabs */
+.wr-country-tabs {
+  margin: 20px 0;
+}
+
+.wr-tab-nav {
+  display: flex;
+  border-bottom: 2px solid var(--gray-200);
+  gap: 0;
+  margin-bottom: 0;
+}
+
+.wr-tab-button {
+  background: var(--gray-100) !important;
+  border: 1px solid var(--gray-300) !important;
+  border-bottom: none !important;
+  color: var(--gray-700) !important;
+  cursor: pointer !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  padding: 12px 20px !important;
+  position: relative !important;
+  transition: var(--transition) !important;
+  border-radius: 6px 6px 0 0 !important;
+  margin-right: 4px !important;
+}
+
+.wr-tab-button:hover {
+  background: var(--gray-50) !important;
+  color: var(--primary) !important;
+}
+
+.wr-tab-button.active {
+  background: var(--white) !important;
+  color: var(--primary) !important;
+  border-color: var(--primary) !important;
+  border-bottom: 2px solid var(--white) !important;
+  margin-bottom: -2px !important;
+  z-index: 1 !important;
+}
+
+.wr-tab-button.active::after {
+  content: '' !important;
+  position: absolute !important;
+  bottom: -2px !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 2px !important;
+  background: var(--white) !important;
+}
+
+.wr-country-content {
+  background: var(--white) !important;
+  border: 1px solid var(--gray-200) !important;
+  border-radius: 0 6px 6px 6px !important;
+  padding: var(--space-lg) !important;
+  margin-top: -1px !important;
+}
+
+.wr-country-content[style*="display: none"] {
+  display: none !important;
+}
+
+.wr-country-content h4 {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  margin: 0 0 var(--space-md) 0 !important;
+  padding-bottom: 8px !important;
+  border-bottom: 1px solid var(--gray-200) !important;
+  color: var(--gray-800) !important;
 }
 
 /* Cache refresh - Updated: <?php echo date('Y-m-d H:i:s'); ?> */

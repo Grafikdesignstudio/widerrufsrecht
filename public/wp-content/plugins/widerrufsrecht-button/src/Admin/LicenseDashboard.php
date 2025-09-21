@@ -170,7 +170,7 @@ class LicenseDashboard {
 		global $wpdb;
 
 		// Get all license orders
-		$license_orders = $wpdb->get_results("
+		$license_orders = $wpdb->get_results($wpdb->prepare("
 			SELECT 
 				p.ID as order_id,
 				p.post_date,
@@ -179,15 +179,15 @@ class LicenseDashboard {
 				oim_license_status.meta_value as license_status,
 				oim_license_plan.meta_value as license_plan
 			FROM {$wpdb->posts} p
-			LEFT JOIN {$wpdb->postmeta} pm_total ON p.ID = pm_total.post_id AND pm_total.meta_key = '_order_total'
+			LEFT JOIN {$wpdb->postmeta} pm_total ON p.ID = pm_total.post_id AND pm_total.meta_key = %s
 			LEFT JOIN {$wpdb->prefix}woocommerce_order_items oi ON p.ID = oi.order_id
-			LEFT JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim_license_key ON oi.order_item_id = oim_license_key.order_item_id AND oim_license_key.meta_key = '_wr_license_key'
-			LEFT JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim_license_status ON oi.order_item_id = oim_license_status.order_item_id AND oim_license_status.meta_key = '_wr_license_status'
-			LEFT JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim_license_plan ON oi.order_item_id = oim_license_plan.order_item_id AND oim_license_plan.meta_key = '_wr_license_plan'
-			WHERE p.post_type = 'shop_order'
+			LEFT JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim_license_key ON oi.order_item_id = oim_license_key.order_item_id AND oim_license_key.meta_key = %s
+			LEFT JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim_license_status ON oi.order_item_id = oim_license_status.order_item_id AND oim_license_status.meta_key = %s
+			LEFT JOIN {$wpdb->prefix}woocommerce_order_itemmeta oim_license_plan ON oi.order_item_id = oim_license_plan.order_item_id AND oim_license_plan.meta_key = %s
+			WHERE p.post_type = %s
 			AND oim_license_key.meta_value IS NOT NULL
 			AND oim_license_key.meta_value != ''
-		");
+		", '_order_total', '_wr_license_key', '_wr_license_status', '_wr_license_plan', 'shop_order'));
 
 		$stats = array(
 			'total_licenses' => 0,

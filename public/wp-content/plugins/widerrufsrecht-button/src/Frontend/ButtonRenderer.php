@@ -20,21 +20,12 @@ class ButtonRenderer {
 		add_shortcode( 'withdrawal_button', array( $this, 'render_shortcode' ) );
 		add_shortcode( 'widerruf_button', array( $this, 'render_shortcode' ) );
 
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		// Always add the hook, check settings inside the method to allow dynamic changes
+		add_action( 'woocommerce_thankyou', array( $this, 'render_on_thankyou' ), 20 );
 
-		// Register hooks based on enabled placements
-		if ( ! empty( $options['enable_thankyou'] ) ) {
-			add_action( 'woocommerce_thankyou', array( $this, 'render_on_thankyou' ), 20 );
-		}
-
-		// Disabled: Order actions button has been replaced by countdown widget for better UX
-		// if ( ! empty( $options['enable_myaccount_orders'] ) ) {
-		//	add_filter( 'woocommerce_my_account_my_orders_actions', array( $this, 'add_myaccount_orders_action' ), 10, 2 );
-		// }
-
-		if ( ! empty( $options['enable_myaccount_single'] ) ) {
-			add_action( 'woocommerce_order_details_after_order_table', array( $this, 'render_on_myaccount_single' ) );
-		}
+		// Always add hooks, check settings dynamically inside methods
+		add_filter( 'woocommerce_my_account_my_orders_actions', array( $this, 'add_myaccount_orders_action' ), 10, 2 );
+		add_action( 'woocommerce_order_details_after_order_table', array( $this, 'render_on_myaccount_single' ) );
 
 		// Handle withdrawal URL visits
 		add_action( 'init', array( $this, 'handle_withdrawal_url' ) );
@@ -95,7 +86,7 @@ class ButtonRenderer {
 		
 		// Get form page URL
 		$form_page_id = $options['form_page_id'] ?? 0;
-		$form_url = $form_page_id ? get_permalink( $form_page_id ) : home_url( '/widerruf/' );
+		$form_url = $form_page_id ? get_permalink( $form_page_id ) : home_url();
 		
 		wp_localize_script(
 			'widerrufsrecht-button',
@@ -140,58 +131,41 @@ class ButtonRenderer {
 	 * @return string Secure URL.
 	 */
 	public function get_withdrawal_url( int $order_id ): string {
-		// Multi-tier fallback system for maximum compatibility
+		// Priorität 1: Konfigurierte Formular-Seite
 		$options = get_option( 'widerrufsrecht_button_options', array() );
 		$form_page_id = $options['form_page_id'] ?? 0;
 		
-		// Tier 1: Dedicated withdrawal form page (if configured and exists)
 		if ( $form_page_id && get_post_status( $form_page_id ) === 'publish' ) {
-			$nonce = wp_create_nonce( 'widerruf_request_' . $order_id );
 			$url = add_query_arg(
 				array(
 					'order_id' => $order_id,
-					'nonce'    => $nonce,
 				),
 				get_permalink( $form_page_id )
 			);
 			return esc_url( $url );
 		}
 		
-		// Tier 2: WooCommerce My Account withdrawal endpoint (primary fallback)
-		$account_page_id = wc_get_page_id( 'myaccount' );
-		if ( $account_page_id && get_post_status( $account_page_id ) === 'publish' ) {
-			$base_url = get_permalink( $account_page_id );
-			$withdrawal_url = trailingslashit( $base_url ) . 'withdrawal/';
-			$url = add_query_arg(
-				array(
-					'order_id' => $order_id,
-				),
-				$withdrawal_url
-			);
-			return esc_url( $url );
+		// Priorität 2: Suche automatisch nach Seite mit WithdrawalForm
+		$pages = get_posts( array(
+			'post_type' => 'page',
+			'post_status' => 'publish',
+			'posts_per_page' => -1,
+		) );
+		
+		foreach ( $pages as $page ) {
+			if ( has_shortcode( $page->post_content, 'withdrawal_form' ) ) {
+				$url = add_query_arg(
+					array(
+						'order_id' => $order_id,
+					),
+					get_permalink( $page->ID )
+				);
+				return esc_url( $url );
+			}
 		}
 		
-		// Tier 3: WooCommerce endpoint function (secondary fallback)
-		if ( function_exists( 'wc_get_account_endpoint_url' ) ) {
-			$url = add_query_arg(
-				array(
-					'order_id' => $order_id,
-				),
-				wc_get_account_endpoint_url( 'withdrawal' )
-			);
-			return esc_url( $url );
-		}
-		
-		// Tier 4: Generic withdrawal URL (last resort - ensures functionality always works)
-		$nonce = wp_create_nonce( 'widerruf_request_' . $order_id );
-		$url = add_query_arg(
-			array(
-				'order_id' => $order_id,
-				'nonce'    => $nonce,
-			),
-			home_url( '/widerruf/' )
-		);
-		return esc_url( $url );
+		// Fallback: Return to homepage if no form page configured
+		return home_url();
 	}
 
 	/**
@@ -333,6 +307,12 @@ class ButtonRenderer {
 	}
 
 	public function render_on_thankyou( int $order_id ): void {
+		// Check if thank you page button is enabled in settings
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		if ( empty( $options['enable_thankyou'] ) ) {
+			return; // Setting is disabled
+		}
+		
 		if ( self::$rendered_on_thankyou ) {
 			return; // Prevent duplicate rendering
 		}
@@ -392,6 +372,18 @@ class ButtonRenderer {
 	}
 
 	public function add_myaccount_orders_action( array $actions, \WC_Order $order ): array {
+		// Check if orders page button is enabled in settings
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		if ( empty( $options['enable_myaccount_orders'] ) ) {
+			return $actions; // Setting is disabled
+		}
+		
+		// IMPORTANT: Only show in orders list, NOT in single order view
+		// Check if we're on the single order view page
+		if ( is_wc_endpoint_url( 'view-order' ) ) {
+			return $actions; // Skip button on single order detail page
+		}
+		
 		// Check if withdrawal is still allowed
 		if ( ! WithdrawalDeadlineValidator::should_show_withdrawal_button( $order ) || $this->has_exempt_products( $order ) ) {
 			return $actions;
@@ -423,6 +415,12 @@ class ButtonRenderer {
 	}
 
 	public function render_on_myaccount_single( \WC_Order $order ): void {
+		// Check if single order page button is enabled in settings
+		$options = get_option( 'widerrufsrecht_button_options', array() );
+		if ( empty( $options['enable_myaccount_single'] ) ) {
+			return; // Setting is disabled
+		}
+		
 		// Skip if already rendered on thank you page in same request
 		if ( self::$rendered_on_thankyou ) {
 			return;
@@ -479,43 +477,14 @@ class ButtonRenderer {
 		echo '</div>';
 	}
 
-	/**
-	 * Generate URL for withdrawal button
-	 *
-	 * @param int $order_id Optional order ID.
-	 * @return string URL for withdrawal button.
-	 */
-	private function get_button_url( int $order_id = 0 ): string {
-		$options = get_option( 'widerrufsrecht_button_options', array() );
-		$form_page_id = $options['form_page_id'] ?? 0;
-		
-		// If form page is set and valid, build redirect URL
-		if ( $form_page_id && get_permalink( $form_page_id ) ) {
-			$url = get_permalink( $form_page_id );
-			
-			$args = array(
-				'_wpnonce' => wp_create_nonce( 'widerruf_request' ),
-			);
-			
-			if ( $order_id > 0 ) {
-				$args['order_id'] = $order_id;
-			}
-			
-			return add_query_arg( $args, $url );
-		}
-		
-		// Fallback to # if no form page is configured
-		return '#';
-	}
-
 	private function render_button( int $product_id = 0, int $order_id = 0 ): string {
 		$this->enqueue_assets();
 
 		$options      = get_option( 'widerrufsrecht_button_options', array() );
 		$button_label = $options['button_label'] ?? __( 'Withdraw from contract', 'widerrufsrecht-button' );
 		
-		// Generate link to form page or fallback to #
-		$url = $this->get_button_url( $order_id );
+		// Generate link to form page
+		$url = $this->get_withdrawal_url( $order_id );
 
 		$data_attrs = array();
 		if ( $product_id > 0 ) {
@@ -615,12 +584,29 @@ class ButtonRenderer {
 		// Get excluded product types from settings
 		$options = get_option( 'widerrufsrecht_button_options', array() );
 		$excluded_types = $options['excluded_product_types'] ?? array();
+		$excluded_categories = $options['excluded_categories'] ?? array();
 		
 		foreach ( $order->get_items() as $item ) {
 			$product = $item->get_product();
 			
 			if ( ! $product ) {
 				continue;
+			}
+
+			$product_id = $product->get_id();
+			
+			// PRIORITY 1: Check product meta field for individual exclusion
+			$is_excluded = get_post_meta( $product_id, '_withdrawal_excluded', true );
+			if ( $is_excluded === 'yes' ) {
+				return true;
+			}
+			
+			// PRIORITY 2: Check product categories for exclusion
+			if ( ! empty( $excluded_categories ) ) {
+				$product_categories = wp_get_post_terms( $product_id, 'product_cat', array( 'fields' => 'ids' ) );
+				if ( array_intersect( $product_categories, $excluded_categories ) ) {
+					return true;
+				}
 			}
 
 			// Check if product has exempt type

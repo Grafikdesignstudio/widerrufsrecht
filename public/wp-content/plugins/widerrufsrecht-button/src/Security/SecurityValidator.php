@@ -217,7 +217,7 @@ class SecurityValidator {
         $rate_key = 'security_rate_' . md5( $ip . $action );
         $attempts = get_transient( $rate_key ) ?: 0;
 
-        if ( $attempts >= 10 ) { // Max 10 Versuche pro Stunde
+        if ( $attempts >= 5 ) { // SECURITY: Max 5 Versuche pro Stunde (reduziert von 10)
             return false;
         }
 
@@ -303,44 +303,90 @@ class SecurityValidator {
     }
 
     /**
-     * Sichere Client-IP Ermittlung
+     * SECURITY: Sichere Client-IP Ermittlung mit Trusted Proxy Validation
      */
     public static function get_client_ip(): string {
-        // Vertrauenswürdige Headers in Reihenfolge der Priorität
+        // SECURITY: Define trusted proxy ranges (adjust for your infrastructure)
+        $trusted_proxies = array(
+            '127.0.0.1',      // Localhost
+            '10.0.0.0/8',     // Private networks
+            '172.16.0.0/12',  // Private networks
+            '192.168.0.0/16', // Private networks
+        );
+        
+        $remote_addr = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+        
+        // If request doesn't come from trusted proxy, use REMOTE_ADDR directly
+        if ( ! self::is_trusted_proxy( $remote_addr, $trusted_proxies ) ) {
+            return $remote_addr;
+        }
+        
+        // Only trust forwarded headers from trusted proxies
         $headers = array(
-            'HTTP_CF_CONNECTING_IP',     // Cloudflare
-            'HTTP_CLIENT_IP',
-            'HTTP_X_FORWARDED_FOR',
-            'HTTP_X_FORWARDED',
-            'HTTP_X_CLUSTER_CLIENT_IP',
-            'HTTP_FORWARDED_FOR',
-            'HTTP_FORWARDED',
-            'REMOTE_ADDR'
+            'HTTP_CF_CONNECTING_IP',     // Cloudflare (only if using Cloudflare)
+            'HTTP_X_FORWARDED_FOR',      // Standard proxy header
+            'HTTP_X_REAL_IP',           // Nginx proxy
         );
 
         foreach ( $headers as $header ) {
             if ( ! empty( $_SERVER[$header] ) ) {
                 $ip = $_SERVER[$header];
                 
-                // Multiple IPs (comma-separated)
+                // Handle multiple IPs (comma-separated) - take the first
                 if ( strpos( $ip, ',' ) !== false ) {
                     $ip = trim( explode( ',', $ip )[0] );
                 }
 
-                // IP validieren
+                // Validate IP and exclude private ranges for public IPs
                 if ( filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE ) ) {
                     return $ip;
                 }
             }
         }
 
-        return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+        return $remote_addr;
+    }
+    
+    /**
+     * SECURITY: Check if IP is from trusted proxy
+     */
+    private static function is_trusted_proxy( string $ip, array $trusted_ranges ): bool {
+        foreach ( $trusted_ranges as $range ) {
+            if ( strpos( $range, '/' ) !== false ) {
+                // CIDR notation
+                if ( self::ip_in_range( $ip, $range ) ) {
+                    return true;
+                }
+            } else {
+                // Single IP
+                if ( $ip === $range ) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+    
+    /**
+     * SECURITY: Check if IP is in CIDR range
+     */
+    private static function ip_in_range( string $ip, string $cidr ): bool {
+        list( $subnet, $bits ) = explode( '/', $cidr );
+        if ( ! filter_var( $ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4 ) ) {
+            return false;
+        }
+        $ip = ip2long( $ip );
+        $subnet = ip2long( $subnet );
+        $mask = -1 << ( 32 - $bits );
+        $subnet &= $mask;
+        return ( $ip & $mask ) === $subnet;
     }
 
     /**
      * Content Security Policy Headers setzen
      */
     public static function set_security_headers(): void {
+        // Prüfe ob Header bereits gesendet wurden
         if ( headers_sent() ) {
             return;
         }
@@ -379,6 +425,11 @@ class SecurityValidator {
      */
     public static function secure_session_start(): void {
         if ( session_status() === PHP_SESSION_NONE ) {
+            // Check if headers have already been sent
+            if ( headers_sent() ) {
+                return; // Cannot configure session after headers are sent
+            }
+            
             // Sichere Session-Konfiguration
             ini_set( 'session.cookie_httponly', '1' );
             ini_set( 'session.cookie_secure', is_ssl() ? '1' : '0' );
@@ -430,11 +481,13 @@ class SecurityValidator {
         );
 
         // In Datei loggen (für kritische Events)
-        error_log( 
+        if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+        	error_log( 
             'WIDERRUF_SECURITY: ' . json_encode( $log_entry, JSON_UNESCAPED_UNICODE ),
             3,
             WP_CONTENT_DIR . '/widerruf-security.log'
         );
+        }
 
         // Optional: In Datenbank speichern für Dashboard
         $security_log = get_option( 'widerrufsrecht_security_log', array() );

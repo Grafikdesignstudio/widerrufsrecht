@@ -106,15 +106,23 @@ class PremiumProductTypes {
 		// Add product type selector in admin
 		add_filter( 'product_type_selector', array( $this, 'add_product_type_selector' ) );
 		add_filter( 'woocommerce_product_class', array( $this, 'get_product_class' ), 10, 2 );
-		add_filter( 'woocommerce_product_data_tabs', array( $this, 'add_withdrawal_exempt_tab' ) );
-		add_action( 'woocommerce_product_data_panels', array( $this, 'add_withdrawal_exempt_panel' ) );
-		add_action( 'woocommerce_process_product_meta', array( $this, 'save_withdrawal_exempt_data' ) );
+		
+		// Handle product type saving with lower priority to run after ProductWithdrawalMeta
+		add_action( 'woocommerce_process_product_meta', array( $this, 'save_premium_product_type' ), 20, 1 );
+		add_action( 'save_post', array( $this, 'handle_product_type_save' ), 20, 2 );
+		
+		// Ensure product type is loaded correctly in admin
+		add_action( 'woocommerce_product_options_general_product_data', array( $this, 'preserve_premium_product_type' ) );
 		
 		// Integrate with withdrawal logic
 		add_filter( 'widerrufsrecht_is_product_exempt', array( $this, 'check_product_exemption' ), 10, 2 );
 		
 		// Admin enhancements
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
+		
+		// Ensure pricing fields are available for premium types
+		add_filter( 'woocommerce_product_data_tabs', array( $this, 'ensure_pricing_tab_visibility' ) );
+		add_action( 'woocommerce_product_data_panels', array( $this, 'ensure_pricing_fields_visibility' ) );
 		
 		// AJAX handlers
 		add_action( 'wp_ajax_widerrufsrecht_get_exemption_data', array( $this, 'ajax_get_exemption_data' ) );
@@ -136,7 +144,7 @@ class PremiumProductTypes {
 	}
 
 	/**
-	 * Create premium product types on plugin activation
+	 * Create premium product types on plugin activation and restore assignments
 	 */
 	public function create_premium_product_types(): void {
 		global $wpdb;
@@ -153,15 +161,46 @@ class PremiumProductTypes {
 		// Store list of created types for cleanup
 		update_option( 'widerrufsrecht_created_premium_types', $created_types );
 		
+		// RESTORE STORED ASSIGNMENTS from previous deactivation
+		$stored_assignments = get_option( 'widerrufsrecht_stored_premium_assignments', array() );
+		$restored_count = 0;
+		
+		if ( ! empty( $stored_assignments ) ) {
+			foreach ( $stored_assignments as $product_id => $premium_type ) {
+				// Verify product still exists and premium type is valid
+				if ( get_post( $product_id ) && isset( $this->premium_types[ $premium_type ] ) ) {
+					// Restore premium type
+					update_post_meta( $product_id, '_product_type', $premium_type );
+					
+					// AUTOMATICALLY re-exclude (new simplified logic)
+					update_post_meta( $product_id, '_withdrawal_excluded', 'yes' );
+					update_post_meta( $product_id, '_withdrawal_exclusion_type', $this->get_exclusion_type_for_premium_type( $premium_type ) );
+					
+					// Add back to exceptions category
+					$exceptions_category_id = get_option( 'widerrufsrecht_exceptions_category_id' );
+					if ( $exceptions_category_id ) {
+						wp_set_object_terms( $product_id, intval( $exceptions_category_id ), 'product_cat', true );
+					}
+					
+					$restored_count++;
+				}
+			}
+			
+			// Clean up stored assignments after restoration
+			delete_option( 'widerrufsrecht_stored_premium_assignments' );
+		}
+		
 		// Create database table for exemption logs
 		$this->create_exemption_log_table();
 		
-		// Log creation
-		error_log( 'Widerrufsrecht Plugin: Created ' . count( $created_types ) . ' premium product types' );
+		// Log creation and restoration
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			error_log( "Widerrufsrecht Plugin: Created " . count( $created_types ) . " premium product types and restored {$restored_count} product assignments" );
+		}
 	}
 
 	/**
-	 * Remove premium product types on plugin deactivation
+	 * Store premium product assignments before deactivation
 	 */
 	public function remove_premium_product_types(): void {
 		$created_types = get_option( 'widerrufsrecht_created_premium_types', array() );
@@ -172,9 +211,10 @@ class PremiumProductTypes {
 		
 		global $wpdb;
 		$reassigned_products = 0;
+		$stored_assignments = array();
 		
 		foreach ( $created_types as $type_key ) {
-			// Find all products with this type
+			// Find all products with this type and STORE their assignments
 			$products = get_posts( array(
 				'post_type' => 'product',
 				'meta_query' => array(
@@ -187,25 +227,31 @@ class PremiumProductTypes {
 				'fields' => 'ids',
 			) );
 			
-			// Reassign products to 'simple' type
+			// Store assignments for restoration
+			foreach ( $products as $product_id ) {
+				$stored_assignments[ $product_id ] = $type_key;
+			}
+			
+			// Reassign products to 'simple' type temporarily
 			foreach ( $products as $product_id ) {
 				update_post_meta( $product_id, '_product_type', 'simple' );
+				// Remove exclusion status temporarily 
+				update_post_meta( $product_id, '_withdrawal_excluded', 'no' );
+				delete_post_meta( $product_id, '_withdrawal_exclusion_type' );
 				$reassigned_products++;
-				
-				// Clean up premium type metadata
-				delete_post_meta( $product_id, '_withdrawal_exempt_reason' );
-				delete_post_meta( $product_id, '_withdrawal_exempt_customer_info' );
 			}
 		}
 		
-		// Clean up options
+		// STORE ASSIGNMENTS for restoration on reactivation
+		update_option( 'widerrufsrecht_stored_premium_assignments', $stored_assignments );
+		
+		// Clean up types (but keep assignments for restoration)
 		delete_option( 'widerrufsrecht_created_premium_types' );
 		
-		// Drop exemption log table
-		$wpdb->query( "DROP TABLE IF EXISTS {$wpdb->prefix}widerrufsrecht_exemption_log" );
-		
-		// Log cleanup
-		error_log( "Widerrufsrecht Plugin: Removed premium product types and reassigned {$reassigned_products} products to 'simple' type" );
+		// Log cleanup but indicate assignments are stored
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			error_log( "Widerrufsrecht Plugin: Temporarily removed premium product types and stored {$reassigned_products} assignments for restoration" );
+		}
 	}
 
 	/**
@@ -237,137 +283,237 @@ class PremiumProductTypes {
 	}
 
 	/**
-	 * Add withdrawal exemption tab to product data
+	 * Save premium product type when product is saved
 	 */
-	public function add_withdrawal_exempt_tab( array $tabs ): array {
-		$tabs['withdrawal_exempt'] = array(
-			'label'    => 'Widerrufsausnahme',
-			'target'   => 'withdrawal_exempt_data',
-			'class'    => array( 'show_if_widerruf_exempt' ),
-			'priority' => 25,
+	public function save_premium_product_type( int $product_id ): void {
+		// Get the current product type from database
+		$current_type = get_post_meta( $product_id, '_product_type', true );
+		
+		// Check both standard field and our backup field for new type
+		$new_product_type = '';
+		
+		if ( isset( $_POST['premium_product_type'] ) ) {
+			$new_product_type = sanitize_text_field( $_POST['premium_product_type'] );
+		} elseif ( isset( $_POST['product-type'] ) ) {
+			$new_product_type = sanitize_text_field( $_POST['product-type'] );
+		}
+		
+		// FALLBACK: If no product type is sent but we had a premium type, preserve it
+		if ( empty( $new_product_type ) && $this->is_premium_exempt_type( $current_type ) ) {
+			$new_product_type = $current_type;
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( "Product $product_id: No product type in POST, preserving existing premium type: $current_type" );
+			}
+		}
+		
+		// ADDITIONAL CHECK: If a premium type is being changed to 'simple', ask if this is intentional
+		if ( $this->is_premium_exempt_type( $current_type ) && $new_product_type === 'simple' ) {
+			// Check if this was an intentional change via our specific field
+			if ( ! isset( $_POST['intentional_premium_to_simple'] ) ) {
+				// Preserve the premium type instead of changing to simple
+				$new_product_type = $current_type;
+				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+					error_log( "Product $product_id: Prevented unintentional change from premium type '$current_type' to 'simple'" );
+				}
+			}
+		}
+		
+		if ( empty( $new_product_type ) ) {
+			return;
+		}
+		
+		// Check if we're changing FROM a premium type TO a regular type
+		if ( $this->is_premium_exempt_type( $current_type ) && ! $this->is_premium_exempt_type( $new_product_type ) ) {
+			// Clean up all withdrawal exclusion data when changing from premium to regular
+			update_post_meta( $product_id, '_product_type', $new_product_type );
+			delete_post_meta( $product_id, '_withdrawal_excluded' );
+			delete_post_meta( $product_id, '_withdrawal_exclusion_type' );
+			delete_post_meta( $product_id, '_withdrawal_custom_reason' );
+			
+			// Remove from withdrawal exceptions category
+			$exceptions_category_id = get_option( 'widerrufsrecht_exceptions_category_id' );
+			if ( $exceptions_category_id ) {
+				wp_remove_object_terms( $product_id, intval( $exceptions_category_id ), 'product_cat' );
+			}
+			
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			
+				error_log( "Product $product_id changed from premium type '$current_type' to regular type '$new_product_type' - withdrawal exclusion data cleared" );
+			
+			}
+			return;
+		}
+		
+		// Check if it's one of our premium types
+		if ( $this->is_premium_exempt_type( $new_product_type ) ) {
+			// Save the premium type
+			update_post_meta( $product_id, '_product_type', $new_product_type );
+			
+			// NEW SIMPLIFIED LOGIC: Premium types are AUTOMATICALLY excluded
+			update_post_meta( $product_id, '_withdrawal_excluded', 'yes' );
+			update_post_meta( $product_id, '_withdrawal_exclusion_type', $this->get_exclusion_type_for_premium_type( $new_product_type ) );
+			
+			// Set default display settings if not already set
+			$show_on_product = get_post_meta( $product_id, '_withdrawal_show_on_product', true );
+			$show_on_checkout = get_post_meta( $product_id, '_withdrawal_show_on_checkout', true );
+			
+			if ( $show_on_product === '' ) {
+				update_post_meta( $product_id, '_withdrawal_show_on_product', 'yes' );
+			}
+			if ( $show_on_checkout === '' ) {
+				update_post_meta( $product_id, '_withdrawal_show_on_checkout', 'yes' );
+			}
+			
+			// Clean up old manual settings
+			delete_post_meta( $product_id, '_withdrawal_custom_reason' );
+			
+			// Add to withdrawal exceptions category
+			$exceptions_category_id = get_option( 'widerrufsrecht_exceptions_category_id' );
+			if ( $exceptions_category_id ) {
+				wp_set_object_terms( $product_id, intval( $exceptions_category_id ), 'product_cat', true );
+			}
+			
+			// Log the exemption assignment
+			$this->log_exemption_assignment( $product_id, $new_product_type );
+			
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			
+				error_log( "Premium product type saved: $new_product_type for product $product_id - AUTOMATICALLY EXCLUDED" );
+			
+			}
+		} else {
+			// Regular product type - just save it
+			update_post_meta( $product_id, '_product_type', $new_product_type );
+			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+				error_log( "Regular product type saved: $new_product_type for product $product_id" );
+			}
+		}
+	}
+
+	/**
+	 * Handle product type saving on general save_post hook
+	 */
+	public function handle_product_type_save( int $post_id, $post ): void {
+		if ( $post->post_type !== 'product' ) {
+			return;
+		}
+
+		if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'edit_post', $post_id ) ) {
+			return;
+		}
+
+		$this->save_premium_product_type( $post_id );
+	}
+
+	/**
+	 * Get exclusion type for premium product type
+	 */
+	private function get_exclusion_type_for_premium_type( string $premium_type ): string {
+		$mapping = array(
+			'widerruf_massanfertigungen' => 'custom_products',
+			'widerruf_verderbliche_waren' => 'perishable_goods',
+			'widerruf_hygieneartikel' => 'hygiene_products',
+			'widerruf_versiegelte_medien' => 'audio_video_software',
+			'widerruf_digitale_inhalte' => 'digital_content',
+			'widerruf_dienstleistungen' => 'services',
+			'widerruf_presseprodukte' => 'press_products',
+			'widerruf_termingebunden' => 'scheduled_services',
+			'widerruf_untrennbar_vermischt' => 'mixed_goods',
+			'widerruf_versteigerungen' => 'public_auctions',
+			'widerruf_notdienste' => 'urgent_repairs',
 		);
-		
-		return $tabs;
+
+		return $mapping[ $premium_type ] ?? 'custom';
 	}
 
 	/**
-	 * Add withdrawal exemption data panel
+	 * Check if product type is a premium exempt type
 	 */
-	public function add_withdrawal_exempt_panel(): void {
+	public function is_premium_exempt_type( string $product_type ): bool {
+		return array_key_exists( $product_type, $this->premium_types );
+	}
+
+	/**
+	 * Preserve premium product type in admin form
+	 */
+	public function preserve_premium_product_type(): void {
 		global $post;
-		
-		$product = wc_get_product( $post->ID );
-		$current_type = $product ? $product->get_type() : 'simple';
-		$is_exempt = $this->is_premium_exempt_type( $current_type );
-		
-		?>
-		<div id="withdrawal_exempt_data" class="panel woocommerce_options_panel">
-			<div class="options_group">
+		if ( ! $post || $post->post_type !== 'product' ) {
+			return;
+		}
+
+		$product_type = get_post_meta( $post->ID, '_product_type', true );
+		if ( $this->is_premium_exempt_type( $product_type ) ) {
+			// Force the correct type to be selected in the dropdown
+			echo '<script type="text/javascript">
+				jQuery(document).ready(function($) {
+					var premiumType = "' . esc_js( $product_type ) . '";
+					
+					// Set the correct premium type in the dropdown
+					$("#product-type").val(premiumType);
+					
+					// Mark as preserved to prevent overriding
+					$("#product-type").attr("data-premium-preserved", "true");
+					
+					// Trigger change event to update the display
+					$("#product-type").trigger("change");
+					
+					// Monitor for changes that would reset to simple
+					$("#product-type").on("change", function() {
+						var newValue = $(this).val();
+						if (newValue === "simple" && $(this).attr("data-premium-preserved") === "true") {
+							// Ask for confirmation before changing from premium to simple
+							if (!confirm("Möchten Sie wirklich die Premium-Produktgruppe entfernen und zu einem einfachen Produkt wechseln?")) {
+								// Revert to premium type
+								$(this).val(premiumType);
+								return false;
+							} else {
+								// User confirmed, add hidden field to indicate intentional change
+								if (!$("input[name=\"intentional_premium_to_simple\"]").length) {
+									$("<input>").attr({
+										type: "hidden",
+										name: "intentional_premium_to_simple",
+										value: "1"
+									}).appendTo("#post");
+								}
+							}
+						}
+					});
+					
+					// Log for debugging
+					console.log("Premium type preserved: " + premiumType);
+				});
 				
-				<?php if ( $is_exempt ): ?>
-					<?php $type_data = $this->premium_types[ $current_type ] ?? null; ?>
-					<?php if ( $type_data ): ?>
-						<div class="widerruf-exempt-info">
-							<h3><?php echo esc_html( $type_data['label'] ); ?></h3>
-							<p><strong>Rechtliche Grundlage:</strong> <?php echo esc_html( $type_data['eu_article'] ); ?></p>
-							<p><strong>Beschreibung:</strong> <?php echo esc_html( $type_data['description'] ); ?></p>
-							
-							<div class="exempt-examples">
-								<strong>Beispiele:</strong>
-								<ul>
-									<?php foreach ( $type_data['examples'] as $example ): ?>
-										<li><?php echo esc_html( $example ); ?></li>
-									<?php endforeach; ?>
-								</ul>
-							</div>
-							
-							<div class="exempt-notice">
-								<p><strong>⚠️ Wichtiger Hinweis:</strong> Produkte dieses Typs sind automatisch vom Widerrufsrecht ausgenommen. 
-								Kunden werden entsprechend informiert und sehen keinen Widerruf-Button.</p>
-							</div>
-						</div>
-					<?php endif; ?>
-				<?php else: ?>
-					<p>ℹ️ Dieses Produkt unterliegt dem normalen 14-tägigen Widerrufsrecht.</p>
-					<p>Um eine Widerrufsausnahme zu aktivieren, wählen Sie einen entsprechenden Produkttyp aus der Liste oben.</p>
-				<?php endif; ?>
-				
-				<?php
-				woocommerce_wp_text_input( array(
-					'id'          => '_withdrawal_exempt_reason',
-					'label'       => 'Zusätzliche Begründung (optional)',
-					'placeholder' => 'Spezifische Begründung für diese Ausnahme...',
-					'desc_tip'    => true,
-					'description' => 'Optionale zusätzliche Erklärung für Kunden',
-				) );
-				
-				woocommerce_wp_checkbox( array(
-					'id'          => '_withdrawal_exempt_customer_info',
-					'label'       => 'Kunden über Ausnahme informieren',
-					'description' => 'Zeigt einen Hinweis auf der Produktseite',
-					'value'       => get_post_meta( $post->ID, '_withdrawal_exempt_customer_info', true ) ?: 'yes',
-				) );
-				?>
-				
-			</div>
-		</div>
-		
-		<style>
-		.widerruf-exempt-info {
-			background: #f8f9fa;
-			border: 2px solid #e9ecef;
-			border-radius: 6px;
-			padding: 20px;
-			margin: 15px 0;
+				// Also override form submission to ensure premium type is sent
+				jQuery(document).on("submit", "#post", function() {
+					var currentType = jQuery("#product-type").val();
+					if (currentType && currentType.startsWith("widerruf_")) {
+						// Ensure the premium type is included in form data
+						if (!jQuery("input[name=\"premium_product_type\"]").length) {
+							jQuery("<input>").attr({
+								type: "hidden",
+								name: "premium_product_type",
+								value: currentType
+							}).appendTo("#post");
+						}
+						console.log("Premium type will be saved: " + currentType);
+					}
+				});
+			</script>';
 		}
-		.widerruf-exempt-info h3 {
-			color: #495057;
-			margin: 0 0 15px 0;
-			font-size: 16px;
-		}
-		.exempt-examples ul {
-			margin: 10px 0;
-			padding-left: 20px;
-		}
-		.exempt-examples li {
-			margin: 5px 0;
-			color: #6c757d;
-		}
-		.exempt-notice {
-			background: #fff3cd;
-			border: 1px solid #ffeaa7;
-			border-radius: 4px;
-			padding: 12px;
-			margin: 15px 0 0 0;
-		}
-		.exempt-notice p {
-			margin: 0;
-			color: #856404;
-		}
-		</style>
-		<?php
 	}
 
 	/**
-	 * Save withdrawal exemption data
-	 */
-	public function save_withdrawal_exempt_data( int $product_id ): void {
-		$reason = sanitize_textarea_field( $_POST['_withdrawal_exempt_reason'] ?? '' );
-		$customer_info = isset( $_POST['_withdrawal_exempt_customer_info'] ) ? 'yes' : 'no';
-		
-		update_post_meta( $product_id, '_withdrawal_exempt_reason', $reason );
-		update_post_meta( $product_id, '_withdrawal_exempt_customer_info', $customer_info );
-		
-		// Log exemption assignment
-		$this->log_exemption_assignment( $product_id, get_post_meta( $product_id, '_product_type', true ) );
-	}
-
-	/**
-	 * Check if product is exempt from withdrawal
+	 * Check if product is exempt from withdrawal - SIMPLIFIED LOGIC
 	 */
 	public function check_product_exemption( bool $is_exempt, \WC_Product $product ): bool {
 		$product_type = $product->get_type();
 		
+		// Premium types are ALWAYS exempt - no additional checks needed
 		if ( $this->is_premium_exempt_type( $product_type ) ) {
 			return true;
 		}
@@ -375,12 +521,6 @@ class PremiumProductTypes {
 		return $is_exempt;
 	}
 
-	/**
-	 * Check if type is premium exempt type
-	 */
-	private function is_premium_exempt_type( string $type ): bool {
-		return array_key_exists( $type, $this->premium_types );
-	}
 
 	/**
 	 * Enqueue admin assets
@@ -613,5 +753,59 @@ class PremiumProductTypes {
 		wp_send_json_success( array(
 			'message' => 'Reason saved successfully',
 		) );
+	}
+
+	/**
+	 * Ensure pricing tab is always visible for premium types
+	 */
+	public function ensure_pricing_tab_visibility( array $tabs ): array {
+		global $post;
+		
+		if ( ! $post || $post->post_type !== 'product' ) {
+			return $tabs;
+		}
+		
+		$product_type = get_post_meta( $post->ID, '_product_type', true );
+		
+		if ( $this->is_premium_exempt_type( $product_type ) ) {
+			// Ensure general tab is always visible and has pricing class
+			if ( isset( $tabs['general'] ) ) {
+				$tabs['general']['class'][] = 'show_if_simple';
+				$tabs['general']['class'][] = 'show_if_external';
+				$tabs['general']['class'][] = 'show_if_variable';
+				$tabs['general']['class'] = array_unique( $tabs['general']['class'] );
+			}
+		}
+		
+		return $tabs;
+	}
+
+	/**
+	 * Ensure pricing fields are visible for premium types
+	 */
+	public function ensure_pricing_fields_visibility(): void {
+		global $post;
+		
+		if ( ! $post || $post->post_type !== 'product' ) {
+			return;
+		}
+		
+		$product_type = get_post_meta( $post->ID, '_product_type', true );
+		
+		if ( $this->is_premium_exempt_type( $product_type ) ) {
+			// Add inline CSS to force pricing fields visibility
+			echo '<style type="text/css">
+				.product_data_tabs .general_options .options_group.pricing,
+				.product_data_tabs .general_options ._regular_price_field,
+				.product_data_tabs .general_options ._sale_price_field,
+				.product_data_tabs .general_options ._price_field,
+				.product_data_tabs .inventory_options {
+					display: block !important;
+				}
+				.product_data_tabs .general_tab {
+					display: list-item !important;
+				}
+			</style>';
+		}
 	}
 }

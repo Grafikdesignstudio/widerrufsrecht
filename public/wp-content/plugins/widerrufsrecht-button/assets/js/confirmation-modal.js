@@ -1,6 +1,11 @@
 /**
  * Confirmation Modal for Withdrawal Buttons
  * Enhanced multi-step confirmation process for withdrawal requests
+ * 
+ * TEMPORÄR DEAKTIVIERT - Modal wird nicht geladen
+ * Backup verfügbar in: confirmation-modal.js.backup
+ * 
+ * Um zu reaktivieren: Entferne die return-Anweisung in der init() Methode
  */
 
 (function($) {
@@ -19,6 +24,9 @@
         }
 
         init() {
+            // TEMPORÄRE DEAKTIVIERUNG - Entferne diese Zeile um Modal zu reaktivieren
+            return;
+            
             this.interceptWithdrawalButtons();
             this.createModalHTML();
         }

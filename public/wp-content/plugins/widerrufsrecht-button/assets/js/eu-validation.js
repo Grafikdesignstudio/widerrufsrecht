@@ -15,7 +15,17 @@
                     maxLength: 100,
                     pattern: /^[a-zA-ZäöüÄÖÜß\s\-\.]+$/
                 },
+                customer_name: {
+                    required: true,
+                    minLength: 2,
+                    maxLength: 100,
+                    pattern: /^[a-zA-ZäöüÄÖÜß\s\-\.]+$/
+                },
                 consumer_email: {
+                    required: true,
+                    pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+                },
+                customer_email: {
                     required: true,
                     pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/
                 },
@@ -132,7 +142,11 @@
          * Validiert EU-Pflichtfelder
          */
         validateMandatoryFields(data) {
-            if (!data.consumer_name || data.consumer_name.trim().length < 2) {
+            // Support both field name variants for compatibility
+            const consumerName = data.customer_name || data.consumer_name || '';
+            const consumerEmail = data.customer_email || data.consumer_email || '';
+            
+            if (!consumerName || consumerName.trim().length < 2) {
                 this.euCompliantErrors.push({
                     field: 'consumer_name',
                     code: 'missing_consumer_name',
@@ -141,7 +155,7 @@
                 });
             }
 
-            if (!data.consumer_email) {
+            if (!consumerEmail) {
                 this.euCompliantErrors.push({
                     field: 'consumer_email',
                     code: 'missing_consumer_email',
@@ -180,8 +194,12 @@
          * Format-Validierungen
          */
         validateFormats(data) {
+            // Support both field name variants
+            const consumerEmail = data.customer_email || data.consumer_email || '';
+            const consumerName = data.customer_name || data.consumer_name || '';
+            
             // E-Mail-Format
-            if (data.consumer_email && !this.validationRules.consumer_email.pattern.test(data.consumer_email)) {
+            if (consumerEmail && !this.validationRules.consumer_email.pattern.test(consumerEmail)) {
                 this.euCompliantErrors.push({
                     field: 'consumer_email',
                     code: 'invalid_email_format',
@@ -190,7 +208,7 @@
             }
 
             // Name-Format (nur Buchstaben, Umlaute, Bindestriche, Punkte)
-            if (data.consumer_name && !this.validationRules.consumer_name.pattern.test(data.consumer_name)) {
+            if (consumerName && !this.validationRules.consumer_name.pattern.test(consumerName)) {
                 this.euCompliantErrors.push({
                     field: 'consumer_name',
                     code: 'invalid_name_format',
@@ -300,9 +318,11 @@
         }
 
         /**
-         * Zeigt alle Validierungsfehler
+         * Zeigt alle Validierungsfehler - DEAKTIVIERT
          */
         showValidationErrors(errors) {
+            // Modal deaktiviert - keine EU-Compliance Popups mehr
+            return;
             const errorModal = `
                 <div class="eu-validation-error-modal" style="
                     position: fixed;
@@ -404,9 +424,15 @@
          * Sendet EU-validiertes Formular
          */
         submitEUValidatedForm($form, formData) {
-            // Füge EU-Compliance Flags hinzu
+            // Füge EU-Compliance Flags hinzu und mappe Feldnamen für API-Kompatibilität
             const euCompliantData = {
                 ...formData,
+                // Map field names for API compatibility
+                name: formData.customer_name || formData.consumer_name || '',
+                email: formData.customer_email || formData.consumer_email || '',
+                order_id: formData.order_id || 0,
+                reason: formData.withdrawal_reason || '',
+                // EU compliance flags
                 eu_validated: true,
                 withdrawal_confirmed: 'confirmed',
                 legal_info_confirmed: formData.legal_information_confirmed,
