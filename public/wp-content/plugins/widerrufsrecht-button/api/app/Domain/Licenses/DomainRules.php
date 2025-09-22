@@ -4,129 +4,122 @@ declare(strict_types=1);
 
 namespace Widerrufsrecht\Api\Domain\Licenses;
 
-class DomainRules
-{
-    public function __construct(
-        private bool $allowDevDomains,
-        private array $devDomainPatterns
-    ) {
-    }
+class DomainRules {
 
-    public function normalizeHost(string $urlOrHost): string
-    {
-        // If it looks like a URL, parse it
-        if (str_contains($urlOrHost, '://')) {
-            $parsed = parse_url($urlOrHost);
-            $host = $parsed['host'] ?? '';
-        } else {
-            $host = $urlOrHost;
-        }
+	public function __construct(
+		private bool $allowDevDomains,
+		private array $devDomainPatterns
+	) {
+	}
 
-        // Remove port if present
-        $host = explode(':', $host)[0];
+	public function normalizeHost( string $urlOrHost ): string {
+		// If it looks like a URL, parse it
+		if ( str_contains( $urlOrHost, '://' ) ) {
+			$parsed = parse_url( $urlOrHost );
+			$host   = $parsed['host'] ?? '';
+		} else {
+			$host = $urlOrHost;
+		}
 
-        // Remove www prefix
-        if (str_starts_with($host, 'www.')) {
-            $host = substr($host, 4);
-        }
+		// Remove port if present
+		$host = explode( ':', $host )[0];
 
-        return strtolower(trim($host));
-    }
+		// Remove www prefix
+		if ( str_starts_with( $host, 'www.' ) ) {
+			$host = substr( $host, 4 );
+		}
 
-    public function isDevDomain(string $host): bool
-    {
-        $host = $this->normalizeHost($host);
+		return strtolower( trim( $host ) );
+	}
 
-        // Empty or invalid host
-        if (empty($host)) {
-            return true;
-        }
+	public function isDevDomain( string $host ): bool {
+		$host = $this->normalizeHost( $host );
 
-        foreach ($this->devDomainPatterns as $pattern) {
-            $pattern = strtolower(trim($pattern));
+		// Empty or invalid host
+		if ( empty( $host ) ) {
+			return true;
+		}
 
-            // Exact match
-            if ($host === $pattern) {
-                return true;
-            }
+		foreach ( $this->devDomainPatterns as $pattern ) {
+			$pattern = strtolower( trim( $pattern ) );
 
-            // Suffix match (e.g., .local, .test)
-            if (str_starts_with($pattern, '.') && str_ends_with($host, $pattern)) {
-                return true;
-            }
+			// Exact match
+			if ( $host === $pattern ) {
+				return true;
+			}
 
-            // Contains pattern (e.g., .staging., .dev.)
-            if (str_ends_with($pattern, '.') && str_contains($host, $pattern)) {
-                return true;
-            }
+			// Suffix match (e.g., .local, .test)
+			if ( str_starts_with( $pattern, '.' ) && str_ends_with( $host, $pattern ) ) {
+				return true;
+			}
 
-            // IP address check
-            if ('127.0.0.1' === $pattern || 'localhost' === $pattern) {
-                if ($host === $pattern || filter_var($host, FILTER_VALIDATE_IP)) {
-                    return true;
-                }
-            }
-        }
+			// Contains pattern (e.g., .staging., .dev.)
+			if ( str_ends_with( $pattern, '.' ) && str_contains( $host, $pattern ) ) {
+				return true;
+			}
 
-        return false;
-    }
+			// IP address check
+			if ( '127.0.0.1' === $pattern || 'localhost' === $pattern ) {
+				if ( $host === $pattern || filter_var( $host, FILTER_VALIDATE_IP ) ) {
+					return true;
+				}
+			}
+		}
 
-    public function shouldCountDomain(string $host, bool $countDev): bool
-    {
-        if (!$this->allowDevDomains) {
-            return true;
-        }
+		return false;
+	}
 
-        if (!$countDev && $this->isDevDomain($host)) {
-            return false;
-        }
+	public function shouldCountDomain( string $host, bool $countDev ): bool {
+		if ( ! $this->allowDevDomains ) {
+			return true;
+		}
 
-        return true;
-    }
+		if ( ! $countDev && $this->isDevDomain( $host ) ) {
+			return false;
+		}
 
-    public function isValidDomain(string $host): bool
-    {
-        $host = $this->normalizeHost($host);
+		return true;
+	}
 
-        if (empty($host)) {
-            return false;
-        }
+	public function isValidDomain( string $host ): bool {
+		$host = $this->normalizeHost( $host );
 
-        // Allow IP addresses
-        if (filter_var($host, FILTER_VALIDATE_IP)) {
-            return true;
-        }
+		if ( empty( $host ) ) {
+			return false;
+		}
 
-        // Basic domain validation
-        return (bool) filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME);
-    }
+		// Allow IP addresses
+		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
+			return true;
+		}
 
-    public function getPlanLimits(): array
-    {
-        return [
-            'single'    => 1,
-            'five'      => 5,
-            'unlimited' => -1, // -1 means unlimited
-            'developer' => -1,
-        ];
-    }
+		// Basic domain validation
+		return (bool) filter_var( $host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME );
+	}
 
-    public function getDomainLimit(string $plan): int
-    {
-        $limits = $this->getPlanLimits();
+	public function getPlanLimits(): array {
+		return [
+			'single'    => 1,
+			'five'      => 5,
+			'unlimited' => -1, // -1 means unlimited
+			'developer' => -1,
+		];
+	}
 
-        return $limits[$plan] ?? 0;
-    }
+	public function getDomainLimit( string $plan ): int {
+		$limits = $this->getPlanLimits();
 
-    public function canActivateDomain(string $plan, int $currentCount): bool
-    {
-        $limit = $this->getDomainLimit($plan);
+		return $limits[ $plan ] ?? 0;
+	}
 
-        // Unlimited plans
-        if (-1 === $limit) {
-            return true;
-        }
+	public function canActivateDomain( string $plan, int $currentCount ): bool {
+		$limit = $this->getDomainLimit( $plan );
 
-        return $currentCount < $limit;
-    }
+		// Unlimited plans
+		if ( -1 === $limit ) {
+			return true;
+		}
+
+		return $currentCount < $limit;
+	}
 }

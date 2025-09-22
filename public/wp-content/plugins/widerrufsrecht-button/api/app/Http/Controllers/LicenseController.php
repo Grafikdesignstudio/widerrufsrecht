@@ -10,204 +10,214 @@ use Psr\Log\LoggerInterface;
 use Widerrufsrecht\Api\Domain\ApiKeys\ApiKeyService;
 use Widerrufsrecht\Api\Domain\Licenses\LicenseService;
 
-class LicenseController
-{
-    public function __construct(
-        private LicenseService $licenseService,
-        private ApiKeyService $apiKeyService,
-        private LoggerInterface $logger
-    ) {
-    }
+class LicenseController {
 
-    public function create(Request $request, Response $response): Response
-    {
-        try {
-            // Check API key scope
-            $apiKey = $request->getAttribute('api_key');
-            $this->apiKeyService->validateScope($apiKey, 'create');
+	public function __construct(
+		private LicenseService $licenseService,
+		private ApiKeyService $apiKeyService,
+		private LoggerInterface $logger
+	) {
+	}
 
-            $data = $request->getParsedBody();
+	public function create( Request $request, Response $response ): Response {
+		try {
+			// Check API key scope
+			$apiKey = $request->getAttribute( 'api_key' );
+			$this->apiKeyService->validateScope( $apiKey, 'create' );
 
-            if (!is_array($data)) {
-                return $this->jsonError($response, 'Invalid JSON body', 'INVALID_BODY', 400);
-            }
+			$data = $request->getParsedBody();
 
-            // Validate required fields
-            $required = ['plan', 'customer_email', 'duration_months'];
-            foreach ($required as $field) {
-                if (!isset($data[$field])) {
-                    return $this->jsonError($response, "Missing required field: {$field}", 'MISSING_FIELD', 400);
-                }
-            }
+			if ( ! is_array( $data ) ) {
+				return $this->jsonError( $response, 'Invalid JSON body', 'INVALID_BODY', 400 );
+			}
 
-            // Set defaults
-            $data['auto_renew'] ??= true;
-            $data['duration_months'] = (int) $data['duration_months'];
+			// Validate required fields
+			$required = [ 'plan', 'customer_email', 'duration_months' ];
+			foreach ( $required as $field ) {
+				if ( ! isset( $data[ $field ] ) ) {
+					return $this->jsonError( $response, "Missing required field: {$field}", 'MISSING_FIELD', 400 );
+				}
+			}
 
-            $license = $this->licenseService->createLicense($data);
+			// Set defaults
+			$data['auto_renew']    ??= true;
+			$data['duration_months'] = (int) $data['duration_months'];
 
-            return $this->jsonSuccess($response, $license, 201);
-        } catch (\InvalidArgumentException $e) {
-            return $this->jsonError($response, $e->getMessage(), 'VALIDATION_ERROR', 400);
-        } catch (\Exception $e) {
-            $this->logger->error('License creation failed', [
-                'error' => $e->getMessage(),
-                'data'  => $data ?? null,
-            ]);
+			$license = $this->licenseService->createLicense( $data );
 
-            return $this->jsonError($response, 'Internal server error', 'INTERNAL_ERROR', 500);
-        }
-    }
+			return $this->jsonSuccess( $response, $license, 201 );
+		} catch ( \InvalidArgumentException $e ) {
+			return $this->jsonError( $response, $e->getMessage(), 'VALIDATION_ERROR', 400 );
+		} catch ( \Exception $e ) {
+			$this->logger->error(
+				'License creation failed',
+				[
+					'error' => $e->getMessage(),
+					'data'  => $data ?? null,
+				]
+			);
 
-    public function revoke(Request $request, Response $response): Response
-    {
-        try {
-            // Check API key scope
-            $apiKey = $request->getAttribute('api_key');
-            $this->apiKeyService->validateScope($apiKey, 'revoke');
+			return $this->jsonError( $response, 'Internal server error', 'INTERNAL_ERROR', 500 );
+		}
+	}
 
-            $data = $request->getParsedBody();
+	public function revoke( Request $request, Response $response ): Response {
+		try {
+			// Check API key scope
+			$apiKey = $request->getAttribute( 'api_key' );
+			$this->apiKeyService->validateScope( $apiKey, 'revoke' );
 
-            if (!is_array($data) || !isset($data['license_key'])) {
-                return $this->jsonError($response, 'Missing license_key field', 'MISSING_FIELD', 400);
-            }
+			$data = $request->getParsedBody();
 
-            $reason = $data['reason'] ?? 'manual';
-            $result = $this->licenseService->revokeLicense($data['license_key'], $reason);
+			if ( ! is_array( $data ) || ! isset( $data['license_key'] ) ) {
+				return $this->jsonError( $response, 'Missing license_key field', 'MISSING_FIELD', 400 );
+			}
 
-            return $this->jsonSuccess($response, $result);
-        } catch (\InvalidArgumentException $e) {
-            return $this->jsonError($response, $e->getMessage(), 'VALIDATION_ERROR', 400);
-        } catch (\RuntimeException $e) {
-            return $this->jsonError($response, $e->getMessage(), 'OPERATION_FAILED', 400);
-        } catch (\Exception $e) {
-            $this->logger->error('License revocation failed', [
-                'error'       => $e->getMessage(),
-                'license_key' => isset($data['license_key']) ? substr($data['license_key'], 0, 8) . '...' : 'unknown',
-            ]);
+			$reason = $data['reason'] ?? 'manual';
+			$result = $this->licenseService->revokeLicense( $data['license_key'], $reason );
 
-            return $this->jsonError($response, 'Internal server error', 'INTERNAL_ERROR', 500);
-        }
-    }
+			return $this->jsonSuccess( $response, $result );
+		} catch ( \InvalidArgumentException $e ) {
+			return $this->jsonError( $response, $e->getMessage(), 'VALIDATION_ERROR', 400 );
+		} catch ( \RuntimeException $e ) {
+			return $this->jsonError( $response, $e->getMessage(), 'OPERATION_FAILED', 400 );
+		} catch ( \Exception $e ) {
+			$this->logger->error(
+				'License revocation failed',
+				[
+					'error'       => $e->getMessage(),
+					'license_key' => isset( $data['license_key'] ) ? substr( $data['license_key'], 0, 8 ) . '...' : 'unknown',
+				]
+			);
 
-    public function verify(Request $request, Response $response): Response
-    {
-        try {
-            // Check API key scope
-            $apiKey = $request->getAttribute('api_key');
-            $this->apiKeyService->validateScope($apiKey, 'verify');
+			return $this->jsonError( $response, 'Internal server error', 'INTERNAL_ERROR', 500 );
+		}
+	}
 
-            $data = $request->getParsedBody();
+	public function verify( Request $request, Response $response ): Response {
+		try {
+			// Check API key scope
+			$apiKey = $request->getAttribute( 'api_key' );
+			$this->apiKeyService->validateScope( $apiKey, 'verify' );
 
-            if (!is_array($data) || !isset($data['key'])) {
-                return $this->jsonError($response, 'Missing key field', 'MISSING_FIELD', 400);
-            }
+			$data = $request->getParsedBody();
 
-            $domain = $data['domain'] ?? '';
-            $countDev = $data['count_dev'] ?? true;
+			if ( ! is_array( $data ) || ! isset( $data['key'] ) ) {
+				return $this->jsonError( $response, 'Missing key field', 'MISSING_FIELD', 400 );
+			}
 
-            $result = $this->licenseService->verify($data['key'], $domain, (bool) $countDev);
+			$domain   = $data['domain'] ?? '';
+			$countDev = $data['count_dev'] ?? true;
 
-            return $this->jsonSuccess($response, $result);
-        } catch (\InvalidArgumentException $e) {
-            return $this->jsonError($response, $e->getMessage(), 'VALIDATION_ERROR', 400);
-        } catch (\Exception $e) {
-            $this->logger->error('License verification failed', [
-                'error'       => $e->getMessage(),
-                'license_key' => isset($data['key']) ? substr($data['key'], 0, 8) . '...' : 'unknown',
-                'domain'      => $data['domain'] ?? 'unknown',
-            ]);
+			$result = $this->licenseService->verify( $data['key'], $domain, (bool) $countDev );
 
-            return $this->jsonError($response, 'Internal server error', 'INTERNAL_ERROR', 500);
-        }
-    }
+			return $this->jsonSuccess( $response, $result );
+		} catch ( \InvalidArgumentException $e ) {
+			return $this->jsonError( $response, $e->getMessage(), 'VALIDATION_ERROR', 400 );
+		} catch ( \Exception $e ) {
+			$this->logger->error(
+				'License verification failed',
+				[
+					'error'       => $e->getMessage(),
+					'license_key' => isset( $data['key'] ) ? substr( $data['key'], 0, 8 ) . '...' : 'unknown',
+					'domain'      => $data['domain'] ?? 'unknown',
+				]
+			);
 
-    public function activate(Request $request, Response $response): Response
-    {
-        try {
-            // Check API key scope
-            $apiKey = $request->getAttribute('api_key');
-            $this->apiKeyService->validateScope($apiKey, 'activate');
+			return $this->jsonError( $response, 'Internal server error', 'INTERNAL_ERROR', 500 );
+		}
+	}
 
-            $data = $request->getParsedBody();
+	public function activate( Request $request, Response $response ): Response {
+		try {
+			// Check API key scope
+			$apiKey = $request->getAttribute( 'api_key' );
+			$this->apiKeyService->validateScope( $apiKey, 'activate' );
 
-            if (!is_array($data) || !isset($data['key'], $data['domain'])) {
-                return $this->jsonError($response, 'Missing key or domain field', 'MISSING_FIELD', 400);
-            }
+			$data = $request->getParsedBody();
 
-            $result = $this->licenseService->activateDomain($data['key'], $data['domain']);
+			if ( ! is_array( $data ) || ! isset( $data['key'], $data['domain'] ) ) {
+				return $this->jsonError( $response, 'Missing key or domain field', 'MISSING_FIELD', 400 );
+			}
 
-            $statusCode = $result['activated'] ? 200 : 400;
+			$result = $this->licenseService->activateDomain( $data['key'], $data['domain'] );
 
-            return $this->jsonSuccess($response, $result, $statusCode);
-        } catch (\InvalidArgumentException $e) {
-            return $this->jsonError($response, $e->getMessage(), 'VALIDATION_ERROR', 400);
-        } catch (\Exception $e) {
-            $this->logger->error('Domain activation failed', [
-                'error'       => $e->getMessage(),
-                'license_key' => isset($data['key']) ? substr($data['key'], 0, 8) . '...' : 'unknown',
-                'domain'      => $data['domain'] ?? 'unknown',
-            ]);
+			$statusCode = $result['activated'] ? 200 : 400;
 
-            return $this->jsonError($response, 'Internal server error', 'INTERNAL_ERROR', 500);
-        }
-    }
+			return $this->jsonSuccess( $response, $result, $statusCode );
+		} catch ( \InvalidArgumentException $e ) {
+			return $this->jsonError( $response, $e->getMessage(), 'VALIDATION_ERROR', 400 );
+		} catch ( \Exception $e ) {
+			$this->logger->error(
+				'Domain activation failed',
+				[
+					'error'       => $e->getMessage(),
+					'license_key' => isset( $data['key'] ) ? substr( $data['key'], 0, 8 ) . '...' : 'unknown',
+					'domain'      => $data['domain'] ?? 'unknown',
+				]
+			);
 
-    public function show(Request $request, Response $response, array $args): Response
-    {
-        try {
-            // Check API key scope
-            $apiKey = $request->getAttribute('api_key');
-            $this->apiKeyService->validateScope($apiKey, 'read');
+			return $this->jsonError( $response, 'Internal server error', 'INTERNAL_ERROR', 500 );
+		}
+	}
 
-            $licenseKey = $args['key'] ?? '';
+	public function show( Request $request, Response $response, array $args ): Response {
+		try {
+			// Check API key scope
+			$apiKey = $request->getAttribute( 'api_key' );
+			$this->apiKeyService->validateScope( $apiKey, 'read' );
 
-            if (empty($licenseKey)) {
-                return $this->jsonError($response, 'Missing license key', 'MISSING_PARAMETER', 400);
-            }
+			$licenseKey = $args['key'] ?? '';
 
-            $license = $this->licenseService->getLicense($licenseKey);
+			if ( empty( $licenseKey ) ) {
+				return $this->jsonError( $response, 'Missing license key', 'MISSING_PARAMETER', 400 );
+			}
 
-            if (!$license) {
-                return $this->jsonError($response, 'License not found', 'NOT_FOUND', 404);
-            }
+			$license = $this->licenseService->getLicense( $licenseKey );
 
-            return $this->jsonSuccess($response, $license);
-        } catch (\InvalidArgumentException $e) {
-            return $this->jsonError($response, $e->getMessage(), 'VALIDATION_ERROR', 400);
-        } catch (\Exception $e) {
-            $this->logger->error('Get license failed', [
-                'error'       => $e->getMessage(),
-                'license_key' => isset($args['key']) ? substr($args['key'], 0, 8) . '...' : 'unknown',
-            ]);
+			if ( ! $license ) {
+				return $this->jsonError( $response, 'License not found', 'NOT_FOUND', 404 );
+			}
 
-            return $this->jsonError($response, 'Internal server error', 'INTERNAL_ERROR', 500);
-        }
-    }
+			return $this->jsonSuccess( $response, $license );
+		} catch ( \InvalidArgumentException $e ) {
+			return $this->jsonError( $response, $e->getMessage(), 'VALIDATION_ERROR', 400 );
+		} catch ( \Exception $e ) {
+			$this->logger->error(
+				'Get license failed',
+				[
+					'error'       => $e->getMessage(),
+					'license_key' => isset( $args['key'] ) ? substr( $args['key'], 0, 8 ) . '...' : 'unknown',
+				]
+			);
 
-    private function jsonSuccess(Response $response, array $data, int $statusCode = 200): Response
-    {
-        $payload = json_encode($data);
-        $response->getBody()->write($payload);
+			return $this->jsonError( $response, 'Internal server error', 'INTERNAL_ERROR', 500 );
+		}
+	}
 
-        return $response
-            ->withStatus($statusCode)
-            ->withHeader('Content-Type', 'application/json');
-    }
+	private function jsonSuccess( Response $response, array $data, int $statusCode = 200 ): Response {
+		$payload = json_encode( $data );
+		$response->getBody()->write( $payload );
 
-    private function jsonError(Response $response, string $message, string $code, int $statusCode): Response
-    {
-        $payload = json_encode([
-            'error'     => true,
-            'message'   => $message,
-            'code'      => $code,
-            'timestamp' => date('c'),
-        ]);
+		return $response
+			->withStatus( $statusCode )
+			->withHeader( 'Content-Type', 'application/json' );
+	}
 
-        $response->getBody()->write($payload);
+	private function jsonError( Response $response, string $message, string $code, int $statusCode ): Response {
+		$payload = json_encode(
+			[
+				'error'     => true,
+				'message'   => $message,
+				'code'      => $code,
+				'timestamp' => date( 'c' ),
+			]
+		);
 
-        return $response
-            ->withStatus($statusCode)
-            ->withHeader('Content-Type', 'application/json');
-    }
+		$response->getBody()->write( $payload );
+
+		return $response
+			->withStatus( $statusCode )
+			->withHeader( 'Content-Type', 'application/json' );
+	}
 }

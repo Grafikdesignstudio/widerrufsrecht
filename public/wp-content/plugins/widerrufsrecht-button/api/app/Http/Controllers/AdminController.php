@@ -9,41 +9,44 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Log\LoggerInterface;
 
-class AdminController
-{
-    public function __construct(
-        private Connection $db,
-        private LoggerInterface $logger
-    ) {
-    }
+class AdminController {
 
-    public function dashboard(Request $request, Response $response): Response
-    {
-        try {
-            $stats = $this->getLicenseStats();
-            $recent_licenses = $this->getRecentLicenses(10);
-            
-            $html = $this->renderDashboard($stats, $recent_licenses);
-            $response->getBody()->write($html);
-            
-            return $response->withHeader('Content-Type', 'text/html');
-        } catch (\Exception $e) {
-            $this->logger->error('Admin dashboard error', ['error' => $e->getMessage()]);
-            
-            $response->getBody()->write(json_encode([
-                'error' => 'Dashboard loading failed',
-                'message' => $e->getMessage()
-            ]));
-            
-            return $response
-                ->withStatus(500)
-                ->withHeader('Content-Type', 'application/json');
-        }
-    }
+	public function __construct(
+		private Connection $db,
+		private LoggerInterface $logger
+	) {
+	}
 
-    private function getLicenseStats(): array
-    {
-        $stats = $this->db->fetchAssociative("
+	public function dashboard( Request $request, Response $response ): Response {
+		try {
+			$stats           = $this->getLicenseStats();
+			$recent_licenses = $this->getRecentLicenses( 10 );
+
+			$html = $this->renderDashboard( $stats, $recent_licenses );
+			$response->getBody()->write( $html );
+
+			return $response->withHeader( 'Content-Type', 'text/html' );
+		} catch ( \Exception $e ) {
+			$this->logger->error( 'Admin dashboard error', [ 'error' => $e->getMessage() ] );
+
+			$response->getBody()->write(
+				json_encode(
+					[
+						'error'   => 'Dashboard loading failed',
+						'message' => $e->getMessage(),
+					]
+				)
+			);
+
+			return $response
+				->withStatus( 500 )
+				->withHeader( 'Content-Type', 'application/json' );
+		}
+	}
+
+	private function getLicenseStats(): array {
+		$stats = $this->db->fetchAssociative(
+			"
             SELECT 
                 COUNT(*) as total_licenses,
                 SUM(CASE WHEN status = 'active' THEN 1 ELSE 0 END) as active_licenses,
@@ -51,9 +54,11 @@ class AdminController
                 SUM(CASE WHEN expires_at > NOW() THEN 1 ELSE 0 END) as valid_licenses,
                 SUM(CASE WHEN expires_at <= NOW() THEN 1 ELSE 0 END) as expired_licenses
             FROM licenses
-        ");
+        "
+		);
 
-        $plan_stats = $this->db->fetchAllAssociative("
+		$plan_stats = $this->db->fetchAllAssociative(
+			"
             SELECT 
                 plan,
                 COUNT(*) as count,
@@ -61,17 +66,18 @@ class AdminController
             FROM licenses 
             GROUP BY plan
             ORDER BY count DESC
-        ");
+        "
+		);
 
-        return [
-            'overview' => $stats,
-            'by_plan' => $plan_stats
-        ];
-    }
+		return [
+			'overview' => $stats,
+			'by_plan'  => $plan_stats,
+		];
+	}
 
-    private function getRecentLicenses(int $limit): array
-    {
-        return $this->db->fetchAllAssociative("
+	private function getRecentLicenses( int $limit ): array {
+		return $this->db->fetchAllAssociative(
+			"
             SELECT 
                 CONCAT(SUBSTRING(`key`, 1, 4), '-****-****-', SUBSTRING(`key`, -4)) as masked_key,
                 plan,
@@ -83,15 +89,16 @@ class AdminController
             FROM licenses 
             ORDER BY created_at DESC 
             LIMIT ?
-        ", [$limit]);
-    }
+        ",
+			[ $limit ]
+		);
+	}
 
-    private function renderDashboard(array $stats, array $recent_licenses): string
-    {
-        $overview = $stats['overview'];
-        $plan_stats = $stats['by_plan'];
-        
-        $html = '<!DOCTYPE html>
+	private function renderDashboard( array $stats, array $recent_licenses ): string {
+		$overview   = $stats['overview'];
+		$plan_stats = $stats['by_plan'];
+
+		$html = '<!DOCTYPE html>
 <html>
 <head>
     <title>Widerrufsrecht API - Admin Dashboard</title>
@@ -127,19 +134,19 @@ class AdminController
 
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-number">' . number_format($overview['total_licenses']) . '</div>
+                <div class="stat-number">' . number_format( $overview['total_licenses'] ) . '</div>
                 <div class="stat-label">Gesamt Lizenzen</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" style="color: #27ae60;">' . number_format($overview['active_licenses']) . '</div>
+                <div class="stat-number" style="color: #27ae60;">' . number_format( $overview['active_licenses'] ) . '</div>
                 <div class="stat-label">Aktive Lizenzen</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" style="color: #3498db;">' . number_format($overview['valid_licenses']) . '</div>
+                <div class="stat-number" style="color: #3498db;">' . number_format( $overview['valid_licenses'] ) . '</div>
                 <div class="stat-label">Gültige Lizenzen</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number" style="color: #e74c3c;">' . number_format($overview['expired_licenses']) . '</div>
+                <div class="stat-number" style="color: #e74c3c;">' . number_format( $overview['expired_licenses'] ) . '</div>
                 <div class="stat-label">Abgelaufene Lizenzen</div>
             </div>
         </div>
@@ -156,20 +163,20 @@ class AdminController
                     </tr>
                 </thead>
                 <tbody>';
-        
-        foreach ($plan_stats as $plan) {
-            $percentage = round(($plan['count'] / $overview['total_licenses']) * 100, 1);
-            $plan_class = 'plan-' . strtolower($plan['plan']);
-            
-            $html .= '<tr>
-                        <td><span class="plan-badge ' . $plan_class . '">' . ucfirst($plan['plan']) . '</span></td>
-                        <td>' . number_format($plan['count']) . '</td>
-                        <td>' . number_format($plan['active']) . '</td>
+
+		foreach ( $plan_stats as $plan ) {
+			$percentage = round( ( $plan['count'] / $overview['total_licenses'] ) * 100, 1 );
+			$plan_class = 'plan-' . strtolower( $plan['plan'] );
+
+			$html .= '<tr>
+                        <td><span class="plan-badge ' . $plan_class . '">' . ucfirst( $plan['plan'] ) . '</span></td>
+                        <td>' . number_format( $plan['count'] ) . '</td>
+                        <td>' . number_format( $plan['active'] ) . '</td>
                         <td>' . $percentage . '%</td>
                       </tr>';
-        }
-        
-        $html .= '</tbody></table></div>
+		}
+
+		$html .= '</tbody></table></div>
 
         <div class="section">
             <h2>🕒 Neueste Lizenzen</h2>
@@ -185,26 +192,26 @@ class AdminController
                     </tr>
                 </thead>
                 <tbody>';
-        
-        foreach ($recent_licenses as $license) {
-            $status_class = $license['status'] === 'active' ? 'status-active' : 'status-revoked';
-            $plan_class = 'plan-' . strtolower($license['plan']);
-            
-            $html .= '<tr>
+
+		foreach ( $recent_licenses as $license ) {
+			$status_class = $license['status'] === 'active' ? 'status-active' : 'status-revoked';
+			$plan_class   = 'plan-' . strtolower( $license['plan'] );
+
+			$html .= '<tr>
                         <td><code>' . $license['masked_key'] . '</code></td>
-                        <td><span class="plan-badge ' . $plan_class . '">' . ucfirst($license['plan']) . '</span></td>
-                        <td>' . htmlspecialchars(substr($license['customer_email'], 0, 3) . '***@' . substr(strchr($license['customer_email'], '@'), 1)) . '</td>
-                        <td><span class="' . $status_class . '">' . ucfirst($license['status']) . '</span></td>
-                        <td>' . date('d.m.Y', strtotime($license['expires_at'])) . '</td>
-                        <td>' . date('d.m.Y H:i', strtotime($license['created_at'])) . '</td>
+                        <td><span class="plan-badge ' . $plan_class . '">' . ucfirst( $license['plan'] ) . '</span></td>
+                        <td>' . htmlspecialchars( substr( $license['customer_email'], 0, 3 ) . '***@' . substr( strchr( $license['customer_email'], '@' ), 1 ) ) . '</td>
+                        <td><span class="' . $status_class . '">' . ucfirst( $license['status'] ) . '</span></td>
+                        <td>' . date( 'd.m.Y', strtotime( $license['expires_at'] ) ) . '</td>
+                        <td>' . date( 'd.m.Y H:i', strtotime( $license['created_at'] ) ) . '</td>
                       </tr>';
-        }
-        
-        $html .= '</tbody></table></div>
+		}
+
+		$html .= '</tbody></table></div>
     </div>
 </body>
 </html>';
-        
-        return $html;
-    }
+
+		return $html;
+	}
 }

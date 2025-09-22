@@ -12,87 +12,93 @@ use Psr\Log\LoggerInterface;
 use Slim\Exception\HttpUnauthorizedException;
 use Widerrufsrecht\Api\Domain\ApiKeys\ApiKeyService;
 
-class AuthenticationMiddleware implements MiddlewareInterface
-{
-    private const PUBLIC_ENDPOINTS = [
-        '/health',
-        '/v1/webhooks', // Webhooks use HMAC authentication
-    ];
+class AuthenticationMiddleware implements MiddlewareInterface {
 
-    public function __construct(
-        private ApiKeyService $apiKeyService,
-        private LoggerInterface $logger
-    ) {
-    }
+	private const PUBLIC_ENDPOINTS = [
+		'/health',
+		'/v1/webhooks', // Webhooks use HMAC authentication
+	];
 
-    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
-    {
-        $path = $request->getUri()->getPath();
+	public function __construct(
+		private ApiKeyService $apiKeyService,
+		private LoggerInterface $logger
+	) {
+	}
 
-        // Skip auth for public endpoints
-        if ($this->isPublicEndpoint($path)) {
-            return $handler->handle($request);
-        }
+	public function process( ServerRequestInterface $request, RequestHandlerInterface $handler ): ResponseInterface {
+		$path = $request->getUri()->getPath();
 
-        // Extract Bearer token
-        $authHeader = $request->getHeaderLine('Authorization');
-        if (!$authHeader || !str_starts_with($authHeader, 'Bearer ')) {
-            $this->logger->warning('Missing or invalid Authorization header', [
-                'path' => $path,
-                'ip'   => $this->getClientIp($request),
-            ]);
+		// Skip auth for public endpoints
+		if ( $this->isPublicEndpoint( $path ) ) {
+			return $handler->handle( $request );
+		}
 
-            throw new HttpUnauthorizedException($request, 'Missing or invalid Authorization header');
-        }
+		// Extract Bearer token
+		$authHeader = $request->getHeaderLine( 'Authorization' );
+		if ( ! $authHeader || ! str_starts_with( $authHeader, 'Bearer ' ) ) {
+			$this->logger->warning(
+				'Missing or invalid Authorization header',
+				[
+					'path' => $path,
+					'ip'   => $this->getClientIp( $request ),
+				]
+			);
 
-        $token = substr($authHeader, 7);
+			throw new HttpUnauthorizedException( $request, 'Missing or invalid Authorization header' );
+		}
 
-        try {
-            $apiKey = $this->apiKeyService->validateToken($token);
+		$token = substr( $authHeader, 7 );
 
-            // Add API key info to request attributes
-            $request = $request
-                ->withAttribute('api_key', $apiKey)
-                ->withAttribute('api_key_type', $apiKey['type'])
-                ->withAttribute('api_key_scopes', json_decode($apiKey['scopes'], true) ?? []);
+		try {
+			$apiKey = $this->apiKeyService->validateToken( $token );
 
-            $this->logger->info('API request authenticated', [
-                'api_key_name' => $apiKey['name'],
-                'api_key_type' => $apiKey['type'],
-                'path'         => $path,
-                'method'       => $request->getMethod(),
-            ]);
+			// Add API key info to request attributes
+			$request = $request
+				->withAttribute( 'api_key', $apiKey )
+				->withAttribute( 'api_key_type', $apiKey['type'] )
+				->withAttribute( 'api_key_scopes', json_decode( $apiKey['scopes'], true ) ?? [] );
 
-            return $handler->handle($request);
-        } catch (\Exception $e) {
-            $this->logger->warning('API authentication failed', [
-                'error' => $e->getMessage(),
-                'path'  => $path,
-                'ip'    => $this->getClientIp($request),
-            ]);
+			$this->logger->info(
+				'API request authenticated',
+				[
+					'api_key_name' => $apiKey['name'],
+					'api_key_type' => $apiKey['type'],
+					'path'         => $path,
+					'method'       => $request->getMethod(),
+				]
+			);
 
-            throw new HttpUnauthorizedException($request, 'Invalid API key');
-        }
-    }
+			return $handler->handle( $request );
+		} catch ( \Exception $e ) {
+			$this->logger->warning(
+				'API authentication failed',
+				[
+					'error' => $e->getMessage(),
+					'path'  => $path,
+					'ip'    => $this->getClientIp( $request ),
+				]
+			);
 
-    private function isPublicEndpoint(string $path): bool
-    {
-        foreach (self::PUBLIC_ENDPOINTS as $endpoint) {
-            if ($path === $endpoint || str_starts_with($path, $endpoint)) {
-                return true;
-            }
-        }
+			throw new HttpUnauthorizedException( $request, 'Invalid API key' );
+		}
+	}
 
-        return false;
-    }
+	private function isPublicEndpoint( string $path ): bool {
+		foreach ( self::PUBLIC_ENDPOINTS as $endpoint ) {
+			if ( $path === $endpoint || str_starts_with( $path, $endpoint ) ) {
+				return true;
+			}
+		}
 
-    private function getClientIp(ServerRequestInterface $request): string
-    {
-        $serverParams = $request->getServerParams();
+		return false;
+	}
 
-        return $serverParams['HTTP_X_FORWARDED_FOR'] ??
-               $serverParams['HTTP_X_REAL_IP'] ??
-               $serverParams['REMOTE_ADDR'] ??
-               'unknown';
-    }
+	private function getClientIp( ServerRequestInterface $request ): string {
+		$serverParams = $request->getServerParams();
+
+		return $serverParams['HTTP_X_FORWARDED_FOR'] ??
+				$serverParams['HTTP_X_REAL_IP'] ??
+				$serverParams['REMOTE_ADDR'] ??
+				'unknown';
+	}
 }

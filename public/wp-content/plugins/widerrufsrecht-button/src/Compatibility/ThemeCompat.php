@@ -12,17 +12,17 @@ namespace DKT\Widerrufsrecht\Compatibility;
 
 class ThemeCompat {
 
-	private array $theme_fixes = array();
+	private array $theme_fixes    = array();
 	private string $current_theme = '';
 
 	public function init(): void {
 		$this->current_theme = get_option( 'stylesheet' );
 		$this->detect_theme_conflicts();
-		
+
 		// Frühe Hooks für CSS/JS-Fixes
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_compatibility_fixes' ), 15 );
 		add_action( 'wp_head', array( $this, 'add_inline_fixes' ), 999 );
-		
+
 		// Theme-spezifische Fixes
 		$this->apply_theme_specific_fixes();
 	}
@@ -31,45 +31,45 @@ class ThemeCompat {
 	 * Erkennt bekannte Theme-Konflikte
 	 */
 	private function detect_theme_conflicts(): void {
-		$theme = wp_get_theme();
-		$theme_name = strtolower( $theme->get( 'Name' ) );
+		$theme          = wp_get_theme();
+		$theme_name     = strtolower( $theme->get( 'Name' ) );
 		$theme_template = strtolower( $theme->get_template() );
-		
+
 		// Astra Theme-Familie
 		if ( strpos( $theme_name, 'astra' ) !== false || $theme_template === 'astra' ) {
 			$this->theme_fixes[] = 'astra';
 		}
-		
+
 		// Divi Theme
 		if ( strpos( $theme_name, 'divi' ) !== false || $theme_template === 'divi' ) {
 			$this->theme_fixes[] = 'divi';
 		}
-		
+
 		// Avada Theme
 		if ( strpos( $theme_name, 'avada' ) !== false || $theme_template === 'avada' ) {
 			$this->theme_fixes[] = 'avada';
 		}
-		
+
 		// OceanWP Theme
 		if ( strpos( $theme_name, 'oceanwp' ) !== false || $theme_template === 'oceanwp' ) {
 			$this->theme_fixes[] = 'oceanwp';
 		}
-		
+
 		// Storefront (WooCommerce default)
 		if ( $theme_template === 'storefront' ) {
 			$this->theme_fixes[] = 'storefront';
 		}
-		
+
 		// GeneratePress Theme
 		if ( strpos( $theme_name, 'generatepress' ) !== false || $theme_template === 'generatepress' ) {
 			$this->theme_fixes[] = 'generatepress';
 		}
-		
+
 		// Elementor Hello Theme
 		if ( $theme_template === 'hello-elementor' ) {
 			$this->theme_fixes[] = 'hello-elementor';
 		}
-		
+
 		// Twenty Twenty-Familie
 		if ( strpos( $theme_template, 'twentytwenty' ) !== false ) {
 			$this->theme_fixes[] = 'twentytwenty';
@@ -82,8 +82,8 @@ class ThemeCompat {
 	public function enqueue_compatibility_fixes(): void {
 		foreach ( $this->theme_fixes as $theme_fix ) {
 			$css_file = WIDERRUFSRECHT_BUTTON_PATH . 'assets/css/compatibility/' . $theme_fix . '.css';
-			$css_url = WIDERRUFSRECHT_BUTTON_URL . 'assets/css/compatibility/' . $theme_fix . '.css';
-			
+			$css_url  = WIDERRUFSRECHT_BUTTON_URL . 'assets/css/compatibility/' . $theme_fix . '.css';
+
 			if ( file_exists( $css_file ) ) {
 				wp_enqueue_style(
 					'widerrufsrecht-compat-' . $theme_fix,
@@ -93,7 +93,7 @@ class ThemeCompat {
 				);
 			}
 		}
-		
+
 		// Allgemeine Kompatibilitäts-Styles
 		wp_add_inline_style( 'widerrufsrecht-button', $this->get_general_compatibility_css() );
 	}
@@ -155,7 +155,7 @@ class ThemeCompat {
 	 */
 	private function get_theme_specific_css(): string {
 		$css = '';
-		
+
 		foreach ( $this->theme_fixes as $theme_fix ) {
 			switch ( $theme_fix ) {
 				case 'astra':
@@ -170,7 +170,7 @@ class ThemeCompat {
 					}
 					';
 					break;
-					
+
 				case 'divi':
 					$css .= '
 					.et_pb_module .widerrufsrecht-button {
@@ -182,7 +182,7 @@ class ThemeCompat {
 					}
 					';
 					break;
-					
+
 				case 'avada':
 					$css .= '
 					.fusion-body .widerrufsrecht-button {
@@ -194,7 +194,7 @@ class ThemeCompat {
 					}
 					';
 					break;
-					
+
 				case 'oceanwp':
 					$css .= '
 					#main .widerrufsrecht-form-container {
@@ -202,7 +202,7 @@ class ThemeCompat {
 					}
 					';
 					break;
-					
+
 				case 'storefront':
 					$css .= '
 					.storefront .widerrufsrecht-form input.input-text {
@@ -212,7 +212,7 @@ class ThemeCompat {
 					break;
 			}
 		}
-		
+
 		return $css;
 	}
 
@@ -226,7 +226,7 @@ class ThemeCompat {
 					// Divi Builder Kompatibilität
 					add_filter( 'widerrufsrecht_button_wrapper_class', array( $this, 'add_divi_classes' ) );
 					break;
-					
+
 				case 'elementor':
 					// Elementor Widget-Konflikte vermeiden
 					add_action( 'elementor/frontend/after_enqueue_styles', array( $this, 'elementor_style_fixes' ) );
@@ -246,12 +246,15 @@ class ThemeCompat {
 	 * Elementor-Stil-Fixes
 	 */
 	public function elementor_style_fixes(): void {
-		wp_add_inline_style( 'widerrufsrecht-button', '
+		wp_add_inline_style(
+			'widerrufsrecht-button',
+			'
 			.elementor-widget-container .widerrufsrecht-button {
 				display: inline-block !important;
 				margin: 10px 0 !important;
 			}
-		' );
+		'
+		);
 	}
 
 	/**
@@ -259,26 +262,26 @@ class ThemeCompat {
 	 */
 	public function check_plugin_compatibility(): array {
 		$conflicts = array();
-		
+
 		// WooCommerce Extra Checkout Fields
 		if ( is_plugin_active( 'woocommerce-extra-checkout-fields-for-brazil/woocommerce-extra-checkout-fields-for-brazil.php' ) ) {
 			$conflicts[] = array(
 				'plugin' => 'WooCommerce Extra Checkout Fields for Brazil',
-				'issue' => 'Kann Formulare beeinträchtigen',
-				'fix' => 'Verwende widerrufsrecht_bypass_checkout_fields Filter'
+				'issue'  => 'Kann Formulare beeinträchtigen',
+				'fix'    => 'Verwende widerrufsrecht_bypass_checkout_fields Filter',
 			);
 		}
-		
+
 		// WooCommerce PDF Invoices & Packing Slips
 		if ( is_plugin_active( 'woocommerce-pdf-invoices-packing-slips/woocommerce-pdf-invoices-packing-slips.php' ) ) {
 			add_filter( 'wpo_wcpdf_process_template_order', array( $this, 'pdf_invoice_compatibility' ), 10, 3 );
 		}
-		
+
 		// WPML Kompatibilität
 		if ( is_plugin_active( 'sitepress-multilingual-cms/sitepress.php' ) ) {
 			add_filter( 'widerrufsrecht_button_text', array( $this, 'wpml_translate_button_text' ), 10, 2 );
 		}
-		
+
 		return $conflicts;
 	}
 
@@ -306,13 +309,13 @@ class ThemeCompat {
 	 */
 	public static function create_compatibility_css_files(): void {
 		$css_dir = WIDERRUFSRECHT_BUTTON_PATH . 'assets/css/compatibility/';
-		
+
 		if ( ! file_exists( $css_dir ) ) {
 			wp_mkdir_p( $css_dir );
 		}
-		
+
 		$theme_css_files = array(
-			'astra.css' => '
+			'astra.css'      => '
 /* Astra Theme Compatibility */
 .ast-container .widerrufsrecht-button {
 	margin: 10px 5px !important;
@@ -325,7 +328,7 @@ class ThemeCompat {
 	border: 1px solid #eee !important;
 }
 			',
-			'divi.css' => '
+			'divi.css'       => '
 /* Divi Theme Compatibility */
 .et_pb_section .widerrufsrecht-button {
 	font-family: inherit !important;
@@ -342,9 +345,9 @@ class ThemeCompat {
 	border: 1px solid #d3ced2 !important;
 	padding: 1.618em !important;
 }
-			'
+			',
 		);
-		
+
 		foreach ( $theme_css_files as $filename => $content ) {
 			$file_path = $css_dir . $filename;
 			if ( ! file_exists( $file_path ) ) {
@@ -358,10 +361,10 @@ class ThemeCompat {
 	 */
 	public function get_compatibility_report(): array {
 		return array(
-			'current_theme' => $this->current_theme,
-			'detected_fixes' => $this->theme_fixes,
-			'plugin_conflicts' => $this->check_plugin_compatibility(),
-			'css_overrides_active' => ! empty( $this->theme_fixes )
+			'current_theme'        => $this->current_theme,
+			'detected_fixes'       => $this->theme_fixes,
+			'plugin_conflicts'     => $this->check_plugin_compatibility(),
+			'css_overrides_active' => ! empty( $this->theme_fixes ),
 		);
 	}
 
@@ -370,18 +373,18 @@ class ThemeCompat {
 	 */
 	public function test_button_loading(): array {
 		$test_results = array();
-		
+
 		// CSS-Test
-		$button_css_loaded = wp_style_is( 'widerrufsrecht-button', 'enqueued' );
+		$button_css_loaded          = wp_style_is( 'widerrufsrecht-button', 'enqueued' );
 		$test_results['css_loaded'] = $button_css_loaded;
-		
-		// JavaScript-Test  
-		$button_js_loaded = wp_script_is( 'widerrufsrecht-button', 'enqueued' );
+
+		// JavaScript-Test
+		$button_js_loaded          = wp_script_is( 'widerrufsrecht-button', 'enqueued' );
 		$test_results['js_loaded'] = $button_js_loaded;
-		
+
 		// Theme-Override-Test
 		$test_results['theme_overrides'] = count( $this->theme_fixes ) > 0;
-		
+
 		return $test_results;
 	}
 }

@@ -10,29 +10,28 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Exception\HttpBadRequestException;
 
-class JsonBodyParserMiddleware implements MiddlewareInterface
-{
-    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
-    {
-        $contentType = $request->getHeaderLine('Content-Type');
+class JsonBodyParserMiddleware implements MiddlewareInterface {
 
-        if (false !== strpos($contentType, 'application/json')) {
-            $contents = (string) $request->getBody();
+	public function process( ServerRequestInterface $request, RequestHandlerInterface $handler ): ResponseInterface {
+		$contentType = $request->getHeaderLine( 'Content-Type' );
 
-            if (!empty($contents)) {
-                $parsed = json_decode($contents, true);
+		if ( false !== strpos( $contentType, 'application/json' ) ) {
+			$contents = (string) $request->getBody();
 
-                if (JSON_ERROR_NONE !== json_last_error()) {
-                    throw new HttpBadRequestException(
-                        $request,
-                        sprintf('Malformed JSON body: %s', json_last_error_msg())
-                    );
-                }
+			if ( ! empty( $contents ) ) {
+				$parsed = json_decode( $contents, true );
 
-                $request = $request->withParsedBody($parsed);
-            }
-        }
+				if ( JSON_ERROR_NONE !== json_last_error() ) {
+					throw new HttpBadRequestException(
+						$request,
+						sprintf( 'Malformed JSON body: %s', json_last_error_msg() )
+					);
+				}
 
-        return $handler->handle($request);
-    }
+				$request = $request->withParsedBody( $parsed );
+			}
+		}
+
+		return $handler->handle( $request );
+	}
 }

@@ -27,9 +27,9 @@ class LicenseDashboard {
 	}
 
 	public function render_dashboard(): void {
-		$stats = $this->get_license_stats();
-		$recent_orders = $this->get_recent_license_orders(10);
-		
+		$stats         = $this->get_license_stats();
+		$recent_orders = $this->get_recent_license_orders( 10 );
+
 		?>
 		<div class="wrap">
 			<h1>🔐 <?php esc_html_e( 'License Dashboard', 'widerrufsrecht-button' ); ?></h1>
@@ -170,7 +170,9 @@ class LicenseDashboard {
 		global $wpdb;
 
 		// Get all license orders
-		$license_orders = $wpdb->get_results($wpdb->prepare("
+		$license_orders = $wpdb->get_results(
+			$wpdb->prepare(
+				"
 			SELECT 
 				p.ID as order_id,
 				p.post_date,
@@ -187,51 +189,61 @@ class LicenseDashboard {
 			WHERE p.post_type = %s
 			AND oim_license_key.meta_value IS NOT NULL
 			AND oim_license_key.meta_value != ''
-		", '_order_total', '_wr_license_key', '_wr_license_status', '_wr_license_plan', 'shop_order'));
+		",
+				'_order_total',
+				'_wr_license_key',
+				'_wr_license_status',
+				'_wr_license_plan',
+				'shop_order'
+			)
+		);
 
 		$stats = array(
-			'total_licenses' => 0,
-			'active_licenses' => 0,
-			'revoked_licenses' => 0,
-			'total_revenue' => 0,
+			'total_licenses'    => 0,
+			'active_licenses'   => 0,
+			'revoked_licenses'  => 0,
+			'total_revenue'     => 0,
 			'plan_distribution' => array(),
 		);
 
 		$plan_stats = array();
 
 		foreach ( $license_orders as $order ) {
-			$stats['total_licenses']++;
+			++$stats['total_licenses'];
 			$stats['total_revenue'] += floatval( $order->order_total );
 
 			if ( $order->license_status === 'active' ) {
-				$stats['active_licenses']++;
+				++$stats['active_licenses'];
 			} elseif ( $order->license_status === 'revoked' ) {
-				$stats['revoked_licenses']++;
+				++$stats['revoked_licenses'];
 			}
 
 			$plan = $order->license_plan ?: 'unknown';
 			if ( ! isset( $plan_stats[ $plan ] ) ) {
 				$plan_stats[ $plan ] = array(
-					'plan' => $plan,
-					'count' => 0,
-					'active' => 0,
+					'plan'    => $plan,
+					'count'   => 0,
+					'active'  => 0,
 					'revenue' => 0,
 				);
 			}
 
-			$plan_stats[ $plan ]['count']++;
+			++$plan_stats[ $plan ]['count'];
 			$plan_stats[ $plan ]['revenue'] += floatval( $order->order_total );
 			if ( $order->license_status === 'active' ) {
-				$plan_stats[ $plan ]['active']++;
+				++$plan_stats[ $plan ]['active'];
 			}
 		}
 
 		$stats['plan_distribution'] = array_values( $plan_stats );
-		
+
 		// Sort by count descending
-		usort( $stats['plan_distribution'], function( $a, $b ) {
-			return $b['count'] - $a['count'];
-		});
+		usort(
+			$stats['plan_distribution'],
+			function ( $a, $b ) {
+				return $b['count'] - $a['count'];
+			}
+		);
 
 		return $stats;
 	}
@@ -239,7 +251,9 @@ class LicenseDashboard {
 	private function get_recent_license_orders( int $limit ): array {
 		global $wpdb;
 
-		return $wpdb->get_results( $wpdb->prepare("
+		return $wpdb->get_results(
+			$wpdb->prepare(
+				"
 			SELECT 
 				p.ID as order_id,
 				p.post_date as date_created,
@@ -260,7 +274,11 @@ class LicenseDashboard {
 			AND oim_license_key.meta_value != ''
 			ORDER BY p.post_date DESC
 			LIMIT %d
-		", $limit), ARRAY_A );
+		",
+				$limit
+			),
+			ARRAY_A
+		);
 	}
 
 	private function mask_license_key( string $key ): string {

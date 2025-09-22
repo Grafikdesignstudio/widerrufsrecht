@@ -24,19 +24,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// Start output buffering to prevent header issues - aggressive approach
-ob_start();
-
-// Suppress all header warnings globally to prevent theme conflicts
-add_action( 'init', function() {
-	// Custom error handler that suppresses header warnings
-	set_error_handler( function( $errno, $errstr ) {
-		if ( $errno === E_WARNING && strpos( $errstr, 'Cannot modify header information' ) !== false ) {
-			return true; // Suppress the warning
-		}
-		return false; // Let other errors be handled normally
-	} );
-}, 1 );
+// Proper initialization without dangerous header suppression
 
 define( 'WIDERRUFSRECHT_BUTTON_VERSION', '1.0.3' );
 define( 'WIDERRUFSRECHT_BUTTON_FILE', __FILE__ );
@@ -46,49 +34,37 @@ define( 'WIDERRUFSRECHT_BUTTON_URL', plugin_dir_url( __FILE__ ) );
 require_once __DIR__ . '/vendor/autoload.php';
 
 // Register WooCommerce withdrawal endpoint using WC's built-in method
-add_action( 'init', function() {
-	if ( class_exists( 'WooCommerce' ) ) {
-		// Add to WooCommerce endpoint options
-		add_option( 'woocommerce_myaccount_withdrawal_endpoint', 'withdrawal' );
-		
-		// Register the endpoint
-		add_rewrite_endpoint( 'withdrawal', EP_ROOT | EP_PAGES );
-		
-		// Update WC query vars directly
-		WC()->query->query_vars['withdrawal'] = 'withdrawal';
-	}
-}, 5 );
+add_action(
+	'init',
+	function () {
+		if ( class_exists( 'WooCommerce' ) ) {
+			// Add to WooCommerce endpoint options
+			add_option( 'woocommerce_myaccount_withdrawal_endpoint', 'withdrawal' );
+
+			// Register the endpoint
+			add_rewrite_endpoint( 'withdrawal', EP_ROOT | EP_PAGES );
+
+			// Update WC query vars directly
+			WC()->query->query_vars['withdrawal'] = 'withdrawal';
+		}
+	},
+	5
+);
 
 add_action(
 	'init', // Changed from plugins_loaded to init
 	function () {
 		load_plugin_textdomain( 'widerrufsrecht-button', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 
-		$plugin = new Plugin();
-		$plugin->init();
+		// Singleton pattern to prevent multiple instantiations
+		static $plugin_instance = null;
+		if ( null === $plugin_instance ) {
+			$plugin_instance = new Plugin();
+			$plugin_instance->init();
+		}
 	},
 	20 // Load after WordPress core is fully loaded
 );
 
 register_activation_hook( __FILE__, array( Plugin::class, 'activate' ) );
 register_deactivation_hook( __FILE__, array( Plugin::class, 'deactivate' ) );
-
-// Flush output buffer at the end - multiple points
-add_action( 'wp_loaded', function() {
-	if ( ob_get_level() > 0 ) {
-		ob_end_flush();
-	}
-}, 999 );
-
-// Additional buffer flush points
-add_action( 'send_headers', function() {
-	if ( ob_get_level() > 0 ) {
-		ob_end_flush();
-	}
-}, 1 );
-
-add_action( 'wp_head', function() {
-	if ( ob_get_level() > 0 ) {
-		ob_end_flush();
-	}
-}, 1 );

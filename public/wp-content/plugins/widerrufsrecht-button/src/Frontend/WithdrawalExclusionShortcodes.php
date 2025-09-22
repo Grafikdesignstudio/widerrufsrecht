@@ -1,7 +1,7 @@
 <?php
 /**
  * Withdrawal Exclusion Shortcodes
- * 
+ *
  * Provides individual shortcodes for each withdrawal exclusion type
  * to display custom notices anywhere on the site
  *
@@ -18,85 +18,88 @@ class WithdrawalExclusionShortcodes {
 	 * Withdrawal exclusion types with their details
 	 */
 	private array $exclusion_types = [
-		'custom_products' => [
-			'title' => 'Maßanfertigungen',
-			'description' => 'Waren, die nach Kundenspezifikation angefertigt oder eindeutig auf persönliche Bedürfnisse zugeschnitten sind, sind vom Widerruf ausgeschlossen.',
+		'custom_products'      => [
+			'title'           => 'Maßanfertigungen',
+			'description'     => 'Waren, die nach Kundenspezifikation angefertigt oder eindeutig auf persönliche Bedürfnisse zugeschnitten sind, sind vom Widerruf ausgeschlossen.',
 			'legal_reference' => 'Art. 16 lit. c RL 2011/83/EU',
-			'shortcode' => 'widerruf_massanfertigungen'
+			'shortcode'       => 'widerruf_massanfertigungen',
 		],
-		'perishable_goods' => [
-			'title' => 'Verderbliche Waren',
-			'description' => 'Produkte, die schnell verderben können oder deren Verfallsdatum schnell überschritten würde, können nicht widerrufen werden.',
+		'perishable_goods'     => [
+			'title'           => 'Verderbliche Waren',
+			'description'     => 'Produkte, die schnell verderben können oder deren Verfallsdatum schnell überschritten würde, können nicht widerrufen werden.',
 			'legal_reference' => 'Art. 16 lit. d RL 2011/83/EU',
-			'shortcode' => 'widerruf_verderbliche_waren'
+			'shortcode'       => 'widerruf_verderbliche_waren',
 		],
-		'hygiene_products' => [
-			'title' => 'Hygieneartikel',
-			'description' => 'Versiegelte Waren, die aus Gründen des Gesundheitsschutzes oder der Hygiene nicht zur Rückgabe geeignet sind, wenn die Versiegelung entfernt wurde.',
+		'hygiene_products'     => [
+			'title'           => 'Hygieneartikel',
+			'description'     => 'Versiegelte Waren, die aus Gründen des Gesundheitsschutzes oder der Hygiene nicht zur Rückgabe geeignet sind, wenn die Versiegelung entfernt wurde.',
 			'legal_reference' => 'Art. 16 lit. e RL 2011/83/EU',
-			'shortcode' => 'widerruf_hygieneartikel'
+			'shortcode'       => 'widerruf_hygieneartikel',
 		],
 		'audio_video_software' => [
-			'title' => 'Audio-, Video- und Softwareprodukte',
-			'description' => 'Versiegelte Audio- oder Videoaufzeichnungen sowie versiegelte Computersoftware, wenn die Versiegelung nach Lieferung entfernt wurde.',
+			'title'           => 'Audio-, Video- und Softwareprodukte',
+			'description'     => 'Versiegelte Audio- oder Videoaufzeichnungen sowie versiegelte Computersoftware, wenn die Versiegelung nach Lieferung entfernt wurde.',
 			'legal_reference' => 'Art. 16 lit. i RL 2011/83/EU',
-			'shortcode' => 'widerruf_versiegelte_medien'
+			'shortcode'       => 'widerruf_versiegelte_medien',
 		],
-		'digital_content' => [
-			'title' => 'Digitale Inhalte (Downloads/Streaming)',
-			'description' => 'Digitale Inhalte, die nicht auf einem körperlichen Datenträger geliefert werden, wenn die Ausführung mit Zustimmung des Verbrauchers begonnen hat.',
+		'digital_content'      => [
+			'title'           => 'Digitale Inhalte (Downloads/Streaming)',
+			'description'     => 'Digitale Inhalte, die nicht auf einem körperlichen Datenträger geliefert werden, wenn die Ausführung mit Zustimmung des Verbrauchers begonnen hat.',
 			'legal_reference' => 'Art. 16 lit. m RL 2011/83/EU',
-			'shortcode' => 'widerruf_digitale_inhalte'
+			'shortcode'       => 'widerruf_digitale_inhalte',
 		],
-		'services' => [
-			'title' => 'Dienstleistungen (vollständig erbracht)',
-			'description' => 'Dienstleistungen, die vollständig erbracht wurden, wenn der Verbraucher vor Beginn ausdrücklich zugestimmt und bestätigt hat, dass sein Widerrufsrecht mit vollständiger Vertragserfüllung erlischt.',
+		'services'             => [
+			'title'           => 'Dienstleistungen (vollständig erbracht)',
+			'description'     => 'Dienstleistungen, die vollständig erbracht wurden, wenn der Verbraucher vor Beginn ausdrücklich zugestimmt und bestätigt hat, dass sein Widerrufsrecht mit vollständiger Vertragserfüllung erlischt.',
 			'legal_reference' => 'Art. 16 lit. a RL 2011/83/EU',
-			'shortcode' => 'widerruf_dienstleistungen'
+			'shortcode'       => 'widerruf_dienstleistungen',
 		],
-		'press_products' => [
-			'title' => 'Presseprodukte',
-			'description' => 'Zeitungen, Zeitschriften oder Illustrierte, mit Ausnahme von Abonnement-Verträgen.',
+		'press_products'       => [
+			'title'           => 'Presseprodukte',
+			'description'     => 'Zeitungen, Zeitschriften oder Illustrierte, mit Ausnahme von Abonnement-Verträgen.',
 			'legal_reference' => 'Art. 16 lit. j RL 2011/83/EU',
-			'shortcode' => 'widerruf_presseprodukte'
+			'shortcode'       => 'widerruf_presseprodukte',
 		],
-		'scheduled_services' => [
-			'title' => 'Termingebundene Leistungen',
-			'description' => 'Dienstleistungen in den Bereichen Beherbergung, Beförderung von Waren, Autovermietung, Lieferung von Speisen und Getränken sowie Freizeitbetätigungen, wenn der Vertrag einen spezifischen Termin oder Zeitraum vorsieht.',
+		'scheduled_services'   => [
+			'title'           => 'Termingebundene Leistungen',
+			'description'     => 'Dienstleistungen in den Bereichen Beherbergung, Beförderung von Waren, Autovermietung, Lieferung von Speisen und Getränken sowie Freizeitbetätigungen, wenn der Vertrag einen spezifischen Termin oder Zeitraum vorsieht.',
 			'legal_reference' => 'Art. 16 lit. l RL 2011/83/EU',
-			'shortcode' => 'widerruf_termingebunden'
+			'shortcode'       => 'widerruf_termingebunden',
 		],
-		'mixed_goods' => [
-			'title' => 'Untrennbar vermischte Waren',
-			'description' => 'Waren, die nach der Lieferung aufgrund ihrer Beschaffenheit untrennbar mit anderen Gütern vermischt wurden.',
+		'mixed_goods'          => [
+			'title'           => 'Untrennbar vermischte Waren',
+			'description'     => 'Waren, die nach der Lieferung aufgrund ihrer Beschaffenheit untrennbar mit anderen Gütern vermischt wurden.',
 			'legal_reference' => 'Art. 16 lit. f RL 2011/83/EU',
-			'shortcode' => 'widerruf_vermischte_waren'
+			'shortcode'       => 'widerruf_vermischte_waren',
 		],
-		'public_auctions' => [
-			'title' => 'Öffentliche Versteigerungen',
-			'description' => 'Verträge, die im Rahmen öffentlicher Versteigerungen geschlossen werden.',
+		'public_auctions'      => [
+			'title'           => 'Öffentliche Versteigerungen',
+			'description'     => 'Verträge, die im Rahmen öffentlicher Versteigerungen geschlossen werden.',
 			'legal_reference' => 'Art. 16 lit. k RL 2011/83/EU',
-			'shortcode' => 'widerruf_versteigerungen'
+			'shortcode'       => 'widerruf_versteigerungen',
 		],
-		'urgent_repairs' => [
-			'title' => 'Dringende Reparaturen/Wartungen',
-			'description' => 'Verträge über dringende Reparatur- oder Instandhaltungsarbeiten, wenn der Verbraucher den Unternehmer ausdrücklich angefordert hat.',
+		'urgent_repairs'       => [
+			'title'           => 'Dringende Reparaturen/Wartungen',
+			'description'     => 'Verträge über dringende Reparatur- oder Instandhaltungsarbeiten, wenn der Verbraucher den Unternehmer ausdrücklich angefordert hat.',
 			'legal_reference' => 'Art. 16 lit. h RL 2011/83/EU',
-			'shortcode' => 'widerruf_notdienste'
-		]
+			'shortcode'       => 'widerruf_notdienste',
+		],
 	];
 
 	public function init(): void {
 		// Register all shortcodes
 		foreach ( $this->exclusion_types as $type => $data ) {
-			add_shortcode( $data['shortcode'], function( $atts ) use ( $type, $data ) {
-				return $this->render_exclusion_notice( $type, $data, $atts );
-			});
+			add_shortcode(
+				$data['shortcode'],
+				function ( $atts ) use ( $type, $data ) {
+					return $this->render_exclusion_notice( $type, $data, $atts );
+				}
+			);
 		}
-		
+
 		// Register a universal shortcode that accepts type parameter
 		add_shortcode( 'widerruf_ausnahme', array( $this, 'render_universal_shortcode' ) );
-		
+
 		// Register shortcode for listing all available shortcodes (for documentation)
 		add_shortcode( 'widerruf_shortcodes_liste', array( $this, 'render_shortcodes_list' ) );
 	}
@@ -106,13 +109,16 @@ class WithdrawalExclusionShortcodes {
 	 */
 	private function render_exclusion_notice( string $type, array $data, array $atts = [] ): string {
 		// Extract attributes
-		$atts = shortcode_atts( [
-			'show_description' => 'yes',
-			'show_legal' => 'yes',
-			'custom_text' => '',
-			'class' => ''
-		], $atts );
-		
+		$atts = shortcode_atts(
+			[
+				'show_description' => 'yes',
+				'show_legal'       => 'yes',
+				'custom_text'      => '',
+				'class'            => '',
+			],
+			$atts
+		);
+
 		ob_start();
 		?>
 		<div class="widerruf-exclusion-shortcode <?php echo esc_attr( $atts['class'] ); ?>" data-type="<?php echo esc_attr( $type ); ?>">
@@ -221,7 +227,7 @@ class WithdrawalExclusionShortcodes {
 		}
 		</style>
 		<?php
-		
+
 		return ob_get_clean();
 	}
 
@@ -229,25 +235,28 @@ class WithdrawalExclusionShortcodes {
 	 * Universal shortcode that accepts type parameter
 	 */
 	public function render_universal_shortcode( array $atts ): string {
-		$atts = shortcode_atts( [
-			'typ' => '',
-			'show_description' => 'yes',
-			'show_legal' => 'yes',
-			'custom_text' => '',
-			'class' => ''
-		], $atts );
-		
+		$atts = shortcode_atts(
+			[
+				'typ'              => '',
+				'show_description' => 'yes',
+				'show_legal'       => 'yes',
+				'custom_text'      => '',
+				'class'            => '',
+			],
+			$atts
+		);
+
 		if ( empty( $atts['typ'] ) ) {
 			return '<p class="error">Bitte geben Sie einen Ausschlusstyp an (typ="...")</p>';
 		}
-		
+
 		// Find the type by shortcode name or type key
 		foreach ( $this->exclusion_types as $type => $data ) {
 			if ( $type === $atts['typ'] || $data['shortcode'] === $atts['typ'] ) {
 				return $this->render_exclusion_notice( $type, $data, $atts );
 			}
 		}
-		
+
 		return '<p class="error">Unbekannter Ausschlusstyp: ' . esc_html( $atts['typ'] ) . '</p>';
 	}
 
@@ -325,7 +334,7 @@ class WithdrawalExclusionShortcodes {
 		}
 		</style>
 		<?php
-		
+
 		return ob_get_clean();
 	}
 
@@ -342,7 +351,7 @@ class WithdrawalExclusionShortcodes {
 	public function should_show_notice( int $product_id ): bool {
 		// Check if the checkbox is checked (admin controls visibility)
 		$excluded = get_post_meta( $product_id, '_withdrawal_excluded', true );
-		
+
 		// Only show notice if checkbox is checked
 		return $excluded === 'yes';
 	}
@@ -355,25 +364,25 @@ class WithdrawalExclusionShortcodes {
 		if ( ! $this->should_show_notice( $product_id ) ) {
 			return null;
 		}
-		
+
 		// Get the product type
 		$product_type = get_post_meta( $product_id, '_product_type', true );
-		
+
 		// Map product type to exclusion type
 		$type_mapping = [
-			'widerruf_massanfertigungen' => 'custom_products',
-			'widerruf_verderbliche_waren' => 'perishable_goods',
-			'widerruf_hygieneartikel' => 'hygiene_products',
-			'widerruf_versiegelte_medien' => 'audio_video_software',
-			'widerruf_digitale_inhalte' => 'digital_content',
-			'widerruf_dienstleistungen' => 'services',
-			'widerruf_presseprodukte' => 'press_products',
-			'widerruf_termingebunden' => 'scheduled_services',
+			'widerruf_massanfertigungen'    => 'custom_products',
+			'widerruf_verderbliche_waren'   => 'perishable_goods',
+			'widerruf_hygieneartikel'       => 'hygiene_products',
+			'widerruf_versiegelte_medien'   => 'audio_video_software',
+			'widerruf_digitale_inhalte'     => 'digital_content',
+			'widerruf_dienstleistungen'     => 'services',
+			'widerruf_presseprodukte'       => 'press_products',
+			'widerruf_termingebunden'       => 'scheduled_services',
 			'widerruf_untrennbar_vermischt' => 'mixed_goods',
-			'widerruf_versteigerungen' => 'public_auctions',
-			'widerruf_notdienste' => 'urgent_repairs'
+			'widerruf_versteigerungen'      => 'public_auctions',
+			'widerruf_notdienste'           => 'urgent_repairs',
 		];
-		
+
 		// If it's a premium type, get its data
 		if ( isset( $type_mapping[ $product_type ] ) ) {
 			$exclusion_type = $type_mapping[ $product_type ];
@@ -381,26 +390,26 @@ class WithdrawalExclusionShortcodes {
 				return $this->exclusion_types[ $exclusion_type ];
 			}
 		}
-		
+
 		// Otherwise check for regular exclusion type
 		$exclusion_type = get_post_meta( $product_id, '_withdrawal_exclusion_type', true );
 		if ( $exclusion_type && isset( $this->exclusion_types[ $exclusion_type ] ) ) {
 			return $this->exclusion_types[ $exclusion_type ];
 		}
-		
+
 		// Check for custom exclusion
 		if ( $exclusion_type === 'custom' ) {
 			$custom_reason = get_post_meta( $product_id, '_withdrawal_custom_reason', true );
 			if ( $custom_reason ) {
 				return [
-					'title' => __( 'Gesetzliche Ausnahme', 'widerrufsrecht-button' ),
-					'description' => $custom_reason,
+					'title'           => __( 'Gesetzliche Ausnahme', 'widerrufsrecht-button' ),
+					'description'     => $custom_reason,
 					'legal_reference' => __( 'Gemäß gesetzlichen Bestimmungen', 'widerrufsrecht-button' ),
-					'shortcode' => 'widerruf_custom'
+					'shortcode'       => 'widerruf_custom',
 				];
 			}
 		}
-		
+
 		return null;
 	}
 }

@@ -18,22 +18,22 @@ class HelpTextRenderer {
 	 * @return string HTML output.
 	 */
 	public static function render_withdrawal_explanation( bool $show_collapsed = false ): string {
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$options     = get_option( 'widerrufsrecht_button_options', array() );
 		$explanation = $options['help_withdrawal_explanation'] ?? '';
-		
+
 		// Use default text if no custom text is set
 		if ( empty( $explanation ) ) {
 			$explanation = self::get_default_withdrawal_explanation();
 		}
-		
+
 		if ( empty( $explanation ) ) {
 			return '';
 		}
-		
-		$is_german = self::is_german_locale();
-		$title = $is_german ? 'Was bedeutet Widerrufsrecht?' : 'What is the right of withdrawal?';
+
+		$is_german       = self::is_german_locale();
+		$title           = $is_german ? 'Was bedeutet Widerrufsrecht?' : 'What is the right of withdrawal?';
 		$collapsed_class = $show_collapsed ? ' collapsed' : '';
-		
+
 		ob_start();
 		?>
 		<div class="withdrawal-help-section<?php echo esc_attr( $collapsed_class ); ?>">
@@ -57,22 +57,22 @@ class HelpTextRenderer {
 	 * @return string HTML output.
 	 */
 	public static function render_deadline_explanation( bool $show_collapsed = false ): string {
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$options     = get_option( 'widerrufsrecht_button_options', array() );
 		$explanation = $options['help_deadline_explanation'] ?? '';
-		
+
 		// Use default text if no custom text is set
 		if ( empty( $explanation ) ) {
 			$explanation = self::get_default_deadline_explanation();
 		}
-		
+
 		if ( empty( $explanation ) ) {
 			return '';
 		}
-		
-		$is_german = self::is_german_locale();
-		$title = $is_german ? 'Wie berechnen sich die Fristen?' : 'How are deadlines calculated?';
+
+		$is_german       = self::is_german_locale();
+		$title           = $is_german ? 'Wie berechnen sich die Fristen?' : 'How are deadlines calculated?';
 		$collapsed_class = $show_collapsed ? ' collapsed' : '';
-		
+
 		ob_start();
 		?>
 		<div class="withdrawal-help-section<?php echo esc_attr( $collapsed_class ); ?>">
@@ -96,22 +96,22 @@ class HelpTextRenderer {
 	 * @return string HTML output.
 	 */
 	public static function render_process_explanation( bool $show_collapsed = false ): string {
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$options     = get_option( 'widerrufsrecht_button_options', array() );
 		$explanation = $options['help_process_explanation'] ?? '';
-		
+
 		// Use default text if no custom text is set
 		if ( empty( $explanation ) ) {
 			$explanation = self::get_default_process_explanation();
 		}
-		
+
 		if ( empty( $explanation ) ) {
 			return '';
 		}
-		
-		$is_german = self::is_german_locale();
-		$title = $is_german ? 'Wie läuft der Widerrufsprozess ab?' : 'How does the withdrawal process work?';
+
+		$is_german       = self::is_german_locale();
+		$title           = $is_german ? 'Wie läuft der Widerrufsprozess ab?' : 'How does the withdrawal process work?';
 		$collapsed_class = $show_collapsed ? ' collapsed' : '';
-		
+
 		ob_start();
 		?>
 		<div class="withdrawal-help-section<?php echo esc_attr( $collapsed_class ); ?>">
@@ -136,17 +136,17 @@ class HelpTextRenderer {
 	 */
 	public static function render_all_help_texts( bool $show_collapsed = true ): string {
 		$withdrawal_help = self::render_withdrawal_explanation( true );
-		$deadline_help = self::render_deadline_explanation( true );
-		$process_help = self::render_process_explanation( true );
-		
+		$deadline_help   = self::render_deadline_explanation( true );
+		$process_help    = self::render_process_explanation( true );
+
 		if ( empty( $withdrawal_help ) && empty( $deadline_help ) && empty( $process_help ) ) {
 			return '';
 		}
-		
-		$is_german = self::is_german_locale();
-		$title = $is_german ? 'Hilfe & Informationen zum Widerrufsrecht' : 'Help & Information about Withdrawal Rights';
+
+		$is_german       = self::is_german_locale();
+		$title           = $is_german ? 'Hilfe & Informationen zum Widerrufsrecht' : 'Help & Information about Withdrawal Rights';
 		$collapsed_class = $show_collapsed ? ' collapsed' : '';
-		
+
 		ob_start();
 		?>
 		<div class="withdrawal-help-container<?php echo esc_attr( $collapsed_class ); ?>">
@@ -155,7 +155,7 @@ class HelpTextRenderer {
 				<span class="toggle-indicator main"></span>
 			</h3>
 			<div class="help-sections">
-				<?php 
+				<?php
 				echo $withdrawal_help;
 				echo $deadline_help;
 				echo $process_help;

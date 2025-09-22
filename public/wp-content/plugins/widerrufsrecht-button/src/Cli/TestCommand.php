@@ -157,4 +157,3 @@ class TestCommand {
 if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	\WP_CLI::add_command( 'widerruf', TestCommand::class );
 }
-

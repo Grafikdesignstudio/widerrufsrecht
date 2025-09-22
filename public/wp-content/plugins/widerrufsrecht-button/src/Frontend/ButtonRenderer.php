@@ -13,7 +13,7 @@ use DKT\Widerrufsrecht\Legal\WithdrawalDeadlineValidator;
 
 class ButtonRenderer {
 
-	private bool $styles_enqueued = false;
+	private bool $styles_enqueued             = false;
 	private static bool $rendered_on_thankyou = false;
 
 	public function init(): void {
@@ -42,7 +42,7 @@ class ButtonRenderer {
 			array(),
 			WIDERRUFSRECHT_BUTTON_VERSION
 		);
-		
+
 		wp_register_style(
 			'widerrufsrecht-urgency',
 			WIDERRUFSRECHT_BUTTON_URL . 'assets/css/urgency-styles.css',
@@ -57,7 +57,7 @@ class ButtonRenderer {
 			WIDERRUFSRECHT_BUTTON_VERSION,
 			true
 		);
-		
+
 		wp_register_script(
 			'widerrufsrecht-deadline-validator',
 			WIDERRUFSRECHT_BUTTON_URL . 'assets/js/deadline-validator.js',
@@ -65,7 +65,7 @@ class ButtonRenderer {
 			WIDERRUFSRECHT_BUTTON_VERSION,
 			true
 		);
-		
+
 		wp_register_script(
 			'widerrufsrecht-confirmation-modal',
 			WIDERRUFSRECHT_BUTTON_URL . 'assets/js/confirmation-modal.js',
@@ -73,7 +73,7 @@ class ButtonRenderer {
 			WIDERRUFSRECHT_BUTTON_VERSION,
 			true
 		);
-		
+
 		wp_register_script(
 			'widerrufsrecht-eu-validation',
 			WIDERRUFSRECHT_BUTTON_URL . 'assets/js/eu-validation.js',
@@ -83,31 +83,31 @@ class ButtonRenderer {
 		);
 
 		$options = get_option( 'widerrufsrecht_button_options', array() );
-		
+
 		// Get form page URL
 		$form_page_id = $options['form_page_id'] ?? 0;
-		$form_url = $form_page_id ? get_permalink( $form_page_id ) : home_url();
-		
+		$form_url     = $form_page_id ? get_permalink( $form_page_id ) : home_url();
+
 		wp_localize_script(
 			'widerrufsrecht-button',
 			'widerrufsrechtData',
 			array(
-				'apiUrl'              => rest_url( 'widerruf/v1/request' ),
-				'nonce'               => wp_create_nonce( 'widerruf_request' ),
-				'formUrl'             => $form_url,
-				'confirmHeadline'     => $options['confirm_headline'] ?? __( 'Confirm Withdrawal', 'widerrufsrecht-button' ),
-				'confirmBody'         => $options['confirm_body'] ?? __( 'Are you sure you want to withdraw from this contract? This action cannot be undone.', 'widerrufsrecht-button' ),
-				'confirmText'         => __( 'Confirm Withdrawal', 'widerrufsrecht-button' ),
-				'cancelText'          => __( 'Cancel', 'widerrufsrecht-button' ),
-				'submitText'          => __( 'Submit Withdrawal', 'widerrufsrecht-button' ),
-				'submittingText'      => __( 'Submitting...', 'widerrufsrecht-button' ),
-				'successHeadline'     => $options['confirm_headline'] ?? __( 'Withdrawal successfully submitted', 'widerrufsrecht-button' ),
-				'successText'         => $options['confirm_body'] ?? __( 'Your withdrawal request has been received successfully.', 'widerrufsrecht-button' ),
-				'errorText'           => __( 'An error occurred. Please try again later.', 'widerrufsrecht-button' ),
-				'requiredFieldsText'  => __( 'Name and email are required.', 'widerrufsrecht-button' ),
-				'invalidEmailText'    => __( 'Please enter a valid email address.', 'widerrufsrecht-button' ),
-				'requestIdText'       => __( 'Request ID', 'widerrufsrecht-button' ),
-				'timestampText'       => __( 'Submitted at', 'widerrufsrecht-button' ),
+				'apiUrl'             => rest_url( 'widerruf/v1/request' ),
+				'nonce'              => wp_create_nonce( 'widerruf_request' ),
+				'formUrl'            => $form_url,
+				'confirmHeadline'    => $options['confirm_headline'] ?? __( 'Confirm Withdrawal', 'widerrufsrecht-button' ),
+				'confirmBody'        => $options['confirm_body'] ?? __( 'Are you sure you want to withdraw from this contract? This action cannot be undone.', 'widerrufsrecht-button' ),
+				'confirmText'        => __( 'Confirm Withdrawal', 'widerrufsrecht-button' ),
+				'cancelText'         => __( 'Cancel', 'widerrufsrecht-button' ),
+				'submitText'         => __( 'Submit Withdrawal', 'widerrufsrecht-button' ),
+				'submittingText'     => __( 'Submitting...', 'widerrufsrecht-button' ),
+				'successHeadline'    => $options['confirm_headline'] ?? __( 'Withdrawal successfully submitted', 'widerrufsrecht-button' ),
+				'successText'        => $options['confirm_body'] ?? __( 'Your withdrawal request has been received successfully.', 'widerrufsrecht-button' ),
+				'errorText'          => __( 'An error occurred. Please try again later.', 'widerrufsrecht-button' ),
+				'requiredFieldsText' => __( 'Name and email are required.', 'widerrufsrecht-button' ),
+				'invalidEmailText'   => __( 'Please enter a valid email address.', 'widerrufsrecht-button' ),
+				'requestIdText'      => __( 'Request ID', 'widerrufsrecht-button' ),
+				'timestampText'      => __( 'Submitted at', 'widerrufsrecht-button' ),
 			)
 		);
 	}
@@ -131,41 +131,14 @@ class ButtonRenderer {
 	 * @return string Secure URL.
 	 */
 	public function get_withdrawal_url( int $order_id ): string {
-		// Priorität 1: Konfigurierte Formular-Seite
-		$options = get_option( 'widerrufsrecht_button_options', array() );
-		$form_page_id = $options['form_page_id'] ?? 0;
+		// UNIFIED: Always use /widerruf/?order_id=XXX for consistency
+		$url = home_url( '/widerruf/' );
 		
-		if ( $form_page_id && get_post_status( $form_page_id ) === 'publish' ) {
-			$url = add_query_arg(
-				array(
-					'order_id' => $order_id,
-				),
-				get_permalink( $form_page_id )
-			);
-			return esc_url( $url );
+		if ( $order_id > 0 ) {
+			$url = add_query_arg( 'order_id', $order_id, $url );
 		}
 		
-		// Priorität 2: Suche automatisch nach Seite mit WithdrawalForm
-		$pages = get_posts( array(
-			'post_type' => 'page',
-			'post_status' => 'publish',
-			'posts_per_page' => -1,
-		) );
-		
-		foreach ( $pages as $page ) {
-			if ( has_shortcode( $page->post_content, 'withdrawal_form' ) ) {
-				$url = add_query_arg(
-					array(
-						'order_id' => $order_id,
-					),
-					get_permalink( $page->ID )
-				);
-				return esc_url( $url );
-			}
-		}
-		
-		// Fallback: Return to homepage if no form page configured
-		return home_url();
+		return esc_url( $url );
 	}
 
 	/**
@@ -184,10 +157,13 @@ class ButtonRenderer {
 		}
 
 		// Show a page with the withdrawal form
-		add_action( 'template_redirect', function() use ( $order_id ) {
-			$this->display_withdrawal_page( $order_id );
-			exit;
-		} );
+		add_action(
+			'template_redirect',
+			function () use ( $order_id ) {
+				$this->display_withdrawal_page( $order_id );
+				exit;
+			}
+		);
 	}
 
 	/**
@@ -248,26 +224,26 @@ class ButtonRenderer {
 	public function render_shortcode( array $atts = array() ): string {
 		$atts = shortcode_atts(
 			array(
-				'order_id'   => 0,
-				'text'       => '',
-				'class'      => '',
-				'style'      => '',
+				'order_id' => 0,
+				'text'     => '',
+				'class'    => '',
+				'style'    => '',
 			),
 			$atts,
 			'withdrawal_button'
 		);
 
-		$options = get_option( 'widerrufsrecht_button_options', array() );
-		$locale = get_locale();
+		$options   = get_option( 'widerrufsrecht_button_options', array() );
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		// Use custom text or default from settings
 		if ( empty( $atts['text'] ) ) {
 			$button_text = $options['button_label'] ?? ( $is_german ? 'Vertrag widerrufen' : __( 'Withdraw from contract', 'widerrufsrecht-button' ) );
 		} else {
 			$button_text = $atts['text'];
 		}
-		
+
 		// Get order ID from various sources
 		$order_id = (int) $atts['order_id'];
 		if ( ! $order_id ) {
@@ -280,22 +256,22 @@ class ButtonRenderer {
 				$order_id = absint( $wp->query_vars['view-order'] );
 			}
 		}
-		
+
 		// Build button URL
 		$withdrawal_url = $order_id ? $this->get_withdrawal_url( $order_id ) : $this->get_withdrawal_url( 0 );
-		
+
 		// Add custom classes
 		$button_class = 'widerruf-btn';
 		if ( ! empty( $atts['class'] ) ) {
 			$button_class .= ' ' . esc_attr( $atts['class'] );
 		}
-		
+
 		// Add custom inline styles
 		$inline_style = '';
 		if ( ! empty( $atts['style'] ) ) {
 			$inline_style = 'style="' . esc_attr( $atts['style'] ) . '"';
 		}
-		
+
 		// Return button HTML
 		return sprintf(
 			'<a href="%s" class="%s" %s>%s</a>',
@@ -312,7 +288,7 @@ class ButtonRenderer {
 		if ( empty( $options['enable_thankyou'] ) ) {
 			return; // Setting is disabled
 		}
-		
+
 		if ( self::$rendered_on_thankyou ) {
 			return; // Prevent duplicate rendering
 		}
@@ -328,24 +304,24 @@ class ButtonRenderer {
 			return;
 		}
 
-		$options = get_option( 'widerrufsrecht_button_options', array() );
-		$button_label = $options['button_label'] ?? __( 'Withdraw from contract', 'widerrufsrecht-button' );
+		$options        = get_option( 'widerrufsrecht_button_options', array() );
+		$button_label   = $options['button_label'] ?? __( 'Withdraw from contract', 'widerrufsrecht-button' );
 		$withdrawal_url = $this->get_withdrawal_url( $order_id );
 
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		$headline = $is_german ? 'Widerrufsrecht' : __( 'Withdrawal Right', 'widerrufsrecht-button' );
-		
+
 		// Get remaining days and add to description
 		$remaining_days = WithdrawalDeadlineValidator::get_remaining_days( $order );
-		$deadline = WithdrawalDeadlineValidator::calculate_withdrawal_deadline( $order );
-		$deadline_date = $deadline->format( 'd.m.Y H:i' );
-		
+		$deadline       = WithdrawalDeadlineValidator::calculate_withdrawal_deadline( $order );
+		$deadline_date  = $deadline->format( 'd.m.Y H:i' );
+
 		// Add urgency styling
-		$urgency = WithdrawalDeadlineValidator::get_urgency_level( $order );
+		$urgency       = WithdrawalDeadlineValidator::get_urgency_level( $order );
 		$urgency_class = 'widerruf-urgency-' . $urgency;
-		
+
 		if ( $is_german ) {
 			$description = sprintf(
 				'Sie haben das Recht, binnen %d Tage%s von diesem Vertrag zurückzutreten. Widerruf möglich bis: %s',
@@ -355,17 +331,28 @@ class ButtonRenderer {
 			);
 		} else {
 			$description = sprintf(
-				__( 'You have the right to withdraw from this contract within %d day%s. Withdrawal possible until: %s', 'widerrufsrecht-button' ),
+				__( 'You have the right to withdraw from this contract within %1$d day%2$s. Withdrawal possible until: %3$s', 'widerrufsrecht-button' ),
 				$remaining_days,
 				$remaining_days === 1 ? '' : 's',
 				$deadline_date
 			);
 		}
-		
+
 		echo '<div class="widerrufsrecht-thankyou-section ' . esc_attr( $urgency_class ) . '">';
 		echo '<h2>' . esc_html( $headline ) . '</h2>';
 		echo '<p>' . esc_html( $description ) . '</p>';
-		echo '<p><a href="' . esc_url( $withdrawal_url ) . '" class="widerruf-btn">' . esc_html( $button_label ) . '</a></p>';
+		
+		// Show withdrawal button/link to the ONE correct withdrawal page
+		// Always use /widerruf/ which has the working [widerrufsformular] shortcode
+		$withdrawal_url = home_url( '/widerruf/' );
+		$withdrawal_url = add_query_arg( 'order_id', $order_id, $withdrawal_url );
+		
+		echo '<div class="withdrawal-action">';
+		echo '<a href="' . esc_url( $withdrawal_url ) . '" class="button widerruf-button">';
+		echo $is_german ? 'Widerruf beantragen' : __( 'Request Withdrawal', 'widerrufsrecht-button' );
+		echo '</a>';
+		echo '</div>';
+		
 		echo '</div>';
 
 		self::$rendered_on_thankyou = true;
@@ -377,27 +364,27 @@ class ButtonRenderer {
 		if ( empty( $options['enable_myaccount_orders'] ) ) {
 			return $actions; // Setting is disabled
 		}
-		
+
 		// IMPORTANT: Only show in orders list, NOT in single order view
 		// Check if we're on the single order view page
 		if ( is_wc_endpoint_url( 'view-order' ) ) {
 			return $actions; // Skip button on single order detail page
 		}
-		
+
 		// Check if withdrawal is still allowed
 		if ( ! WithdrawalDeadlineValidator::should_show_withdrawal_button( $order ) || $this->has_exempt_products( $order ) ) {
 			return $actions;
 		}
 
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		// Add urgency indicator to button text based on remaining time
-		$urgency = WithdrawalDeadlineValidator::get_urgency_level( $order );
+		$urgency        = WithdrawalDeadlineValidator::get_urgency_level( $order );
 		$remaining_time = WithdrawalDeadlineValidator::format_remaining_time( $order );
-		
+
 		$base_text = $is_german ? 'Widerruf beantragen' : __( 'Withdraw', 'widerrufsrecht-button' );
-		
+
 		// Add urgency indicator for critical cases
 		if ( $urgency === 'critical' ) {
 			$button_text = $is_german ? "🚨 {$base_text} ({$remaining_time})" : "🚨 {$base_text} ({$remaining_time})";
@@ -406,7 +393,7 @@ class ButtonRenderer {
 		} else {
 			$button_text = $base_text;
 		}
-		
+
 		$actions['withdrawal'] = array(
 			'url'  => $this->get_withdrawal_url( $order->get_id() ),
 			'name' => $button_text,
@@ -420,12 +407,12 @@ class ButtonRenderer {
 		if ( empty( $options['enable_myaccount_single'] ) ) {
 			return; // Setting is disabled
 		}
-		
+
 		// Skip if already rendered on thank you page in same request
 		if ( self::$rendered_on_thankyou ) {
 			return;
 		}
-		
+
 		// Skip if this is the thank you page (order-received endpoint)
 		if ( is_wc_endpoint_url( 'order-received' ) ) {
 			return;
@@ -436,24 +423,24 @@ class ButtonRenderer {
 			return;
 		}
 
-		$options = get_option( 'widerrufsrecht_button_options', array() );
-		$button_label = $options['button_label'] ?? __( 'Withdraw from contract', 'widerrufsrecht-button' );
+		$options        = get_option( 'widerrufsrecht_button_options', array() );
+		$button_label   = $options['button_label'] ?? __( 'Withdraw from contract', 'widerrufsrecht-button' );
 		$withdrawal_url = $this->get_withdrawal_url( $order->get_id() );
 
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		$headline = $is_german ? 'Widerrufsrecht' : __( 'Withdrawal Right', 'widerrufsrecht-button' );
-		
+
 		// Get remaining days and add to description
 		$remaining_days = WithdrawalDeadlineValidator::get_remaining_days( $order );
-		$deadline = WithdrawalDeadlineValidator::calculate_withdrawal_deadline( $order );
-		$deadline_date = $deadline->format( 'd.m.Y H:i' );
-		
+		$deadline       = WithdrawalDeadlineValidator::calculate_withdrawal_deadline( $order );
+		$deadline_date  = $deadline->format( 'd.m.Y H:i' );
+
 		// Add urgency styling
-		$urgency = WithdrawalDeadlineValidator::get_urgency_level( $order );
+		$urgency       = WithdrawalDeadlineValidator::get_urgency_level( $order );
 		$urgency_class = 'widerruf-urgency-' . $urgency;
-		
+
 		if ( $is_german ) {
 			$description = sprintf(
 				'Sie haben das Recht, binnen %d Tage%s von diesem Vertrag zurückzutreten. Widerruf möglich bis: %s',
@@ -463,7 +450,7 @@ class ButtonRenderer {
 			);
 		} else {
 			$description = sprintf(
-				__( 'You have the right to withdraw from this contract within %d day%s. Withdrawal possible until: %s', 'widerrufsrecht-button' ),
+				__( 'You have the right to withdraw from this contract within %1$d day%2$s. Withdrawal possible until: %3$s', 'widerrufsrecht-button' ),
 				$remaining_days,
 				$remaining_days === 1 ? '' : 's',
 				$deadline_date
@@ -473,7 +460,45 @@ class ButtonRenderer {
 		echo '<div class="widerrufsrecht-myaccount-section ' . esc_attr( $urgency_class ) . '">';
 		echo '<h2>' . esc_html( $headline ) . '</h2>';
 		echo '<p>' . esc_html( $description ) . '</p>';
-		echo '<p><a href="' . esc_url( $withdrawal_url ) . '" class="widerruf-btn">' . esc_html( $button_label ) . '</a></p>';
+		
+		// Replace form with dynamic button using backend styles
+		$order_id = $order->get_id();
+		$settings = get_option( 'widerrufsrecht_button_options', array() );
+		
+		// Get button styles from settings
+		$btn_color = ! empty( $settings['button_bg_color'] ) ? $settings['button_bg_color'] : '#77B900';
+		$btn_hover_color = ! empty( $settings['button_hover_color'] ) ? $settings['button_hover_color'] : '#5a8f00';
+		$btn_text_color = '#ffffff';
+		$btn_text = $is_german ? 'Vertrag widerrufen' : __( 'Withdraw from contract', 'widerrufsrecht-button' );
+		
+		// Always link to /widerruf/ with order_id parameter
+		$withdrawal_url = home_url( '/widerruf/' );
+		$withdrawal_url = add_query_arg( 'order_id', $order_id, $withdrawal_url );
+		
+		echo sprintf(
+			'<div class="wr-withdrawal-action">
+				<a href="%s" class="wr-withdrawal-button" style="
+					display: inline-block;
+					background-color: %s;
+					color: %s;
+					padding: 12px 24px;
+					border-radius: 4px;
+					text-decoration: none;
+					font-weight: 600;
+					font-size: 16px;
+					transition: all 0.3s ease;
+					border: none;
+					cursor: pointer;
+				" onmouseover="this.style.backgroundColor=\'%s\'" onmouseout="this.style.backgroundColor=\'%s\'">%s</a>
+			</div>',
+			esc_url( $withdrawal_url ),
+			esc_attr( $btn_color ),
+			esc_attr( $btn_text_color ),
+			esc_attr( $btn_hover_color ),
+			esc_attr( $btn_color ),
+			esc_html( $btn_text )
+		);
+		
 		echo '</div>';
 	}
 
@@ -482,7 +507,7 @@ class ButtonRenderer {
 
 		$options      = get_option( 'widerrufsrecht_button_options', array() );
 		$button_label = $options['button_label'] ?? __( 'Withdraw from contract', 'widerrufsrecht-button' );
-		
+
 		// Generate link to form page
 		$url = $this->get_withdrawal_url( $order_id );
 
@@ -582,25 +607,25 @@ class ButtonRenderer {
 	 */
 	private function has_exempt_products( \WC_Order $order ): bool {
 		// Get excluded product types from settings
-		$options = get_option( 'widerrufsrecht_button_options', array() );
-		$excluded_types = $options['excluded_product_types'] ?? array();
+		$options             = get_option( 'widerrufsrecht_button_options', array() );
+		$excluded_types      = $options['excluded_product_types'] ?? array();
 		$excluded_categories = $options['excluded_categories'] ?? array();
-		
+
 		foreach ( $order->get_items() as $item ) {
 			$product = $item->get_product();
-			
+
 			if ( ! $product ) {
 				continue;
 			}
 
 			$product_id = $product->get_id();
-			
+
 			// PRIORITY 1: Check product meta field for individual exclusion
 			$is_excluded = get_post_meta( $product_id, '_withdrawal_excluded', true );
 			if ( $is_excluded === 'yes' ) {
 				return true;
 			}
-			
+
 			// PRIORITY 2: Check product categories for exclusion
 			if ( ! empty( $excluded_categories ) ) {
 				$product_categories = wp_get_post_terms( $product_id, 'product_cat', array( 'fields' => 'ids' ) );
@@ -611,12 +636,12 @@ class ButtonRenderer {
 
 			// Check if product has exempt type
 			$product_type = $product->get_type();
-			
+
 			// Check if product type is in backend exclusion list
 			if ( in_array( $product_type, $excluded_types ) ) {
 				return true;
 			}
-			
+
 			// Check if product has premium exempt type
 			if ( $this->is_premium_exempt_type( $product_type ) ) {
 				return true;

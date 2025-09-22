@@ -14,14 +14,14 @@ class SingleProductWithdrawalNotice {
 	public function init(): void {
 		// Add notice before add to cart button (priority 25 is just before add to cart at 30)
 		add_action( 'woocommerce_single_product_summary', array( $this, 'display_withdrawal_notice_before_cart' ), 25 );
-		
+
 		// Add to product tabs for detailed information
 		add_filter( 'woocommerce_product_tabs', array( $this, 'add_withdrawal_info_tab' ) );
 	}
 
 	public function display_withdrawal_notice_before_cart(): void {
 		global $product;
-		
+
 		if ( ! $product ) {
 			return;
 		}
@@ -32,14 +32,14 @@ class SingleProductWithdrawalNotice {
 		if ( $show_on_product === '' ) {
 			$show_on_product = 'yes';
 		}
-		
+
 		// Don't display if disabled
 		if ( $show_on_product !== 'yes' ) {
 			return;
 		}
 
 		$exclusion_info = $this->get_product_exclusion_info( $product );
-		
+
 		// Only show notice if product is excluded from withdrawal
 		if ( ! $exclusion_info ) {
 			return;
@@ -163,13 +163,13 @@ class SingleProductWithdrawalNotice {
 
 	public function add_withdrawal_info_tab( array $tabs ): array {
 		global $product;
-		
+
 		if ( ! $product ) {
 			return $tabs;
 		}
 
 		$exclusion_info = $this->get_product_exclusion_info( $product );
-		
+
 		$tabs['withdrawal_info'] = array(
 			'title'    => __( 'Widerrufsrecht', 'widerrufsrecht-button' ),
 			'priority' => 25,
@@ -181,13 +181,13 @@ class SingleProductWithdrawalNotice {
 
 	public function withdrawal_info_tab_content(): void {
 		global $product;
-		
+
 		if ( ! $product ) {
 			return;
 		}
 
 		$exclusion_info = $this->get_product_exclusion_info( $product );
-		
+
 		?>
 		<div class="withdrawal-info-tab-content">
 			<?php if ( $exclusion_info ) : ?>
@@ -220,9 +220,9 @@ class SingleProductWithdrawalNotice {
 
 					<?php
 					// Get withdrawal form page link
-					$options = get_option( 'widerrufsrecht_button_options', array() );
+					$options      = get_option( 'widerrufsrecht_button_options', array() );
 					$form_page_id = $options['form_page_id'] ?? 0;
-					if ( $form_page_id && get_post_status( $form_page_id ) === 'publish' ):
+					if ( $form_page_id && get_post_status( $form_page_id ) === 'publish' ) :
 						$form_page_url = get_permalink( $form_page_id );
 						?>
 						<p>
@@ -283,18 +283,18 @@ class SingleProductWithdrawalNotice {
 	}
 
 	private function get_product_exclusion_info( $product ): ?array {
-		$product_id = $product->get_id();
+		$product_id   = $product->get_id();
 		$product_type = $product->get_type();
-		
+
 		// NEW SIMPLIFIED LOGIC: Check if it's a premium product type first
 		if ( $this->is_premium_product_type( $product_type ) ) {
 			$premium_data = $this->get_premium_type_data( $product_type );
 			if ( $premium_data ) {
 				return array(
-					'title' => $premium_data['title'],
-					'description' => $premium_data['description'],
+					'title'           => $premium_data['title'],
+					'description'     => $premium_data['description'],
 					'legal_reference' => $premium_data['eu_article'],
-					'icon' => '🚫'
+					'icon'            => '🚫',
 				);
 			}
 		}
@@ -306,14 +306,14 @@ class SingleProductWithdrawalNotice {
 		}
 
 		$exclusion_type = get_post_meta( $product_id, '_withdrawal_exclusion_type', true );
-		$custom_reason = get_post_meta( $product_id, '_withdrawal_custom_reason', true );
+		$custom_reason  = get_post_meta( $product_id, '_withdrawal_custom_reason', true );
 
 		if ( $exclusion_type === 'custom' && $custom_reason ) {
 			return array(
-				'title' => __( 'Gesetzliche Ausnahme', 'widerrufsrecht-button' ),
-				'description' => $custom_reason,
+				'title'           => __( 'Gesetzliche Ausnahme', 'widerrufsrecht-button' ),
+				'description'     => $custom_reason,
 				'legal_reference' => 'Art. 16 RL 2011/83/EU',
-				'icon' => '⚠️'
+				'icon'            => '⚠️',
 			);
 		}
 
@@ -324,54 +324,54 @@ class SingleProductWithdrawalNotice {
 
 	private function get_exclusion_types(): array {
 		return array(
-			'custom_products' => array(
-				'title' => __( 'Maßanfertigungen', 'widerrufsrecht-button' ),
-				'description' => __( 'Waren, die nach Kundenspezifikation angefertigt oder eindeutig auf persönliche Bedürfnisse zugeschnitten sind, sind vom Widerruf ausgeschlossen.', 'widerrufsrecht-button' ),
+			'custom_products'      => array(
+				'title'           => __( 'Maßanfertigungen', 'widerrufsrecht-button' ),
+				'description'     => __( 'Waren, die nach Kundenspezifikation angefertigt oder eindeutig auf persönliche Bedürfnisse zugeschnitten sind, sind vom Widerruf ausgeschlossen.', 'widerrufsrecht-button' ),
 				'legal_reference' => 'Art. 16 lit. c RL 2011/83/EU',
-				'icon' => '🔧'
+				'icon'            => '🔧',
 			),
-			'perishable_goods' => array(
-				'title' => __( 'Verderbliche Waren', 'widerrufsrecht-button' ),
-				'description' => __( 'Produkte, die schnell verderben können oder deren Verfallsdatum schnell überschritten würde, können nicht widerrufen werden.', 'widerrufsrecht-button' ),
+			'perishable_goods'     => array(
+				'title'           => __( 'Verderbliche Waren', 'widerrufsrecht-button' ),
+				'description'     => __( 'Produkte, die schnell verderben können oder deren Verfallsdatum schnell überschritten würde, können nicht widerrufen werden.', 'widerrufsrecht-button' ),
 				'legal_reference' => 'Art. 16 lit. d RL 2011/83/EU',
-				'icon' => '⚡'
+				'icon'            => '⚡',
 			),
-			'hygiene_products' => array(
-				'title' => __( 'Hygieneartikel', 'widerrufsrecht-button' ),
-				'description' => __( 'Versiegelte Waren, die aus Gründen des Gesundheitsschutzes oder der Hygiene nicht zur Rückgabe geeignet sind, wenn die Versiegelung entfernt wurde.', 'widerrufsrecht-button' ),
+			'hygiene_products'     => array(
+				'title'           => __( 'Hygieneartikel', 'widerrufsrecht-button' ),
+				'description'     => __( 'Versiegelte Waren, die aus Gründen des Gesundheitsschutzes oder der Hygiene nicht zur Rückgabe geeignet sind, wenn die Versiegelung entfernt wurde.', 'widerrufsrecht-button' ),
 				'legal_reference' => 'Art. 16 lit. e RL 2011/83/EU',
-				'icon' => '🧴'
+				'icon'            => '🧴',
 			),
 			'audio_video_software' => array(
-				'title' => __( 'Audio-, Video- und Softwareprodukte', 'widerrufsrecht-button' ),
-				'description' => __( 'Versiegelte Audio- oder Videoaufzeichnungen sowie versiegelte Computersoftware, wenn die Versiegelung nach Lieferung entfernt wurde.', 'widerrufsrecht-button' ),
+				'title'           => __( 'Audio-, Video- und Softwareprodukte', 'widerrufsrecht-button' ),
+				'description'     => __( 'Versiegelte Audio- oder Videoaufzeichnungen sowie versiegelte Computersoftware, wenn die Versiegelung nach Lieferung entfernt wurde.', 'widerrufsrecht-button' ),
 				'legal_reference' => 'Art. 16 lit. i RL 2011/83/EU',
-				'icon' => '💿'
+				'icon'            => '💿',
 			),
-			'digital_content' => array(
-				'title' => __( 'Digitale Inhalte (Downloads/Streaming)', 'widerrufsrecht-button' ),
-				'description' => __( 'Digitale Inhalte, die nicht auf einem körperlichen Datenträger geliefert werden, wenn die Ausführung mit Zustimmung des Verbrauchers begonnen hat.', 'widerrufsrecht-button' ),
+			'digital_content'      => array(
+				'title'           => __( 'Digitale Inhalte (Downloads/Streaming)', 'widerrufsrecht-button' ),
+				'description'     => __( 'Digitale Inhalte, die nicht auf einem körperlichen Datenträger geliefert werden, wenn die Ausführung mit Zustimmung des Verbrauchers begonnen hat.', 'widerrufsrecht-button' ),
 				'legal_reference' => 'Art. 16 lit. m RL 2011/83/EU',
-				'icon' => '📱'
+				'icon'            => '📱',
 			),
-			'services' => array(
-				'title' => __( 'Dienstleistungen (vollständig erbracht)', 'widerrufsrecht-button' ),
-				'description' => __( 'Dienstleistungen, die vollständig erbracht wurden, wenn der Verbraucher vor Beginn ausdrücklich zugestimmt und bestätigt hat, dass sein Widerrufsrecht mit vollständiger Vertragserfüllung erlischt.', 'widerrufsrecht-button' ),
+			'services'             => array(
+				'title'           => __( 'Dienstleistungen (vollständig erbracht)', 'widerrufsrecht-button' ),
+				'description'     => __( 'Dienstleistungen, die vollständig erbracht wurden, wenn der Verbraucher vor Beginn ausdrücklich zugestimmt und bestätigt hat, dass sein Widerrufsrecht mit vollständiger Vertragserfüllung erlischt.', 'widerrufsrecht-button' ),
 				'legal_reference' => 'Art. 16 lit. a RL 2011/83/EU',
-				'icon' => '🛠️'
+				'icon'            => '🛠️',
 			),
-			'press_products' => array(
-				'title' => __( 'Presseprodukte', 'widerrufsrecht-button' ),
-				'description' => __( 'Zeitungen, Zeitschriften oder Illustrierte, mit Ausnahme von Abonnement-Verträgen.', 'widerrufsrecht-button' ),
+			'press_products'       => array(
+				'title'           => __( 'Presseprodukte', 'widerrufsrecht-button' ),
+				'description'     => __( 'Zeitungen, Zeitschriften oder Illustrierte, mit Ausnahme von Abonnement-Verträgen.', 'widerrufsrecht-button' ),
 				'legal_reference' => 'Art. 16 lit. j RL 2011/83/EU',
-				'icon' => '📰'
+				'icon'            => '📰',
 			),
-			'custom' => array(
-				'title' => __( 'Gesetzliche Ausnahme', 'widerrufsrecht-button' ),
-				'description' => __( 'Dieses Produkt ist aufgrund gesetzlicher Bestimmungen vom Widerrufsrecht ausgeschlossen.', 'widerrufsrecht-button' ),
+			'custom'               => array(
+				'title'           => __( 'Gesetzliche Ausnahme', 'widerrufsrecht-button' ),
+				'description'     => __( 'Dieses Produkt ist aufgrund gesetzlicher Bestimmungen vom Widerrufsrecht ausgeschlossen.', 'widerrufsrecht-button' ),
 				'legal_reference' => 'Art. 16 RL 2011/83/EU',
-				'icon' => '⚠️'
-			)
+				'icon'            => '⚠️',
+			),
 		);
 	}
 
@@ -392,7 +392,7 @@ class SingleProductWithdrawalNotice {
 			'widerruf_versteigerungen',
 			'widerruf_notdienste',
 		];
-		
+
 		return in_array( $product_type, $premium_types, true );
 	}
 
@@ -401,63 +401,63 @@ class SingleProductWithdrawalNotice {
 	 */
 	private function get_premium_type_data( string $product_type ): ?array {
 		$premium_types = [
-			'widerruf_massanfertigungen' => [
-				'title' => 'Maßanfertigungen',
+			'widerruf_massanfertigungen'    => [
+				'title'       => 'Maßanfertigungen',
 				'description' => 'Nach Kundenspezifikation gefertigte oder eindeutig personalisierte Waren',
-				'eu_article' => 'Art. 16 Abs. 1 lit. c EU-Verbraucherrechte-RL',
+				'eu_article'  => 'Art. 16 Abs. 1 lit. c EU-Verbraucherrechte-RL',
 			],
-			'widerruf_verderbliche_waren' => [
-				'title' => 'Verderbliche Waren',
+			'widerruf_verderbliche_waren'   => [
+				'title'       => 'Verderbliche Waren',
 				'description' => 'Waren, die schnell verderben können oder deren Verfallsdatum schnell überschritten würde',
-				'eu_article' => 'Art. 16 Abs. 1 lit. a EU-Verbraucherrechte-RL',
+				'eu_article'  => 'Art. 16 Abs. 1 lit. a EU-Verbraucherrechte-RL',
 			],
-			'widerruf_hygieneartikel' => [
-				'title' => 'Hygieneartikel',
+			'widerruf_hygieneartikel'       => [
+				'title'       => 'Hygieneartikel',
 				'description' => 'Waren, die aus Gründen des Gesundheitsschutzes oder der Hygiene nicht zur Rückgabe geeignet sind',
-				'eu_article' => 'Art. 16 Abs. 1 lit. a EU-Verbraucherrechte-RL',
+				'eu_article'  => 'Art. 16 Abs. 1 lit. a EU-Verbraucherrechte-RL',
 			],
-			'widerruf_versiegelte_medien' => [
-				'title' => 'Audio/Video/Software (versiegelt)',
+			'widerruf_versiegelte_medien'   => [
+				'title'       => 'Audio/Video/Software (versiegelt)',
 				'description' => 'Versiegelte Ton- oder Videoaufnahmen oder Computersoftware, wenn sie nach Lieferung entsiegelt wurden',
-				'eu_article' => 'Art. 16 Abs. 1 lit. f EU-Verbraucherrechte-RL',
+				'eu_article'  => 'Art. 16 Abs. 1 lit. f EU-Verbraucherrechte-RL',
 			],
-			'widerruf_digitale_inhalte' => [
-				'title' => 'Digitale Inhalte (Downloads/Streaming)',
+			'widerruf_digitale_inhalte'     => [
+				'title'       => 'Digitale Inhalte (Downloads/Streaming)',
 				'description' => 'Digitale Inhalte, die nicht auf einem körperlichen Datenträger geliefert werden, wenn die Leistung begonnen hat',
-				'eu_article' => 'Art. 16 Abs. 1 lit. m EU-Verbraucherrechte-RL',
+				'eu_article'  => 'Art. 16 Abs. 1 lit. m EU-Verbraucherrechte-RL',
 			],
-			'widerruf_dienstleistungen' => [
-				'title' => 'Dienstleistungen (vollständig erbracht)',
+			'widerruf_dienstleistungen'     => [
+				'title'       => 'Dienstleistungen (vollständig erbracht)',
 				'description' => 'Dienstleistungsverträge, wenn die Dienstleistung vollständig erbracht wurde und die Ausführung mit ausdrücklicher Zustimmung begonnen hat',
-				'eu_article' => 'Art. 16 Abs. 1 lit. a EU-Verbraucherrechte-RL',
+				'eu_article'  => 'Art. 16 Abs. 1 lit. a EU-Verbraucherrechte-RL',
 			],
-			'widerruf_presseprodukte' => [
-				'title' => 'Presseprodukte',
+			'widerruf_presseprodukte'       => [
+				'title'       => 'Presseprodukte',
 				'description' => 'Zeitungen, Zeitschriften oder Illustrierte, außer bei Abonnement-Verträgen',
-				'eu_article' => 'Art. 16 Abs. 1 lit. j EU-Verbraucherrechte-RL',
+				'eu_article'  => 'Art. 16 Abs. 1 lit. j EU-Verbraucherrechte-RL',
 			],
-			'widerruf_termingebunden' => [
-				'title' => 'Termingebundene Leistungen',
+			'widerruf_termingebunden'       => [
+				'title'       => 'Termingebundene Leistungen',
 				'description' => 'Waren oder Dienstleistungen für spezifische Termine oder Zeiträume (Freizeit, Beförderung, Beherbergung)',
-				'eu_article' => 'Art. 16 Abs. 1 lit. h EU-Verbraucherrechte-RL',
+				'eu_article'  => 'Art. 16 Abs. 1 lit. h EU-Verbraucherrechte-RL',
 			],
 			'widerruf_untrennbar_vermischt' => [
-				'title' => 'Untrennbar vermischte Waren',
+				'title'       => 'Untrennbar vermischte Waren',
 				'description' => 'Waren, die nach der Lieferung untrennbar mit anderen Gütern vermischt wurden',
-				'eu_article' => 'Art. 16 Abs. 1 lit. d EU-Verbraucherrechte-RL',
+				'eu_article'  => 'Art. 16 Abs. 1 lit. d EU-Verbraucherrechte-RL',
 			],
-			'widerruf_versteigerungen' => [
-				'title' => 'Öffentliche Versteigerungen',
+			'widerruf_versteigerungen'      => [
+				'title'       => 'Öffentliche Versteigerungen',
 				'description' => 'Verträge, die im Rahmen einer öffentlichen Versteigerung geschlossen wurden',
-				'eu_article' => 'Art. 16 Abs. 1 lit. k EU-Verbraucherrechte-RL',
+				'eu_article'  => 'Art. 16 Abs. 1 lit. k EU-Verbraucherrechte-RL',
 			],
-			'widerruf_notdienste' => [
-				'title' => 'Dringende Reparaturen/Wartungen',
+			'widerruf_notdienste'           => [
+				'title'       => 'Dringende Reparaturen/Wartungen',
 				'description' => 'Dringende Reparatur- und Instandhaltungsarbeiten, die der Verbraucher ausdrücklich verlangt hat',
-				'eu_article' => 'Art. 16 Abs. 1 lit. i EU-Verbraucherrechte-RL',
+				'eu_article'  => 'Art. 16 Abs. 1 lit. i EU-Verbraucherrechte-RL',
 			],
 		];
 
-		return $premium_types[$product_type] ?? null;
+		return $premium_types[ $product_type ] ?? null;
 	}
 }

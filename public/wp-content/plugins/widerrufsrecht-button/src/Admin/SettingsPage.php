@@ -21,7 +21,7 @@ class SettingsPage {
 		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
 		add_action( 'admin_post_widerruf_export_csv_simple', array( $this, 'export_csv_simple' ) );
-		
+
 		// AJAX handlers
 		add_action( 'wp_ajax_widerruf_reset_logs', array( $this, 'ajax_reset_logs' ) );
 	}
@@ -32,29 +32,33 @@ class SettingsPage {
 		}
 
 		wp_enqueue_style( 'wp-color-picker' );
-		
-		wp_enqueue_style( 
-			'widerrufsrecht-admin-modern', 
-			WIDERRUFSRECHT_BUTTON_URL . 'assets/css/admin-modern.css', 
-			array( 'wp-color-picker' ), 
-			WIDERRUFSRECHT_BUTTON_VERSION . '.v9.' . time() 
+
+		wp_enqueue_style(
+			'widerrufsrecht-admin-modern',
+			WIDERRUFSRECHT_BUTTON_URL . 'assets/css/admin-modern.css',
+			array( 'wp-color-picker' ),
+			WIDERRUFSRECHT_BUTTON_VERSION . '.v9.' . time()
 		);
-		
-		wp_enqueue_script( 
-			'widerrufsrecht-admin', 
-			WIDERRUFSRECHT_BUTTON_URL . 'assets/js/admin.js', 
-			array( 'jquery', 'wp-color-picker' ), 
-			WIDERRUFSRECHT_BUTTON_VERSION, 
-			true 
+
+		wp_enqueue_script(
+			'widerrufsrecht-admin',
+			WIDERRUFSRECHT_BUTTON_URL . 'assets/js/admin.js',
+			array( 'jquery', 'wp-color-picker' ),
+			WIDERRUFSRECHT_BUTTON_VERSION,
+			true
 		);
-		
+
 		// Localize script for German translations
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
-		wp_localize_script( 'widerrufsrecht-admin', 'widerrufsrachtAdmin', array(
-			'allowedExtensions' => $is_german ? 'Erlaubte Dateierweiterungen:' : 'Allowed extensions:',
-		) );
+
+		wp_localize_script(
+			'widerrufsrecht-admin',
+			'widerrufsrachtAdmin',
+			array(
+				'allowedExtensions' => $is_german ? 'Erlaubte Dateierweiterungen:' : 'Allowed extensions:',
+			)
+		);
 	}
 
 	public function add_menu_page(): void {
@@ -171,7 +175,10 @@ class SettingsPage {
 			array( $this, 'render_checkbox_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_placements',
-			array( 'field' => 'enable_thankyou', 'label' => __( 'Show button on order thank you page', 'widerrufsrecht-button' ) )
+			array(
+				'field' => 'enable_thankyou',
+				'label' => __( 'Show button on order thank you page', 'widerrufsrecht-button' ),
+			)
 		);
 
 		add_settings_field(
@@ -180,7 +187,10 @@ class SettingsPage {
 			array( $this, 'render_checkbox_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_placements',
-			array( 'field' => 'enable_myaccount_orders', 'label' => __( 'Show action button in My Account orders list', 'widerrufsrecht-button' ) )
+			array(
+				'field' => 'enable_myaccount_orders',
+				'label' => __( 'Show action button in My Account orders list', 'widerrufsrecht-button' ),
+			)
 		);
 
 		add_settings_field(
@@ -189,7 +199,10 @@ class SettingsPage {
 			array( $this, 'render_checkbox_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_placements',
-			array( 'field' => 'enable_myaccount_single', 'label' => __( 'Show button in My Account single order view', 'widerrufsrecht-button' ) )
+			array(
+				'field' => 'enable_myaccount_single',
+				'label' => __( 'Show button in My Account single order view', 'widerrufsrecht-button' ),
+			)
 		);
 
 		add_settings_field(
@@ -198,7 +211,10 @@ class SettingsPage {
 			array( $this, 'render_checkbox_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_placements',
-			array( 'field' => 'enable_emails', 'label' => __( 'Include withdrawal link in customer emails', 'widerrufsrecht-button' ) )
+			array(
+				'field' => 'enable_emails',
+				'label' => __( 'Include withdrawal link in customer emails', 'widerrufsrecht-button' ),
+			)
 		);
 
 		// Email type settings section
@@ -215,7 +231,10 @@ class SettingsPage {
 			array( $this, 'render_checkbox_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_email_types',
-			array( 'field' => 'enable_in_processing', 'label' => __( 'Include in processing order emails', 'widerrufsrecht-button' ) )
+			array(
+				'field' => 'enable_in_processing',
+				'label' => __( 'Include in processing order emails', 'widerrufsrecht-button' ),
+			)
 		);
 
 		add_settings_field(
@@ -224,7 +243,10 @@ class SettingsPage {
 			array( $this, 'render_checkbox_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_email_types',
-			array( 'field' => 'enable_in_completed', 'label' => __( 'Include in completed order emails', 'widerrufsrecht-button' ) )
+			array(
+				'field' => 'enable_in_completed',
+				'label' => __( 'Include in completed order emails', 'widerrufsrecht-button' ),
+			)
 		);
 
 		add_settings_field(
@@ -233,7 +255,10 @@ class SettingsPage {
 			array( $this, 'render_checkbox_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_email_types',
-			array( 'field' => 'enable_in_on_hold', 'label' => __( 'Include in on-hold order emails', 'widerrufsrecht-button' ) )
+			array(
+				'field' => 'enable_in_on_hold',
+				'label' => __( 'Include in on-hold order emails', 'widerrufsrecht-button' ),
+			)
 		);
 
 		add_settings_field(
@@ -242,7 +267,10 @@ class SettingsPage {
 			array( $this, 'render_checkbox_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_email_types',
-			array( 'field' => 'enable_in_invoice', 'label' => __( 'Include in customer invoice emails', 'widerrufsrecht-button' ) )
+			array(
+				'field' => 'enable_in_invoice',
+				'label' => __( 'Include in customer invoice emails', 'widerrufsrecht-button' ),
+			)
 		);
 
 		// Email settings section
@@ -307,7 +335,10 @@ class SettingsPage {
 			array( $this, 'render_checkbox_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_acknowledgement',
-			array( 'field' => 'enable_acknowledgement', 'label' => __( 'Send immediate acknowledgement email to customer', 'widerrufsrecht-button' ) )
+			array(
+				'field' => 'enable_acknowledgement',
+				'label' => __( 'Send immediate acknowledgement email to customer', 'widerrufsrecht-button' ),
+			)
 		);
 
 		add_settings_field(
@@ -348,7 +379,10 @@ class SettingsPage {
 			array( $this, 'render_checkbox_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_precontractual',
-			array( 'field' => 'enable_pre_contractual_info', 'label' => __( 'Zeige Vor-Vertrags-Informationen auf Produktseiten', 'widerrufsrecht-button' ) )
+			array(
+				'field' => 'enable_pre_contractual_info',
+				'label' => __( 'Zeige Vor-Vertrags-Informationen auf Produktseiten', 'widerrufsrecht-button' ),
+			)
 		);
 
 		add_settings_field(
@@ -357,7 +391,10 @@ class SettingsPage {
 			array( $this, 'render_text_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_precontractual',
-			array( 'field' => 'widerrufsrecht_company_registration', 'placeholder' => 'HRB 12345' )
+			array(
+				'field'       => 'widerrufsrecht_company_registration',
+				'placeholder' => 'HRB 12345',
+			)
 		);
 
 		add_settings_field(
@@ -366,7 +403,10 @@ class SettingsPage {
 			array( $this, 'render_text_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_precontractual',
-			array( 'field' => 'widerrufsrecht_vat_number', 'placeholder' => 'DE123456789' )
+			array(
+				'field'       => 'widerrufsrecht_vat_number',
+				'placeholder' => 'DE123456789',
+			)
 		);
 
 		add_settings_field(
@@ -375,7 +415,10 @@ class SettingsPage {
 			array( $this, 'render_text_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_precontractual',
-			array( 'field' => 'widerrufsrecht_payment_terms', 'placeholder' => 'Zahlung vor Lieferung' )
+			array(
+				'field'       => 'widerrufsrecht_payment_terms',
+				'placeholder' => 'Zahlung vor Lieferung',
+			)
 		);
 
 		add_settings_field(
@@ -384,7 +427,10 @@ class SettingsPage {
 			array( $this, 'render_text_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_precontractual',
-			array( 'field' => 'widerrufsrecht_payment_due', 'placeholder' => 'Sofort bei Bestellung' )
+			array(
+				'field'       => 'widerrufsrecht_payment_due',
+				'placeholder' => 'Sofort bei Bestellung',
+			)
 		);
 
 		add_settings_field(
@@ -393,7 +439,10 @@ class SettingsPage {
 			array( $this, 'render_text_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_precontractual',
-			array( 'field' => 'widerrufsrecht_complaints_email', 'placeholder' => 'beschwerden@example.com' )
+			array(
+				'field'       => 'widerrufsrecht_complaints_email',
+				'placeholder' => 'beschwerden@example.com',
+			)
 		);
 
 		add_settings_field(
@@ -402,7 +451,10 @@ class SettingsPage {
 			array( $this, 'render_text_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_precontractual',
-			array( 'field' => 'widerrufsrecht_complaints_phone', 'placeholder' => '+49 123 456789' )
+			array(
+				'field'       => 'widerrufsrecht_complaints_phone',
+				'placeholder' => '+49 123 456789',
+			)
 		);
 
 		add_settings_field(
@@ -411,7 +463,10 @@ class SettingsPage {
 			array( $this, 'render_text_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_precontractual',
-			array( 'field' => 'widerrufsrecht_response_time', 'placeholder' => '48 Stunden' )
+			array(
+				'field'       => 'widerrufsrecht_response_time',
+				'placeholder' => '48 Stunden',
+			)
 		);
 
 		add_settings_field(
@@ -420,7 +475,10 @@ class SettingsPage {
 			array( $this, 'render_text_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_precontractual',
-			array( 'field' => 'widerrufsrecht_warranty_period', 'placeholder' => '2 Jahre gesetzliche Gewährleistung' )
+			array(
+				'field'       => 'widerrufsrecht_warranty_period',
+				'placeholder' => '2 Jahre gesetzliche Gewährleistung',
+			)
 		);
 
 		add_settings_field(
@@ -429,7 +487,10 @@ class SettingsPage {
 			array( $this, 'render_text_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_precontractual',
-			array( 'field' => 'widerrufsrecht_support_email', 'placeholder' => 'support@example.com' )
+			array(
+				'field'       => 'widerrufsrecht_support_email',
+				'placeholder' => 'support@example.com',
+			)
 		);
 
 		add_settings_field(
@@ -438,7 +499,10 @@ class SettingsPage {
 			array( $this, 'render_text_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_precontractual',
-			array( 'field' => 'widerrufsrecht_support_hours', 'placeholder' => 'Mo-Fr 9-17 Uhr' )
+			array(
+				'field'       => 'widerrufsrecht_support_hours',
+				'placeholder' => 'Mo-Fr 9-17 Uhr',
+			)
 		);
 
 		// Success handling section
@@ -455,13 +519,13 @@ class SettingsPage {
 			array( $this, 'render_radio_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_success',
-			array( 
-				'field' => 'success_behavior',
+			array(
+				'field'   => 'success_behavior',
 				'options' => array(
-					'message' => __( 'Bestätigungsmeldung anzeigen', 'widerrufsrecht-button' ),
-					'redirect' => __( 'Weiterleitung auf Seite', 'widerrufsrecht-button' )
+					'message'  => __( 'Bestätigungsmeldung anzeigen', 'widerrufsrecht-button' ),
+					'redirect' => __( 'Weiterleitung auf Seite', 'widerrufsrecht-button' ),
 				),
-				'default' => 'message'
+				'default' => 'message',
 			)
 		);
 
@@ -471,11 +535,11 @@ class SettingsPage {
 			array( $this, 'render_textarea_field' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_success',
-			array( 
-				'field' => 'success_message',
+			array(
+				'field'       => 'success_message',
 				'placeholder' => 'Ihr Widerruf wurde erfolgreich eingereicht. Sie erhalten in Kürze eine Bestätigung per E-Mail.',
-				'rows' => 4,
-				'description' => __( 'Diese Nachricht wird angezeigt, wenn "Bestätigungsmeldung anzeigen" ausgewählt ist.', 'widerrufsrecht-button' )
+				'rows'        => 4,
+				'description' => __( 'Diese Nachricht wird angezeigt, wenn "Bestätigungsmeldung anzeigen" ausgewählt ist.', 'widerrufsrecht-button' ),
 			)
 		);
 
@@ -485,9 +549,9 @@ class SettingsPage {
 			array( $this, 'render_page_dropdown' ),
 			'widerrufsrecht-button',
 			'widerrufsrecht_button_success',
-			array( 
-				'field' => 'success_redirect_page',
-				'description' => __( 'Seite für Weiterleitung nach erfolgreichem Absenden.', 'widerrufsrecht-button' )
+			array(
+				'field'       => 'success_redirect_page',
+				'description' => __( 'Seite für Weiterleitung nach erfolgreichem Absenden.', 'widerrufsrecht-button' ),
 			)
 		);
 	}
@@ -496,166 +560,166 @@ class SettingsPage {
 	 * Get default options based on site locale
 	 */
 	private function get_default_options(): array {
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 
 		if ( $is_german ) {
 			return array(
-				'license_key'              => '',
-				'api_base_url'             => 'https://api.widerrufsrecht.eu',
-				'client_api_key'           => '',
-				'sales_api_key'            => '',
-				'webhook_secret'           => '',
-				'sales_email_subject'      => 'Ihr Lizenzschlüssel für {product_name} - {site_name}',
-				'sales_email_body'         => $this->get_default_license_email_template_german(),
-				'button_label'             => 'Vertrag widerrufen',
-				'confirm_headline'         => 'Widerruf bestätigen',
-				'confirm_body'             => 'Sind Sie sicher, dass Sie von diesem Vertrag zurücktreten möchten? Diese Aktion kann nicht rückgängig gemacht werden.',
-				'email_from_name'          => get_option( 'blogname' ),
-				'email_from_address'       => '',
-				'enable_thankyou'          => false,
-				'enable_myaccount_orders'  => false,
-				'enable_myaccount_single'  => false,
-				'enable_emails'            => false,
-				'enable_in_processing'     => false,
-				'enable_in_completed'      => false,
-				'enable_in_on_hold'        => false,
-				'enable_in_invoice'        => false,
-				'enable_acknowledgement'   => true,
-				'acknowledgement_subject'  => 'Bestätigung Ihres Widerrufs - {site_name}',
-				'acknowledgement_html'     => $this->get_default_html_template_german(),
-				'acknowledgement_text'     => $this->get_default_text_template_german(),
-				'button_width_px'          => 220,
-				'button_height_px'         => 48,
-				'button_bg_color'          => '#6F42BF',
-				'button_hover_color'       => '#8E43AD',
-				'withdrawal_days'          => 14,
-				'shipping_buffer_days'     => 0,
-				'return_name'              => '',
-				'return_company'           => '',
-				'return_street'            => '',
-				'return_postcode'          => '',
-				'return_city'              => '',
-				'return_country'           => 'DE',
-				'contact_phone'            => '',
-				'contact_email'            => '@',
-				'complaint_address'        => '',
-				'help_withdrawal_explanation' => $this->get_default_withdrawal_explanation_german(),
-				'help_deadline_explanation' => $this->get_default_deadline_explanation_german(),
-				'help_process_explanation' => $this->get_default_process_explanation_german(),
+				'license_key'                         => '',
+				'api_base_url'                        => 'https://api.widerrufsrecht.eu',
+				'client_api_key'                      => '',
+				'sales_api_key'                       => '',
+				'webhook_secret'                      => '',
+				'sales_email_subject'                 => 'Ihr Lizenzschlüssel für {product_name} - {site_name}',
+				'sales_email_body'                    => $this->get_default_license_email_template_german(),
+				'button_label'                        => 'Vertrag widerrufen',
+				'confirm_headline'                    => 'Widerruf bestätigen',
+				'confirm_body'                        => 'Sind Sie sicher, dass Sie von diesem Vertrag zurücktreten möchten? Diese Aktion kann nicht rückgängig gemacht werden.',
+				'email_from_name'                     => get_option( 'blogname' ),
+				'email_from_address'                  => '',
+				'enable_thankyou'                     => false,
+				'enable_myaccount_orders'             => false,
+				'enable_myaccount_single'             => false,
+				'enable_emails'                       => false,
+				'enable_in_processing'                => false,
+				'enable_in_completed'                 => false,
+				'enable_in_on_hold'                   => false,
+				'enable_in_invoice'                   => false,
+				'enable_acknowledgement'              => true,
+				'acknowledgement_subject'             => 'Bestätigung Ihres Widerrufs - {site_name}',
+				'acknowledgement_html'                => $this->get_default_html_template_german(),
+				'acknowledgement_text'                => $this->get_default_text_template_german(),
+				'button_width_px'                     => 220,
+				'button_height_px'                    => 48,
+				'button_bg_color'                     => '#6F42BF',
+				'button_hover_color'                  => '#8E43AD',
+				'withdrawal_days'                     => 14,
+				'shipping_buffer_days'                => 0,
+				'return_name'                         => '',
+				'return_company'                      => '',
+				'return_street'                       => '',
+				'return_postcode'                     => '',
+				'return_city'                         => '',
+				'return_country'                      => 'DE',
+				'contact_phone'                       => '',
+				'contact_email'                       => '@',
+				'complaint_address'                   => '',
+				'help_withdrawal_explanation'         => $this->get_default_withdrawal_explanation_german(),
+				'help_deadline_explanation'           => $this->get_default_deadline_explanation_german(),
+				'help_process_explanation'            => $this->get_default_process_explanation_german(),
 				// Automatic withdrawal instruction settings
-				'enable_auto_withdrawal_instruction' => true,
-				'auto_withdrawal_subject' => 'Widerrufsbelehrung für Ihre Bestellung #{order_number} - {site_name}',
-				'auto_withdrawal_html' => $this->get_default_auto_withdrawal_html_template_german(),
-				'auto_withdrawal_text' => $this->get_default_auto_withdrawal_text_template_german(),
+				'enable_auto_withdrawal_instruction'  => true,
+				'auto_withdrawal_subject'             => 'Widerrufsbelehrung für Ihre Bestellung #{order_number} - {site_name}',
+				'auto_withdrawal_html'                => $this->get_default_auto_withdrawal_html_template_german(),
+				'auto_withdrawal_text'                => $this->get_default_auto_withdrawal_text_template_german(),
 				// Pre-contractual information fields
-				'enable_pre_contractual_info' => false,
+				'enable_pre_contractual_info'         => false,
 				'widerrufsrecht_company_registration' => '',
-				'widerrufsrecht_vat_number' => '',
-				'widerrufsrecht_payment_terms' => '',
-				'widerrufsrecht_payment_due' => '',
-				'widerrufsrecht_complaints_email' => '',
-				'widerrufsrecht_complaints_phone' => '',
-				'widerrufsrecht_response_time' => '',
-				'widerrufsrecht_warranty_period' => '',
-				'widerrufsrecht_support_email' => '',
-				'widerrufsrecht_support_hours' => '',
+				'widerrufsrecht_vat_number'           => '',
+				'widerrufsrecht_payment_terms'        => '',
+				'widerrufsrecht_payment_due'          => '',
+				'widerrufsrecht_complaints_email'     => '',
+				'widerrufsrecht_complaints_phone'     => '',
+				'widerrufsrecht_response_time'        => '',
+				'widerrufsrecht_warranty_period'      => '',
+				'widerrufsrecht_support_email'        => '',
+				'widerrufsrecht_support_hours'        => '',
 				// Persistent button settings
-				'persistent_button_enabled' => false,
-				'persistent_button_position' => 'bottom-right',
-				'persistent_button_distance' => 20,
-				'persistent_button_text' => 'Vertrag widerrufen',
-				'global_withdrawal_page' => 0,
+				'persistent_button_enabled'           => false,
+				'persistent_button_position'          => 'bottom-right',
+				'persistent_button_distance'          => 20,
+				'persistent_button_text'              => 'Vertrag widerrufen',
+				'global_withdrawal_page'              => 0,
 				// Success behavior settings
-				'success_behavior' => 'message',
-				'success_message' => 'Ihr Widerruf wurde erfolgreich übermittelt. Wir werden Ihre Anfrage schnellstmöglich bearbeiten.',
-				'success_redirect_page' => 0,
+				'success_behavior'                    => 'message',
+				'success_message'                     => 'Ihr Widerruf wurde erfolgreich übermittelt. Wir werden Ihre Anfrage schnellstmöglich bearbeiten.',
+				'success_redirect_page'               => 0,
 				// SMTP settings
-				'smtp_enabled' => false,
-				'smtp_host' => '',
-				'smtp_port' => 587,
-				'smtp_encryption' => 'tls',
-				'smtp_username' => '',
-				'smtp_password' => '',
+				'smtp_enabled'                        => false,
+				'smtp_host'                           => '',
+				'smtp_port'                           => 587,
+				'smtp_encryption'                     => 'tls',
+				'smtp_username'                       => '',
+				'smtp_password'                       => '',
 			);
 		} else {
 			return array(
-				'license_key'              => '',
-				'api_base_url'             => 'https://api.widerrufsrecht.eu',
-				'client_api_key'           => '',
-				'sales_api_key'            => '',
-				'webhook_secret'           => '',
-				'sales_email_subject'      => 'Your License Key for {product_name} - {site_name}',
-				'sales_email_body'         => $this->get_default_license_email_template_english(),
-				'button_label'             => 'Withdraw from contract',
-				'confirm_headline'         => 'Confirm Withdrawal',
-				'confirm_body'             => 'Are you sure you want to withdraw from this contract? This action cannot be undone.',
-				'email_from_name'          => get_option( 'blogname' ),
-				'email_from_address'       => '',
-				'enable_thankyou'          => false,
-				'enable_myaccount_orders'  => false,
-				'enable_myaccount_single'  => false,
-				'enable_emails'            => false,
-				'enable_in_processing'     => false,
-				'enable_in_completed'      => false,
-				'enable_in_on_hold'        => false,
-				'enable_in_invoice'        => false,
-				'enable_acknowledgement'   => true,
-				'acknowledgement_subject'  => 'Confirmation of Your Withdrawal - {site_name}',
-				'acknowledgement_html'     => $this->get_default_html_template_english(),
-				'acknowledgement_text'     => $this->get_default_text_template_english(),
-				'button_width_px'          => 220,
-				'button_height_px'         => 48,
-				'button_bg_color'          => '#6F42BF',
-				'button_hover_color'       => '#8E43AD',
-				'withdrawal_days'          => 14,
-				'shipping_buffer_days'     => 0,
-				'return_name'              => '',
-				'return_company'           => '',
-				'return_street'            => '',
-				'return_postcode'          => '',
-				'return_city'              => '',
-				'return_country'           => 'DE',
-				'contact_phone'            => '',
-				'contact_email'            => '@',
-				'complaint_address'        => '',
-				'help_withdrawal_explanation' => $this->get_default_withdrawal_explanation_english(),
-				'help_deadline_explanation' => $this->get_default_deadline_explanation_english(),
-				'help_process_explanation' => $this->get_default_process_explanation_english(),
+				'license_key'                         => '',
+				'api_base_url'                        => 'https://api.widerrufsrecht.eu',
+				'client_api_key'                      => '',
+				'sales_api_key'                       => '',
+				'webhook_secret'                      => '',
+				'sales_email_subject'                 => 'Your License Key for {product_name} - {site_name}',
+				'sales_email_body'                    => $this->get_default_license_email_template_english(),
+				'button_label'                        => 'Withdraw from contract',
+				'confirm_headline'                    => 'Confirm Withdrawal',
+				'confirm_body'                        => 'Are you sure you want to withdraw from this contract? This action cannot be undone.',
+				'email_from_name'                     => get_option( 'blogname' ),
+				'email_from_address'                  => '',
+				'enable_thankyou'                     => false,
+				'enable_myaccount_orders'             => false,
+				'enable_myaccount_single'             => false,
+				'enable_emails'                       => false,
+				'enable_in_processing'                => false,
+				'enable_in_completed'                 => false,
+				'enable_in_on_hold'                   => false,
+				'enable_in_invoice'                   => false,
+				'enable_acknowledgement'              => true,
+				'acknowledgement_subject'             => 'Confirmation of Your Withdrawal - {site_name}',
+				'acknowledgement_html'                => $this->get_default_html_template_english(),
+				'acknowledgement_text'                => $this->get_default_text_template_english(),
+				'button_width_px'                     => 220,
+				'button_height_px'                    => 48,
+				'button_bg_color'                     => '#6F42BF',
+				'button_hover_color'                  => '#8E43AD',
+				'withdrawal_days'                     => 14,
+				'shipping_buffer_days'                => 0,
+				'return_name'                         => '',
+				'return_company'                      => '',
+				'return_street'                       => '',
+				'return_postcode'                     => '',
+				'return_city'                         => '',
+				'return_country'                      => 'DE',
+				'contact_phone'                       => '',
+				'contact_email'                       => '@',
+				'complaint_address'                   => '',
+				'help_withdrawal_explanation'         => $this->get_default_withdrawal_explanation_english(),
+				'help_deadline_explanation'           => $this->get_default_deadline_explanation_english(),
+				'help_process_explanation'            => $this->get_default_process_explanation_english(),
 				// Automatic withdrawal instruction settings
-				'enable_auto_withdrawal_instruction' => true,
-				'auto_withdrawal_subject' => 'Withdrawal Instructions for Your Order #{order_number} - {site_name}',
-				'auto_withdrawal_html' => $this->get_default_auto_withdrawal_html_template_english(),
-				'auto_withdrawal_text' => $this->get_default_auto_withdrawal_text_template_english(),
+				'enable_auto_withdrawal_instruction'  => true,
+				'auto_withdrawal_subject'             => 'Withdrawal Instructions for Your Order #{order_number} - {site_name}',
+				'auto_withdrawal_html'                => $this->get_default_auto_withdrawal_html_template_english(),
+				'auto_withdrawal_text'                => $this->get_default_auto_withdrawal_text_template_english(),
 				// Pre-contractual information fields
-				'enable_pre_contractual_info' => false,
+				'enable_pre_contractual_info'         => false,
 				'widerrufsrecht_company_registration' => '',
-				'widerrufsrecht_vat_number' => '',
-				'widerrufsrecht_payment_terms' => '',
-				'widerrufsrecht_payment_due' => '',
-				'widerrufsrecht_complaints_email' => '',
-				'widerrufsrecht_complaints_phone' => '',
-				'widerrufsrecht_response_time' => '',
-				'widerrufsrecht_warranty_period' => '',
-				'widerrufsrecht_support_email' => '',
-				'widerrufsrecht_support_hours' => '',
+				'widerrufsrecht_vat_number'           => '',
+				'widerrufsrecht_payment_terms'        => '',
+				'widerrufsrecht_payment_due'          => '',
+				'widerrufsrecht_complaints_email'     => '',
+				'widerrufsrecht_complaints_phone'     => '',
+				'widerrufsrecht_response_time'        => '',
+				'widerrufsrecht_warranty_period'      => '',
+				'widerrufsrecht_support_email'        => '',
+				'widerrufsrecht_support_hours'        => '',
 				// Persistent button settings
-				'persistent_button_enabled' => false,
-				'persistent_button_position' => 'bottom-right',
-				'persistent_button_distance' => 20,
-				'persistent_button_text' => 'Withdraw from contract',
-				'global_withdrawal_page' => 0,
+				'persistent_button_enabled'           => false,
+				'persistent_button_position'          => 'bottom-right',
+				'persistent_button_distance'          => 20,
+				'persistent_button_text'              => 'Withdraw from contract',
+				'global_withdrawal_page'              => 0,
 				// Success behavior settings
-				'success_behavior' => 'message',
-				'success_message' => 'Your withdrawal has been successfully submitted. We will process your request as soon as possible.',
-				'success_redirect_page' => 0,
+				'success_behavior'                    => 'message',
+				'success_message'                     => 'Your withdrawal has been successfully submitted. We will process your request as soon as possible.',
+				'success_redirect_page'               => 0,
 				// SMTP settings
-				'smtp_enabled' => false,
-				'smtp_host' => '',
-				'smtp_port' => 587,
-				'smtp_encryption' => 'tls',
-				'smtp_username' => '',
-				'smtp_password' => '',
+				'smtp_enabled'                        => false,
+				'smtp_host'                           => '',
+				'smtp_port'                           => 587,
+				'smtp_encryption'                     => 'tls',
+				'smtp_username'                       => '',
+				'smtp_password'                       => '',
 			);
 		}
 	}
@@ -670,28 +734,34 @@ class SettingsPage {
 
 	public function sanitize_options( array $input ): array {
 		$sanitized = array();
-		$defaults = $this->get_default_options();
+		$defaults  = $this->get_default_options();
 
-		$sanitized['license_key']        = sanitize_text_field( $input['license_key'] ?? '' );
-		
+		// Debug: Log the input to identify if settings are being received
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			error_log( 'SETTINGS DEBUG: Received input - ' . print_r( $input, true ) );
+			error_log( 'SETTINGS DEBUG: success_behavior = ' . ( $input['success_behavior'] ?? 'NOT SET' ) );
+		}
+
+		$sanitized['license_key'] = sanitize_text_field( $input['license_key'] ?? '' );
+
 		// API Configuration fields
-		$sanitized['api_base_url']       = esc_url_raw( $input['api_base_url'] ?? 'https://api.widerrufsrecht.eu' );
-		$sanitized['client_api_key']     = sanitize_text_field( $input['client_api_key'] ?? '' );
-		$sanitized['sales_api_key']      = sanitize_text_field( $input['sales_api_key'] ?? '' );
-		$sanitized['webhook_secret']     = sanitize_text_field( $input['webhook_secret'] ?? '' );
-		
+		$sanitized['api_base_url']   = esc_url_raw( $input['api_base_url'] ?? 'https://api.widerrufsrecht.eu' );
+		$sanitized['client_api_key'] = sanitize_text_field( $input['client_api_key'] ?? '' );
+		$sanitized['sales_api_key']  = sanitize_text_field( $input['sales_api_key'] ?? '' );
+		$sanitized['webhook_secret'] = sanitize_text_field( $input['webhook_secret'] ?? '' );
+
 		// License Email Templates
 		$sanitized['sales_email_subject'] = sanitize_text_field( $input['sales_email_subject'] ?? '' );
 		$sanitized['sales_email_body']    = wp_kses_post( $input['sales_email_body'] ?? '' );
-		
-		$sanitized['email_from_name']    = sanitize_text_field( $input['email_from_name'] ?? $defaults['email_from_name'] );
-		$sanitized['email_from_address'] = sanitize_email( $input['email_from_address'] ?? '' );
-		$sanitized['button_label']       = sanitize_text_field( $input['button_label'] ?? $defaults['button_label'] );
+
+		$sanitized['email_from_name']        = sanitize_text_field( $input['email_from_name'] ?? $defaults['email_from_name'] );
+		$sanitized['email_from_address']     = sanitize_email( $input['email_from_address'] ?? '' );
+		$sanitized['button_label']           = sanitize_text_field( $input['button_label'] ?? $defaults['button_label'] );
 		$sanitized['global_withdrawal_page'] = absint( $input['global_withdrawal_page'] ?? 0 );
-		$sanitized['form_page_id']       = absint( $input['form_page_id'] ?? 0 );
-		$sanitized['success_page_id']    = absint( $input['success_page_id'] ?? 0 );
-		$sanitized['confirm_headline']   = sanitize_text_field( $input['confirm_headline'] ?? $defaults['confirm_headline'] );
-		$sanitized['confirm_body']       = wp_kses_post( $input['confirm_body'] ?? $defaults['confirm_body'] );
+		$sanitized['form_page_id']           = absint( $input['form_page_id'] ?? 0 );
+		$sanitized['success_page_id']        = absint( $input['success_page_id'] ?? 0 );
+		$sanitized['confirm_headline']       = sanitize_text_field( $input['confirm_headline'] ?? $defaults['confirm_headline'] );
+		$sanitized['confirm_body']           = wp_kses_post( $input['confirm_body'] ?? $defaults['confirm_body'] );
 
 		// Placement checkboxes
 		$sanitized['enable_thankyou']         = ! empty( $input['enable_thankyou'] );
@@ -706,33 +776,33 @@ class SettingsPage {
 		$sanitized['enable_in_invoice']    = ! empty( $input['enable_in_invoice'] );
 
 		// Acknowledgement settings
-		$sanitized['enable_acknowledgement']   = ! empty( $input['enable_acknowledgement'] );
-		$sanitized['acknowledgement_subject']  = sanitize_text_field( $input['acknowledgement_subject'] ?? $defaults['acknowledgement_subject'] );
-		$sanitized['acknowledgement_html']     = wp_kses_post( $input['acknowledgement_html'] ?? $defaults['acknowledgement_html'] );
-		$sanitized['acknowledgement_text']     = sanitize_textarea_field( $input['acknowledgement_text'] ?? $defaults['acknowledgement_text'] );
+		$sanitized['enable_acknowledgement']  = ! empty( $input['enable_acknowledgement'] );
+		$sanitized['acknowledgement_subject'] = sanitize_text_field( $input['acknowledgement_subject'] ?? $defaults['acknowledgement_subject'] );
+		$sanitized['acknowledgement_html']    = wp_kses_post( $input['acknowledgement_html'] ?? $defaults['acknowledgement_html'] );
+		$sanitized['acknowledgement_text']    = sanitize_textarea_field( $input['acknowledgement_text'] ?? $defaults['acknowledgement_text'] );
 
 		// Form settings
-		$sanitized['max_files']                = max( 1, min( 10, absint( $input['max_files'] ?? 3 ) ) );
-		$sanitized['max_file_size_mb']         = max( 1, min( 50, absint( $input['max_file_size_mb'] ?? 5 ) ) );
-		$sanitized['allowed_mime']             = sanitize_text_field( $input['allowed_mime'] ?? 'image/jpeg,image/png,image/webp' );
+		$sanitized['max_files']                  = max( 1, min( 10, absint( $input['max_files'] ?? 3 ) ) );
+		$sanitized['max_file_size_mb']           = max( 1, min( 50, absint( $input['max_file_size_mb'] ?? 5 ) ) );
+		$sanitized['allowed_mime']               = sanitize_text_field( $input['allowed_mime'] ?? 'image/jpeg,image/png,image/webp' );
 		$sanitized['require_guest_verification'] = ! empty( $input['require_guest_verification'] );
-		$sanitized['email_attach_uploads']     = ! empty( $input['email_attach_uploads'] );
+		$sanitized['email_attach_uploads']       = ! empty( $input['email_attach_uploads'] );
 
 		// Design settings - IMPORTANT: Keep current values if not provided
 		$current_options = get_option( self::OPTION_NAME, array() );
-		
-		$sanitized['button_width_px'] = isset( $input['button_width_px'] ) 
+
+		$sanitized['button_width_px'] = isset( $input['button_width_px'] )
 			? max( 100, min( 500, absint( $input['button_width_px'] ) ) )
 			: absint( $current_options['button_width_px'] ?? 220 );
-			
+
 		$sanitized['button_height_px'] = isset( $input['button_height_px'] )
 			? max( 30, min( 100, absint( $input['button_height_px'] ) ) )
 			: absint( $current_options['button_height_px'] ?? 48 );
-			
+
 		$sanitized['button_bg_color'] = isset( $input['button_bg_color'] ) && ! empty( $input['button_bg_color'] )
 			? sanitize_hex_color( $input['button_bg_color'] )
 			: ( $current_options['button_bg_color'] ?? '#6F42BF' );
-			
+
 		$sanitized['button_hover_color'] = isset( $input['button_hover_color'] ) && ! empty( $input['button_hover_color'] )
 			? sanitize_hex_color( $input['button_hover_color'] )
 			: ( $current_options['button_hover_color'] ?? '#8E43AD' );
@@ -742,92 +812,101 @@ class SettingsPage {
 		$sanitized['shipping_buffer_days'] = max( 0, min( 30, absint( $input['shipping_buffer_days'] ?? 0 ) ) );
 
 		// Return address settings
-		$sanitized['return_name']      = sanitize_text_field( $input['return_name'] ?? '' );
-		$sanitized['return_company']   = sanitize_text_field( $input['return_company'] ?? '' );
-		$sanitized['return_street']    = sanitize_text_field( $input['return_street'] ?? '' );
-		$sanitized['return_postcode']  = sanitize_text_field( $input['return_postcode'] ?? '' );
-		$sanitized['return_city']      = sanitize_text_field( $input['return_city'] ?? '' );
-		$sanitized['return_country']   = sanitize_text_field( $input['return_country'] ?? 'DE' );
+		$sanitized['return_name']     = sanitize_text_field( $input['return_name'] ?? '' );
+		$sanitized['return_company']  = sanitize_text_field( $input['return_company'] ?? '' );
+		$sanitized['return_street']   = sanitize_text_field( $input['return_street'] ?? '' );
+		$sanitized['return_postcode'] = sanitize_text_field( $input['return_postcode'] ?? '' );
+		$sanitized['return_city']     = sanitize_text_field( $input['return_city'] ?? '' );
+		$sanitized['return_country']  = sanitize_text_field( $input['return_country'] ?? 'DE' );
 
-		// Contact information settings  
+		// Contact information settings
 		$sanitized['contact_phone']     = sanitize_text_field( $input['contact_phone'] ?? '' );
 		$sanitized['contact_email']     = sanitize_email( $input['contact_email'] ?? '' );
 		$sanitized['complaint_address'] = sanitize_textarea_field( $input['complaint_address'] ?? '' );
-		
+
 		// Help text fields (EU Directive 2023/2673 Article 16d)
 		$sanitized['help_withdrawal_explanation'] = sanitize_textarea_field( $input['help_withdrawal_explanation'] ?? '' );
-		$sanitized['help_deadline_explanation'] = sanitize_textarea_field( $input['help_deadline_explanation'] ?? '' );
-		$sanitized['help_process_explanation'] = sanitize_textarea_field( $input['help_process_explanation'] ?? '' );
+		$sanitized['help_deadline_explanation']   = sanitize_textarea_field( $input['help_deadline_explanation'] ?? '' );
+		$sanitized['help_process_explanation']    = sanitize_textarea_field( $input['help_process_explanation'] ?? '' );
 
 		// Automatic withdrawal instruction settings (EU Directive 2023/2673 Article 12)
 		$sanitized['enable_auto_withdrawal_instruction'] = ! empty( $input['enable_auto_withdrawal_instruction'] );
-		$sanitized['auto_withdrawal_subject'] = sanitize_text_field( $input['auto_withdrawal_subject'] ?? $defaults['auto_withdrawal_subject'] );
-		$sanitized['auto_withdrawal_html'] = wp_kses_post( $input['auto_withdrawal_html'] ?? $defaults['auto_withdrawal_html'] );
-		$sanitized['auto_withdrawal_text'] = sanitize_textarea_field( $input['auto_withdrawal_text'] ?? $defaults['auto_withdrawal_text'] );
+		$sanitized['auto_withdrawal_subject']            = sanitize_text_field( $input['auto_withdrawal_subject'] ?? $defaults['auto_withdrawal_subject'] );
+		$sanitized['auto_withdrawal_html']               = wp_kses_post( $input['auto_withdrawal_html'] ?? $defaults['auto_withdrawal_html'] );
+		$sanitized['auto_withdrawal_text']               = sanitize_textarea_field( $input['auto_withdrawal_text'] ?? $defaults['auto_withdrawal_text'] );
 
 		// Global withdrawal exceptions
-		$sanitized['excluded_categories'] = isset( $input['excluded_categories'] ) && is_array( $input['excluded_categories'] ) 
-			? array_map( 'absint', $input['excluded_categories'] ) 
+		$sanitized['excluded_categories'] = isset( $input['excluded_categories'] ) && is_array( $input['excluded_categories'] )
+			? array_map( 'absint', $input['excluded_categories'] )
 			: array();
-			
-		$sanitized['excluded_product_types'] = isset( $input['excluded_product_types'] ) && is_array( $input['excluded_product_types'] ) 
-			? array_map( 'sanitize_text_field', $input['excluded_product_types'] ) 
+
+		$sanitized['excluded_product_types'] = isset( $input['excluded_product_types'] ) && is_array( $input['excluded_product_types'] )
+			? array_map( 'sanitize_text_field', $input['excluded_product_types'] )
 			: array();
-			
-		$sanitized['min_price_exception'] = isset( $input['min_price_exception'] ) && $input['min_price_exception'] !== '' 
-			? max( 0, floatval( $input['min_price_exception'] ) ) 
+
+		$sanitized['min_price_exception'] = isset( $input['min_price_exception'] ) && $input['min_price_exception'] !== ''
+			? max( 0, floatval( $input['min_price_exception'] ) )
 			: 0;
-			
-		$sanitized['excluded_shipping_classes'] = isset( $input['excluded_shipping_classes'] ) && is_array( $input['excluded_shipping_classes'] ) 
-			? array_map( 'absint', $input['excluded_shipping_classes'] ) 
+
+		$sanitized['excluded_shipping_classes'] = isset( $input['excluded_shipping_classes'] ) && is_array( $input['excluded_shipping_classes'] )
+			? array_map( 'absint', $input['excluded_shipping_classes'] )
 			: array();
 
 		// Pre-contractual information settings
-		$sanitized['enable_pre_contractual_info'] = ! empty( $input['enable_pre_contractual_info'] );
+		$sanitized['enable_pre_contractual_info']         = ! empty( $input['enable_pre_contractual_info'] );
 		$sanitized['widerrufsrecht_company_registration'] = sanitize_text_field( $input['widerrufsrecht_company_registration'] ?? '' );
-		$sanitized['widerrufsrecht_vat_number'] = sanitize_text_field( $input['widerrufsrecht_vat_number'] ?? '' );
-		$sanitized['widerrufsrecht_payment_terms'] = sanitize_text_field( $input['widerrufsrecht_payment_terms'] ?? $defaults['widerrufsrecht_payment_terms'] );
-		$sanitized['widerrufsrecht_payment_due'] = sanitize_text_field( $input['widerrufsrecht_payment_due'] ?? $defaults['widerrufsrecht_payment_due'] );
-		$sanitized['widerrufsrecht_complaints_email'] = sanitize_email( $input['widerrufsrecht_complaints_email'] ?? '' );
-		$sanitized['widerrufsrecht_complaints_phone'] = sanitize_text_field( $input['widerrufsrecht_complaints_phone'] ?? '' );
-		$sanitized['widerrufsrecht_response_time'] = sanitize_text_field( $input['widerrufsrecht_response_time'] ?? $defaults['widerrufsrecht_response_time'] );
-		$sanitized['widerrufsrecht_warranty_period'] = sanitize_text_field( $input['widerrufsrecht_warranty_period'] ?? $defaults['widerrufsrecht_warranty_period'] );
-		$sanitized['widerrufsrecht_support_email'] = sanitize_email( $input['widerrufsrecht_support_email'] ?? '' );
-		$sanitized['widerrufsrecht_support_hours'] = sanitize_text_field( $input['widerrufsrecht_support_hours'] ?? $defaults['widerrufsrecht_support_hours'] );
+		$sanitized['widerrufsrecht_vat_number']           = sanitize_text_field( $input['widerrufsrecht_vat_number'] ?? '' );
+		$sanitized['widerrufsrecht_payment_terms']        = sanitize_text_field( $input['widerrufsrecht_payment_terms'] ?? $defaults['widerrufsrecht_payment_terms'] );
+		$sanitized['widerrufsrecht_payment_due']          = sanitize_text_field( $input['widerrufsrecht_payment_due'] ?? $defaults['widerrufsrecht_payment_due'] );
+		$sanitized['widerrufsrecht_complaints_email']     = sanitize_email( $input['widerrufsrecht_complaints_email'] ?? '' );
+		$sanitized['widerrufsrecht_complaints_phone']     = sanitize_text_field( $input['widerrufsrecht_complaints_phone'] ?? '' );
+		$sanitized['widerrufsrecht_response_time']        = sanitize_text_field( $input['widerrufsrecht_response_time'] ?? $defaults['widerrufsrecht_response_time'] );
+		$sanitized['widerrufsrecht_warranty_period']      = sanitize_text_field( $input['widerrufsrecht_warranty_period'] ?? $defaults['widerrufsrecht_warranty_period'] );
+		$sanitized['widerrufsrecht_support_email']        = sanitize_email( $input['widerrufsrecht_support_email'] ?? '' );
+		$sanitized['widerrufsrecht_support_hours']        = sanitize_text_field( $input['widerrufsrecht_support_hours'] ?? $defaults['widerrufsrecht_support_hours'] );
 
 		// SMTP Settings (Premium Feature)
-		$sanitized['smtp_enabled'] = ! empty( $input['smtp_enabled'] );
-		$sanitized['smtp_host'] = sanitize_text_field( $input['smtp_host'] ?? '' );
-		$sanitized['smtp_port'] = absint( $input['smtp_port'] ?? 587 );
-		$sanitized['smtp_encryption'] = in_array( $input['smtp_encryption'] ?? '', ['', 'ssl', 'tls'] ) ? $input['smtp_encryption'] : '';
-		$sanitized['smtp_username'] = sanitize_text_field( $input['smtp_username'] ?? '' );
-		$sanitized['smtp_password'] = sanitize_text_field( $input['smtp_password'] ?? '' ); // In production, consider encryption
+		$sanitized['smtp_enabled']    = ! empty( $input['smtp_enabled'] );
+		$sanitized['smtp_host']       = sanitize_text_field( $input['smtp_host'] ?? '' );
+		$sanitized['smtp_port']       = absint( $input['smtp_port'] ?? 587 );
+		$sanitized['smtp_encryption'] = in_array( $input['smtp_encryption'] ?? '', [ '', 'ssl', 'tls' ] ) ? $input['smtp_encryption'] : '';
+		$sanitized['smtp_username']   = sanitize_text_field( $input['smtp_username'] ?? '' );
+		$sanitized['smtp_password']   = sanitize_text_field( $input['smtp_password'] ?? '' ); // In production, consider encryption
 
 		// Success behavior settings
-		$sanitized['success_behavior'] = in_array( $input['success_behavior'] ?? 'message', ['message', 'redirect'] ) ? $input['success_behavior'] : 'message';
-		$sanitized['success_message'] = sanitize_textarea_field( $input['success_message'] ?? $defaults['success_message'] );
+		$sanitized['success_behavior']      = in_array( $input['success_behavior'] ?? 'message', [ 'message', 'redirect' ] ) ? $input['success_behavior'] : 'message';
+		$sanitized['success_message']       = sanitize_textarea_field( $input['success_message'] ?? $defaults['success_message'] );
 		$sanitized['success_redirect_page'] = absint( $input['success_redirect_page'] ?? 0 );
 
 		// Add success message
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		// Persistent button settings
-		$sanitized['persistent_button_enabled'] = ! empty( $input['persistent_button_enabled'] );
-		$sanitized['persistent_button_position'] = in_array( $input['persistent_button_position'] ?? 'bottom-right', 
-			['top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right'] ) 
+		$sanitized['persistent_button_enabled']  = ! empty( $input['persistent_button_enabled'] );
+		$sanitized['persistent_button_position'] = in_array(
+			$input['persistent_button_position'] ?? 'bottom-right',
+			[ 'top-left', 'top-center', 'top-right', 'bottom-left', 'bottom-center', 'bottom-right' ]
+		)
 			? $input['persistent_button_position'] : 'bottom-right';
 		$sanitized['persistent_button_distance'] = max( 0, min( 200, absint( $input['persistent_button_distance'] ?? 20 ) ) );
-		$sanitized['persistent_button_text'] = sanitize_text_field( $input['persistent_button_text'] ?? $defaults['persistent_button_text'] );
+		$sanitized['persistent_button_text']     = sanitize_text_field( $input['persistent_button_text'] ?? $defaults['persistent_button_text'] );
 
 		add_settings_error(
 			'widerrufsrecht_button_messages',
 			'widerrufsrecht_button_updated',
-			$is_german ? 
-				'Einstellungen erfolgreich gespeichert!' : 
+			$is_german ?
+				'Einstellungen erfolgreich gespeichert!' :
 				__( 'Settings saved successfully!', 'widerrufsrecht-button' ),
 			'updated'
 		);
+
+		// Debug: Log the sanitized output
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			error_log( 'SETTINGS DEBUG: Sanitized success_behavior = ' . ( $sanitized['success_behavior'] ?? 'NOT SET' ) );
+			error_log( 'SETTINGS DEBUG: Sanitized success_message = ' . ( $sanitized['success_message'] ?? 'NOT SET' ) );
+			error_log( 'SETTINGS DEBUG: Sanitized success_redirect_page = ' . ( $sanitized['success_redirect_page'] ?? 'NOT SET' ) );
+		}
 
 		return $sanitized;
 	}
@@ -838,9 +917,9 @@ class SettingsPage {
 		}
 
 		$active_tab = $_GET['tab'] ?? 'general';
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$locale = get_locale();
-		$is_german = strpos( $locale, 'de_' ) === 0;
+		$options    = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$locale     = get_locale();
+		$is_german  = strpos( $locale, 'de_' ) === 0;
 		?>
 		<div class="wrap">
 			<div class="widerrufsrecht-admin-wrapper">
@@ -856,63 +935,63 @@ class SettingsPage {
 					<ul class="wr-admin-nav">
 						<li>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=general' ) ); ?>" 
-							   class="<?php echo $active_tab === 'general' ? 'active' : ''; ?>">
+								class="<?php echo $active_tab === 'general' ? 'active' : ''; ?>">
 								<span class="nav-icon">⚙️</span>
 								<?php echo $is_german ? 'Allgemein' : esc_html__( 'General', 'widerrufsrecht-button' ); ?>
 							</a>
 						</li>
 						<li>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=placements' ) ); ?>" 
-							   class="<?php echo $active_tab === 'placements' ? 'active' : ''; ?>">
+								class="<?php echo $active_tab === 'placements' ? 'active' : ''; ?>">
 								<span class="nav-icon">📍</span>
 								<?php echo $is_german ? 'Platzierungen' : esc_html__( 'Placements', 'widerrufsrecht-button' ); ?>
 							</a>
 						</li>
 						<li>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=emails' ) ); ?>" 
-							   class="<?php echo $active_tab === 'emails' ? 'active' : ''; ?>">
+								class="<?php echo $active_tab === 'emails' ? 'active' : ''; ?>">
 								<span class="nav-icon">📧</span>
 								<?php echo $is_german ? 'E-Mails' : esc_html__( 'Emails', 'widerrufsrecht-button' ); ?>
 							</a>
 						</li>
 						<li>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=form' ) ); ?>" 
-							   class="<?php echo $active_tab === 'form' ? 'active' : ''; ?>">
+								class="<?php echo $active_tab === 'form' ? 'active' : ''; ?>">
 								<span class="nav-icon">📝</span>
 								<?php echo $is_german ? 'Formular' : esc_html__( 'Form', 'widerrufsrecht-button' ); ?>
 							</a>
 						</li>
 						<li>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=privacy' ) ); ?>" 
-							   class="<?php echo $active_tab === 'privacy' ? 'active' : ''; ?>">
+								class="<?php echo $active_tab === 'privacy' ? 'active' : ''; ?>">
 								<span class="nav-icon">🔒</span>
 								<?php echo $is_german ? 'Datenschutz' : esc_html__( 'Privacy', 'widerrufsrecht-button' ); ?>
 							</a>
 						</li>
 						<li>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=shortcodes' ) ); ?>" 
-							   class="<?php echo $active_tab === 'shortcodes' ? 'active' : ''; ?>">
+								class="<?php echo $active_tab === 'shortcodes' ? 'active' : ''; ?>">
 								<span class="nav-icon">✨</span>
 								<?php echo $is_german ? 'Shortcodes' : esc_html__( 'Shortcodes', 'widerrufsrecht-button' ); ?>
 							</a>
 						</li>
 						<li>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=logs' ) ); ?>" 
-							   class="<?php echo $active_tab === 'logs' ? 'active' : ''; ?>">
+								class="<?php echo $active_tab === 'logs' ? 'active' : ''; ?>">
 								<span class="nav-icon">📋</span>
 								<?php echo $is_german ? 'Protokolle' : esc_html__( 'Logs', 'widerrufsrecht-button' ); ?>
 							</a>
 						</li>
 						<li>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=exceptions' ) ); ?>" 
-							   class="<?php echo $active_tab === 'exceptions' ? 'active' : ''; ?>">
+								class="<?php echo $active_tab === 'exceptions' ? 'active' : ''; ?>">
 								<span class="nav-icon">⚠️</span>
 								<?php echo $is_german ? 'Ausnahmen' : esc_html__( 'Exceptions', 'widerrufsrecht-button' ); ?>
 							</a>
 						</li>
 						<li>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=smtp' ) ); ?>" 
-							   class="<?php echo $active_tab === 'smtp' ? 'active' : ''; ?>">
+								class="<?php echo $active_tab === 'smtp' ? 'active' : ''; ?>">
 								<span class="nav-icon">📡</span>
 								<?php echo $is_german ? 'SMTP Server' : esc_html__( 'SMTP Server', 'widerrufsrecht-button' ); ?>
 								<span style="background: #3C087E; color: white; font-size: 10px; padding: 2px 6px; border-radius: 2px; margin-left: 8px; font-weight: bold;">PREMIUM</span>
@@ -920,7 +999,7 @@ class SettingsPage {
 						</li>
 						<li>
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=license' ) ); ?>" 
-							   class="<?php echo $active_tab === 'license' ? 'active' : ''; ?>">
+								class="<?php echo $active_tab === 'license' ? 'active' : ''; ?>">
 								<span class="nav-icon">🔑</span>
 								<?php echo $is_german ? 'Lizenz' : esc_html__( 'License', 'widerrufsrecht-button' ); ?>
 							</a>
@@ -939,17 +1018,17 @@ class SettingsPage {
 									<div style="position: relative; width: 38px; height: 38px;">
 										<svg viewBox="0 0 48 48" style="width: 100%; height: 100%;">
 											<circle cx="24" cy="24" r="22" fill="none" stroke="white" stroke-width="2"/>
-											<?php 
+											<?php
 											// EU stars in circle formation
-											$stars = 12;
-											$radius = 14;
+											$stars   = 12;
+											$radius  = 14;
 											$centerX = 24;
 											$centerY = 24;
-											for ($i = 0; $i < $stars; $i++) {
-												$angle = ($i * 30 - 90) * (M_PI / 180);
-												$x = $centerX + $radius * cos($angle);
-												$y = $centerY + $radius * sin($angle);
-												echo '<text x="' . $x . '" y="' . ($y + 3) . '" fill="white" font-size="7" text-anchor="middle">★</text>';
+											for ( $i = 0; $i < $stars; $i++ ) {
+												$angle = ( $i * 30 - 90 ) * ( M_PI / 180 );
+												$x     = $centerX + $radius * cos( $angle );
+												$y     = $centerY + $radius * sin( $angle );
+												echo '<text x="' . $x . '" y="' . ( $y + 3 ) . '" fill="white" font-size="7" text-anchor="middle">★</text>';
 											}
 											?>
 										</svg>
@@ -976,33 +1055,33 @@ class SettingsPage {
 				<div class="wr-admin-content">
 					<div class="wr-admin-header">
 						<?php
-						$tab_titles = array(
-							'general' => $is_german ? 'Allgemeine Einstellungen' : __( 'General Settings', 'widerrufsrecht-button' ),
+						$tab_titles       = array(
+							'general'    => $is_german ? 'Allgemeine Einstellungen' : __( 'General Settings', 'widerrufsrecht-button' ),
 							'placements' => $is_german ? 'Button-Platzierungen' : __( 'Button Placements', 'widerrufsrecht-button' ),
-							'emails' => $is_german ? 'E-Mail-Einstellungen' : __( 'Email Settings', 'widerrufsrecht-button' ),
-							'form' => $is_german ? 'Formular-Einstellungen' : __( 'Form Settings', 'widerrufsrecht-button' ),
-							'privacy' => $is_german ? 'Datenschutz-Einstellungen' : __( 'Privacy Settings', 'widerrufsrecht-button' ),
+							'emails'     => $is_german ? 'E-Mail-Einstellungen' : __( 'Email Settings', 'widerrufsrecht-button' ),
+							'form'       => $is_german ? 'Formular-Einstellungen' : __( 'Form Settings', 'widerrufsrecht-button' ),
+							'privacy'    => $is_german ? 'Datenschutz-Einstellungen' : __( 'Privacy Settings', 'widerrufsrecht-button' ),
 							'shortcodes' => $is_german ? 'Shortcode-Übersicht' : __( 'Shortcode Reference', 'widerrufsrecht-button' ),
-							'logs' => $is_german ? 'Aktivitäts-Protokolle' : __( 'Activity Logs', 'widerrufsrecht-button' ),
+							'logs'       => $is_german ? 'Aktivitäts-Protokolle' : __( 'Activity Logs', 'widerrufsrecht-button' ),
 							'exceptions' => $is_german ? 'Widerrufs-Ausnahmen' : __( 'Withdrawal Exceptions', 'widerrufsrecht-button' ),
-							'smtp' => $is_german ? 'SMTP Server (Premium)' : __( 'SMTP Server (Premium)', 'widerrufsrecht-button' ),
-							'license' => $is_german ? 'Lizenz-Verwaltung' : __( 'License Management', 'widerrufsrecht-button' ),
+							'smtp'       => $is_german ? 'SMTP Server (Premium)' : __( 'SMTP Server (Premium)', 'widerrufsrecht-button' ),
+							'license'    => $is_german ? 'Lizenz-Verwaltung' : __( 'License Management', 'widerrufsrecht-button' ),
 						);
 						$tab_descriptions = array(
-							'general' => $is_german ? 'Grundkonfiguration und API-Einstellungen verwalten' : __( 'Configure basic settings and API connections', 'widerrufsrecht-button' ),
+							'general'    => $is_german ? 'Grundkonfiguration und API-Einstellungen verwalten' : __( 'Configure basic settings and API connections', 'widerrufsrecht-button' ),
 							'placements' => $is_german ? 'Bestimmen Sie, wo Widerrufs-Buttons angezeigt werden sollen' : __( 'Choose where withdrawal buttons should be displayed', 'widerrufsrecht-button' ),
-							'emails' => $is_german ? 'Hier verwaltest du alle E-Mail-Funktionen des Plugins. Dazu gehören automatische Widerrufsbelehrungen, Bestätigungsmails und die Anpassung der Templates für verschiedene EU-Länder. Die E-Mail-Funktionen arbeiten sowohl mit dem Standard WordPress-Mailsystem als auch mit externen SMTP-Servern zusammen.' : __( 'Here you manage all email functions of the plugin. This includes automatic withdrawal instructions, confirmation emails and customization of templates for different EU countries. The email functions work with both the standard WordPress mail system and external SMTP servers.', 'widerrufsrecht-button' ),
-							'form' => $is_german ? 'Widerrufsformular und Datei-Uploads anpassen' : __( 'Customize withdrawal form and file uploads', 'widerrufsrecht-button' ),
-							'privacy' => $is_german ? 'Datenschutz und DSGVO-Compliance verwalten' : __( 'Manage privacy and GDPR compliance', 'widerrufsrecht-button' ),
+							'emails'     => $is_german ? 'Hier verwaltest du alle E-Mail-Funktionen des Plugins. Dazu gehören automatische Widerrufsbelehrungen, Bestätigungsmails und die Anpassung der Templates für verschiedene EU-Länder. Die E-Mail-Funktionen arbeiten sowohl mit dem Standard WordPress-Mailsystem als auch mit externen SMTP-Servern zusammen.' : __( 'Here you manage all email functions of the plugin. This includes automatic withdrawal instructions, confirmation emails and customization of templates for different EU countries. The email functions work with both the standard WordPress mail system and external SMTP servers.', 'widerrufsrecht-button' ),
+							'form'       => $is_german ? 'Widerrufsformular und Datei-Uploads anpassen' : __( 'Customize withdrawal form and file uploads', 'widerrufsrecht-button' ),
+							'privacy'    => $is_german ? 'Datenschutz und DSGVO-Compliance verwalten' : __( 'Manage privacy and GDPR compliance', 'widerrufsrecht-button' ),
 							'shortcodes' => $is_german ? 'Verfügbare Shortcodes und deren Verwendung' : __( 'Available shortcodes and their usage', 'widerrufsrecht-button' ),
-							'logs' => $is_german ? 'System-Aktivitäten und Widerruf-Historie einsehen' : __( 'View system activities and withdrawal history', 'widerrufsrecht-button' ),
+							'logs'       => $is_german ? 'System-Aktivitäten und Widerruf-Historie einsehen' : __( 'View system activities and withdrawal history', 'widerrufsrecht-button' ),
 							'exceptions' => $is_german ? 'Produkte und Kategorien vom Widerrufsrecht ausschließen' : __( 'Exclude products and categories from withdrawal rights', 'widerrufsrecht-button' ),
-							'smtp' => $is_german ? 'Eigenen SMTP-Server für zuverlässigen E-Mail-Versand konfigurieren' : __( 'Configure custom SMTP server for reliable email delivery', 'widerrufsrecht-button' ),
-							'license' => $is_german ? 'Lizenz-Status und Premium-Features verwalten' : __( 'Manage license status and premium features', 'widerrufsrecht-button' ),
+							'smtp'       => $is_german ? 'Eigenen SMTP-Server für zuverlässigen E-Mail-Versand konfigurieren' : __( 'Configure custom SMTP server for reliable email delivery', 'widerrufsrecht-button' ),
+							'license'    => $is_german ? 'Lizenz-Status und Premium-Features verwalten' : __( 'Manage license status and premium features', 'widerrufsrecht-button' ),
 						);
 						?>
-						<h2><?php echo esc_html( $tab_titles[$active_tab] ?? $tab_titles['general'] ); ?></h2>
-						<p><?php echo esc_html( $tab_descriptions[$active_tab] ?? $tab_descriptions['general'] ); ?></p>
+						<h2><?php echo esc_html( $tab_titles[ $active_tab ] ?? $tab_titles['general'] ); ?></h2>
+						<p><?php echo esc_html( $tab_descriptions[ $active_tab ] ?? $tab_descriptions['general'] ); ?></p>
 					</div>
 					
 					<div class="wr-tab-content">
@@ -1069,10 +1148,10 @@ class SettingsPage {
 		<div class="wr-checkbox-group">
 			<div class="wr-checkbox">
 				<input type="checkbox" 
-					   id="<?php echo esc_attr( $field ); ?>"
-					   name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field ); ?>]" 
-					   value="1" 
-					   <?php checked( $value ); ?> />
+						id="<?php echo esc_attr( $field ); ?>"
+						name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field ); ?>]" 
+						value="1" 
+						<?php checked( $value ); ?> />
 				<div class="wr-checkbox-mark"></div>
 			</div>
 			<label class="wr-checkbox-label" for="<?php echo esc_attr( $field ); ?>">
@@ -1100,7 +1179,7 @@ class SettingsPage {
 	public function render_global_withdrawal_page_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
 		$value   = $options['global_withdrawal_page'] ?? 0;
-		
+
 		$pages = get_pages( array( 'sort_column' => 'post_title' ) );
 		?>
 		<select id="global_withdrawal_page" 
@@ -1134,9 +1213,9 @@ class SettingsPage {
 	}
 
 	public function render_form_page_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$options      = get_option( self::OPTION_NAME, $this->get_default_options() );
 		$form_page_id = $options['form_page_id'] ?? 0;
-		$pages = get_pages( array( 'post_status' => 'publish' ) );
+		$pages        = get_pages( array( 'post_status' => 'publish' ) );
 		?>
 		<select name="<?php echo esc_attr( self::OPTION_NAME ); ?>[form_page_id]" class="wr-form-select">
 			<option value=""><?php esc_html_e( 'Use modal popup (default)', 'widerrufsrecht-button' ); ?></option>
@@ -1153,11 +1232,11 @@ class SettingsPage {
 	}
 
 	public function render_success_page_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$options         = get_option( self::OPTION_NAME, $this->get_default_options() );
 		$success_page_id = $options['success_page_id'] ?? 0;
-		$pages = get_pages( array( 'post_status' => 'publish' ) );
-		$locale = get_locale();
-		$is_german = strpos( $locale, 'de_' ) === 0;
+		$pages           = get_pages( array( 'post_status' => 'publish' ) );
+		$locale          = get_locale();
+		$is_german       = strpos( $locale, 'de_' ) === 0;
 		?>
 		<select name="<?php echo esc_attr( self::OPTION_NAME ); ?>[success_page_id]" class="wr-form-select">
 			<option value="0"><?php echo $is_german ? 'Standard-Erfolgsmeldung verwenden' : esc_html__( 'Use default success message', 'widerrufsrecht-button' ); ?></option>
@@ -1186,9 +1265,9 @@ class SettingsPage {
 	}
 
 	public function render_email_from_address_field(): void {
-		$options = get_option( self::OPTION_NAME, array() );
-		$value   = $options['email_from_address'] ?? '';
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, array() );
+		$value     = $options['email_from_address'] ?? '';
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<input type="email" 
@@ -1198,10 +1277,10 @@ class SettingsPage {
 				class="wr-form-input" 
 				placeholder="<?php echo $is_german ? 'Standard-Admin-E-Mail verwenden' : 'Use default admin email'; ?>" />
 		<p class="description">
-			<?php 
-			echo $is_german ? 
-				'Leer lassen, um die Standard-Admin-E-Mail zu verwenden.' : 
-				esc_html__( 'Leave empty to use the default admin email.', 'widerrufsrecht-button' ); 
+			<?php
+			echo $is_german ?
+				'Leer lassen, um die Standard-Admin-E-Mail zu verwenden.' :
+				esc_html__( 'Leave empty to use the default admin email.', 'widerrufsrecht-button' );
 			?>
 		</p>
 		<?php
@@ -1326,7 +1405,7 @@ class SettingsPage {
 	}
 
 	private function render_general_tab(): void {
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<form method="post" action="options.php">
@@ -1439,13 +1518,15 @@ class SettingsPage {
 						<?php $this->render_button_label_field(); ?>
 						<div class="wr-legal-notice">
 							<h4><?php echo $is_german ? 'Rechtlicher Hinweis' : 'Legal Notice'; ?></h4>
-							<p><?php 
-							if ($is_german) {
+							<p>
+							<?php
+							if ( $is_german ) {
 								echo 'Verwende zwingend "Vertrag widerrufen".<br>Hinweis: Das Button-Label ist gesetzlich vorgeschrieben (<a href="https://www.gesetze-im-internet.de/bgb/__312k.html" target="_blank" rel="noopener noreferrer">§ 312k Abs. 2 BGB</a>, <a href="http://data.europa.eu/eli/dir/2011/83/oj" target="_blank" rel="noopener noreferrer">Art. 16a Abs. 1 EU-Richtlinie 2011/83/EU i.d.F. 2023/2673</a>). Eigene Beschriftungen wie "Widerrufen" oder "Stornieren" sind nicht zulässig.';
 							} else {
 								echo 'Notice: The button label is legally required. It must read "Withdraw Contract" (<a href="https://www.gesetze-im-internet.de/bgb/__312k.html" target="_blank" rel="noopener noreferrer">§ 312k Para. 2 BGB</a>, <a href="http://data.europa.eu/eli/dir/2011/83/oj" target="_blank" rel="noopener noreferrer">Art. 16a Para. 1 EU Directive 2011/83/EU</a> as amended by <a href="http://data.europa.eu/eli/dir/2023/2673/oj" target="_blank" rel="noopener noreferrer">2023/2673</a>). Custom labels are not permitted.';
 							}
-							?></p>
+							?>
+							</p>
 						</div>
 					</div>
 					
@@ -1456,13 +1537,15 @@ class SettingsPage {
 						<?php $this->render_confirm_headline_field(); ?>
 						<div class="wr-legal-notice">
 							<h4><?php echo $is_german ? 'Rechtlicher Hinweis' : 'Legal Notice'; ?></h4>
-							<p><?php 
-							if ($is_german) {
+							<p>
+							<?php
+							if ( $is_german ) {
 								echo 'Die Überschrift kann frei gewählt werden, muss aber eindeutig auf die Bestätigung des Widerrufs hinweisen.<br>Rechtliche Pflicht: Eine Bestätigung ist nach <a href="http://data.europa.eu/eli/dir/2011/83/oj" target="_blank" rel="noopener noreferrer">Art. 16a Abs. 2 EU-Richtlinie</a> zwingend erforderlich.';
 							} else {
 								echo 'The headline can be freely chosen but must clearly indicate the confirmation of the withdrawal.<br>Legal requirement: A confirmation is mandatory according to <a href="http://data.europa.eu/eli/dir/2011/83/oj" target="_blank" rel="noopener noreferrer">Art. 16a Para. 2 EU Directive</a>.';
 							}
-							?></p>
+							?>
+							</p>
 						</div>
 					</div>
 					
@@ -1473,13 +1556,15 @@ class SettingsPage {
 						<?php $this->render_confirm_body_field(); ?>
 						<div class="wr-legal-notice">
 							<h4><?php echo $is_german ? 'Rechtlicher Hinweis' : 'Legal Notice'; ?></h4>
-							<p><?php 
-							if ($is_german) {
+							<p>
+							<?php
+							if ( $is_german ) {
 								echo 'Formuliere die Nachricht eindeutig und unmissverständlich.<br>Beispiel: "Mit Klick auf \'Widerruf bestätigen\' erklären Sie den endgültigen Widerruf dieses Vertrags. Diese Aktion kann nicht rückgängig gemacht werden."<br>Rechtliche Pflicht: Die Nachricht muss klar über die Endgültigkeit des Widerrufs informieren (<a href="http://data.europa.eu/eli/dir/2011/83/oj" target="_blank" rel="noopener noreferrer">Art. 16a Abs. 2 EU-Richtlinie</a>).';
 							} else {
 								echo 'Formulate the message clearly and unambiguously.<br>Example: "By clicking \'Confirm Withdrawal\' you declare the final withdrawal of this contract. This action cannot be undone."<br>Legal requirement: The message must clearly inform about the finality of the withdrawal (<a href="http://data.europa.eu/eli/dir/2011/83/oj" target="_blank" rel="noopener noreferrer">Art. 16a Para. 2 EU Directive</a>).';
 							}
-							?></p>
+							?>
+							</p>
 						</div>
 					</div>
 				</div>
@@ -1499,14 +1584,16 @@ class SettingsPage {
 						<label class="wr-form-label">
 							<?php echo $is_german ? 'Verhalten nach erfolgreichem Absenden' : esc_html__( 'Behavior after successful submission', 'widerrufsrecht-button' ); ?>
 						</label>
-						<?php 
-						$this->render_radio_field( array( 
-							'field' => 'success_behavior',
-							'options' => array(
-								'message' => $is_german ? 'Bestätigungsmeldung anzeigen' : __( 'Show confirmation message', 'widerrufsrecht-button' ),
-								'redirect' => $is_german ? 'Weiterleitung auf Seite' : __( 'Redirect to page', 'widerrufsrecht-button' )
+						<?php
+						$this->render_radio_field(
+							array(
+								'field'   => 'success_behavior',
+								'options' => array(
+									'message'  => $is_german ? 'Bestätigungsmeldung anzeigen' : __( 'Show confirmation message', 'widerrufsrecht-button' ),
+									'redirect' => $is_german ? 'Weiterleitung auf Seite' : __( 'Redirect to page', 'widerrufsrecht-button' ),
+								),
 							)
-						));
+						);
 						?>
 					</div>
 					
@@ -1514,12 +1601,14 @@ class SettingsPage {
 						<label class="wr-form-label" for="success_message">
 							<?php echo $is_german ? 'Bestätigungsmeldung' : esc_html__( 'Confirmation Message', 'widerrufsrecht-button' ); ?>
 						</label>
-						<?php 
-						$this->render_textarea_field( array( 
-							'field' => 'success_message',
-							'placeholder' => $is_german ? 'Ihr Widerruf wurde erfolgreich eingereicht. Sie erhalten in Kürze eine Bestätigung per E-Mail.' : 'Your withdrawal has been successfully submitted. You will receive a confirmation email shortly.',
-							'rows' => 4
-						));
+						<?php
+						$this->render_textarea_field(
+							array(
+								'field'       => 'success_message',
+								'placeholder' => $is_german ? 'Ihr Widerruf wurde erfolgreich eingereicht. Sie erhalten in Kürze eine Bestätigung per E-Mail.' : 'Your withdrawal has been successfully submitted. You will receive a confirmation email shortly.',
+								'rows'        => 4,
+							)
+						);
 						?>
 						<div class="wr-form-description">
 							<?php echo $is_german ? 'Diese Nachricht wird angezeigt, wenn "Bestätigungsmeldung anzeigen" ausgewählt ist.' : 'This message will be shown when "Show confirmation message" is selected.'; ?>
@@ -1530,10 +1619,12 @@ class SettingsPage {
 						<label class="wr-form-label" for="success_redirect_page">
 							<?php echo $is_german ? 'Weiterleitungsseite' : esc_html__( 'Redirect Page', 'widerrufsrecht-button' ); ?>
 						</label>
-						<?php 
-						$this->render_page_dropdown( array( 
-							'field' => 'success_redirect_page'
-						));
+						<?php
+						$this->render_page_dropdown(
+							array(
+								'field' => 'success_redirect_page',
+							)
+						);
 						?>
 						<div class="wr-form-description">
 							<?php echo $is_german ? 'Seite für Weiterleitung nach erfolgreichem Absenden (wenn "Weiterleitung auf Seite" ausgewählt ist).' : 'Page to redirect to after successful submission (when "Redirect to page" is selected).'; ?>
@@ -1556,7 +1647,14 @@ class SettingsPage {
 						<label class="wr-form-label">
 							<?php echo $is_german ? 'Vor-Vertrags-Informationen aktivieren' : esc_html__( 'Enable Pre-contractual Information', 'widerrufsrecht-button' ); ?>
 						</label>
-						<?php $this->render_checkbox_field( array( 'field' => 'enable_pre_contractual_info', 'label' => $is_german ? 'Zeige Vor-Vertrags-Informationen auf Produktseiten' : __( 'Show pre-contractual information on product pages', 'widerrufsrecht-button' ) ) ); ?>
+						<?php
+						$this->render_checkbox_field(
+							array(
+								'field' => 'enable_pre_contractual_info',
+								'label' => $is_german ? 'Zeige Vor-Vertrags-Informationen auf Produktseiten' : __( 'Show pre-contractual information on product pages', 'widerrufsrecht-button' ),
+							)
+						);
+						?>
 						<div class="wr-form-description">
 							<?php echo $is_german ? 'Automatische Anzeige der rechtlich erforderlichen Informationen vor Vertragsschluss' : 'Automatic display of legally required information before contract conclusion'; ?>
 						</div>
@@ -1567,70 +1665,140 @@ class SettingsPage {
 							<label class="wr-form-label" for="widerrufsrecht_company_registration">
 								<?php echo $is_german ? 'Handelsregisternummer' : esc_html__( 'Commercial Register Number', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_text_field( array( 'field' => 'widerrufsrecht_company_registration', 'placeholder' => 'HRB 12345' ) ); ?>
+							<?php
+							$this->render_text_field(
+								array(
+									'field'       => 'widerrufsrecht_company_registration',
+									'placeholder' => 'HRB 12345',
+								)
+							);
+							?>
 						</div>
 						
 						<div class="wr-form-group">
 							<label class="wr-form-label" for="widerrufsrecht_vat_number">
 								<?php echo $is_german ? 'Umsatzsteuer-ID' : esc_html__( 'VAT Number', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_text_field( array( 'field' => 'widerrufsrecht_vat_number', 'placeholder' => 'DE123456789' ) ); ?>
+							<?php
+							$this->render_text_field(
+								array(
+									'field'       => 'widerrufsrecht_vat_number',
+									'placeholder' => 'DE123456789',
+								)
+							);
+							?>
 						</div>
 						
 						<div class="wr-form-group">
 							<label class="wr-form-label" for="widerrufsrecht_payment_terms">
 								<?php echo $is_german ? 'Zahlungsbedingungen' : esc_html__( 'Payment Terms', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_text_field( array( 'field' => 'widerrufsrecht_payment_terms', 'placeholder' => $is_german ? 'Zahlung vor Lieferung' : 'Payment before delivery' ) ); ?>
+							<?php
+							$this->render_text_field(
+								array(
+									'field'       => 'widerrufsrecht_payment_terms',
+									'placeholder' => $is_german ? 'Zahlung vor Lieferung' : 'Payment before delivery',
+								)
+							);
+							?>
 						</div>
 						
 						<div class="wr-form-group">
 							<label class="wr-form-label" for="widerrufsrecht_payment_due">
 								<?php echo $is_german ? 'Zahlungsfälligkeit' : esc_html__( 'Payment Due', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_text_field( array( 'field' => 'widerrufsrecht_payment_due', 'placeholder' => $is_german ? 'Sofort bei Bestellung' : 'Immediately upon order' ) ); ?>
+							<?php
+							$this->render_text_field(
+								array(
+									'field'       => 'widerrufsrecht_payment_due',
+									'placeholder' => $is_german ? 'Sofort bei Bestellung' : 'Immediately upon order',
+								)
+							);
+							?>
 						</div>
 						
 						<div class="wr-form-group">
 							<label class="wr-form-label" for="widerrufsrecht_complaints_email">
 								<?php echo $is_german ? 'E-Mail für Beschwerden' : esc_html__( 'Complaints Email', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_text_field( array( 'field' => 'widerrufsrecht_complaints_email', 'placeholder' => 'beschwerden@example.com' ) ); ?>
+							<?php
+							$this->render_text_field(
+								array(
+									'field'       => 'widerrufsrecht_complaints_email',
+									'placeholder' => 'beschwerden@example.com',
+								)
+							);
+							?>
 						</div>
 						
 						<div class="wr-form-group">
 							<label class="wr-form-label" for="widerrufsrecht_complaints_phone">
 								<?php echo $is_german ? 'Telefon für Beschwerden' : esc_html__( 'Complaints Phone', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_text_field( array( 'field' => 'widerrufsrecht_complaints_phone', 'placeholder' => '+49 123 456789' ) ); ?>
+							<?php
+							$this->render_text_field(
+								array(
+									'field'       => 'widerrufsrecht_complaints_phone',
+									'placeholder' => '+49 123 456789',
+								)
+							);
+							?>
 						</div>
 						
 						<div class="wr-form-group">
 							<label class="wr-form-label" for="widerrufsrecht_response_time">
 								<?php echo $is_german ? 'Antwortzeit auf Beschwerden' : esc_html__( 'Response Time for Complaints', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_text_field( array( 'field' => 'widerrufsrecht_response_time', 'placeholder' => $is_german ? '48 Stunden' : '48 hours' ) ); ?>
+							<?php
+							$this->render_text_field(
+								array(
+									'field'       => 'widerrufsrecht_response_time',
+									'placeholder' => $is_german ? '48 Stunden' : '48 hours',
+								)
+							);
+							?>
 						</div>
 						
 						<div class="wr-form-group">
 							<label class="wr-form-label" for="widerrufsrecht_warranty_period">
 								<?php echo $is_german ? 'Gewährleistungszeit' : esc_html__( 'Warranty Period', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_text_field( array( 'field' => 'widerrufsrecht_warranty_period', 'placeholder' => $is_german ? '2 Jahre gesetzliche Gewährleistung' : '2 years legal warranty' ) ); ?>
+							<?php
+							$this->render_text_field(
+								array(
+									'field'       => 'widerrufsrecht_warranty_period',
+									'placeholder' => $is_german ? '2 Jahre gesetzliche Gewährleistung' : '2 years legal warranty',
+								)
+							);
+							?>
 						</div>
 						
 						<div class="wr-form-group">
 							<label class="wr-form-label" for="widerrufsrecht_support_email">
 								<?php echo $is_german ? 'Support E-Mail' : esc_html__( 'Support Email', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_text_field( array( 'field' => 'widerrufsrecht_support_email', 'placeholder' => 'support@example.com' ) ); ?>
+							<?php
+							$this->render_text_field(
+								array(
+									'field'       => 'widerrufsrecht_support_email',
+									'placeholder' => 'support@example.com',
+								)
+							);
+							?>
 						</div>
 						
 						<div class="wr-form-group">
 							<label class="wr-form-label" for="widerrufsrecht_support_hours">
 								<?php echo $is_german ? 'Support-Zeiten' : esc_html__( 'Support Hours', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_text_field( array( 'field' => 'widerrufsrecht_support_hours', 'placeholder' => $is_german ? 'Mo-Fr 9-17 Uhr' : 'Mon-Fri 9am-5pm' ) ); ?>
+							<?php
+							$this->render_text_field(
+								array(
+									'field'       => 'widerrufsrecht_support_hours',
+									'placeholder' => $is_german ? 'Mo-Fr 9-17 Uhr' : 'Mon-Fri 9am-5pm',
+								)
+							);
+							?>
 						</div>
 					</div>
 					
@@ -1655,11 +1823,23 @@ class SettingsPage {
 	}
 
 	private function render_placements_tab(): void {
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'widerrufsrecht_button_settings' ); ?>
+			
+			<?php
+			// CRITICAL FIX: Include success behavior values as hidden fields
+			// so they don't get lost when this form is submitted
+			$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+			?>
+			<input type="hidden" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[success_behavior]" 
+				value="<?php echo esc_attr( $options['success_behavior'] ?? 'message' ); ?>" />
+			<input type="hidden" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[success_message]" 
+				value="<?php echo esc_attr( $options['success_message'] ?? '' ); ?>" />
+			<input type="hidden" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[success_redirect_page]" 
+				value="<?php echo esc_attr( $options['success_redirect_page'] ?? 0 ); ?>" />
 			
 			<!-- Button Placements Card -->
 			<div class="wr-card">
@@ -1676,7 +1856,14 @@ class SettingsPage {
 							<label class="wr-form-label">
 								<?php echo $is_german ? 'DANKE-SEITE' : esc_html__( 'THANK YOU PAGE', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_checkbox_field( array( 'field' => 'enable_thankyou', 'label' => $is_german ? 'Button auf Bestell-Danke-Seite anzeigen' : __( 'Show button on order thank you page', 'widerrufsrecht-button' ) ) ); ?>
+							<?php
+							$this->render_checkbox_field(
+								array(
+									'field' => 'enable_thankyou',
+									'label' => $is_german ? 'Button auf Bestell-Danke-Seite anzeigen' : __( 'Show button on order thank you page', 'widerrufsrecht-button' ),
+								)
+							);
+							?>
 							<div class="wr-form-description">
 								<?php echo $is_german ? 'Zeigt den Widerrufs-Button nach erfolgreicher Bestellung.<br><small style="opacity: 0.7; font-size: 0.85em;">(Hinweis: Vorgabe nach Art. 11a Abs. 1 VRRL [EU-Richtlinie 2011/83/EU i. d. F. 2023/2673], nationale Umsetzung z. B. § 312k BGB-E, § 11 KSchG-E)</small>' : 'Shows the withdrawal button after successful order completion.<br><small style="opacity: 0.7; font-size: 0.85em;">(Note: Requirement according to Art. 11a Para. 1 VRRL [EU Directive 2011/83/EU as amended 2023/2673])</small>'; ?>
 							</div>
@@ -1686,7 +1873,14 @@ class SettingsPage {
 							<label class="wr-form-label">
 								<?php echo $is_german ? 'MEIN KONTO – BESTELLUNGEN' : esc_html__( 'MY ACCOUNT – ORDERS', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_checkbox_field( array( 'field' => 'enable_myaccount_orders', 'label' => $is_german ? 'Aktions-Button in Mein Konto Bestellungsliste anzeigen' : __( 'Show action button in My Account orders list', 'widerrufsrecht-button' ) ) ); ?>
+							<?php
+							$this->render_checkbox_field(
+								array(
+									'field' => 'enable_myaccount_orders',
+									'label' => $is_german ? 'Aktions-Button in Mein Konto Bestellungsliste anzeigen' : __( 'Show action button in My Account orders list', 'widerrufsrecht-button' ),
+								)
+							);
+							?>
 							<div class="wr-form-description">
 								<?php echo $is_german ? 'Button in der Bestellübersicht des Kundenkontos.<br><small style="opacity: 0.7; font-size: 0.85em;">(Hinweis: Art. 11a Abs. 2 VRRL, Umsetzung in § 312k BGB-E / § 11 KSchG-E – dauerhafte Verfügbarkeit während der Widerrufsfrist)</small>' : 'Button in the customer account orders overview.<br><small style="opacity: 0.7; font-size: 0.85em;">(Note: Art. 11a Para. 2 VRRL, implementation in § 312k BGB-E / § 11 KSchG-E – permanent availability during withdrawal period)</small>'; ?>
 							</div>
@@ -1696,7 +1890,14 @@ class SettingsPage {
 							<label class="wr-form-label">
 								<?php echo $is_german ? 'MEIN KONTO – EINZELBESTELLUNG' : esc_html__( 'MY ACCOUNT – SINGLE ORDER', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_checkbox_field( array( 'field' => 'enable_myaccount_single', 'label' => $is_german ? 'Button in Mein Konto Einzelbestellungsansicht anzeigen' : __( 'Show button in My Account single order view', 'widerrufsrecht-button' ) ) ); ?>
+							<?php
+							$this->render_checkbox_field(
+								array(
+									'field' => 'enable_myaccount_single',
+									'label' => $is_german ? 'Button in Mein Konto Einzelbestellungsansicht anzeigen' : __( 'Show button in My Account single order view', 'widerrufsrecht-button' ),
+								)
+							);
+							?>
 							<div class="wr-form-description">
 								<?php echo $is_german ? 'Button in der detaillierten Bestellansicht.<br><small style="opacity: 0.7; font-size: 0.85em;">(Hinweis: Art. 11a Abs. 2 VRRL verlangt, dass der Widerruf jederzeit über die Benutzeroberfläche möglich sein muss)</small>' : 'Button in the detailed order view.<br><small style="opacity: 0.7; font-size: 0.85em;">(Note: Art. 11a Para. 2 VRRL requires that withdrawal must be possible at any time via the user interface)</small>'; ?>
 							</div>
@@ -1706,23 +1907,58 @@ class SettingsPage {
 							<label class="wr-form-label">
 								<?php echo $is_german ? 'KUNDEN-E-MAILS' : esc_html__( 'CUSTOMER EMAILS', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_checkbox_field( array( 'field' => 'enable_emails', 'label' => $is_german ? 'Widerrufs-Link in Kunden-E-Mails einfügen' : __( 'Include withdrawal link in customer emails', 'widerrufsrecht-button' ) ) ); ?>
+							<?php
+							$this->render_checkbox_field(
+								array(
+									'field' => 'enable_emails',
+									'label' => $is_german ? 'Widerrufs-Link in Kunden-E-Mails einfügen' : __( 'Include withdrawal link in customer emails', 'widerrufsrecht-button' ),
+								)
+							);
+							?>
 							<div class="wr-form-description">
 								<?php echo $is_german ? 'Allgemeine Aktivierung für E-Mail-Integration.<br><small style="opacity: 0.7; font-size: 0.85em;">(Hinweis: Keine Pflicht nach Art. 11a VRRL, aber sinnvoll zur Erfüllung der Bestätigungspflicht gem. Art. 11a Abs. 3 VRRL)</small>' : 'General activation for email integration.<br><small style="opacity: 0.7; font-size: 0.85em;">(Note: No obligation under Art. 11a VRRL, but useful for fulfilling confirmation obligation acc. to Art. 11a Para. 3 VRRL)</small>'; ?>
 							</div>
 							
 							<div class="wr-mt-2" style="padding-left: 1.5rem; border-left: 3px solid var(--gray-200);">
 								<div class="wr-form-group">
-									<?php $this->render_checkbox_field( array( 'field' => 'enable_in_processing', 'label' => $is_german ? 'In Bearbeitung E-Mails' : __( 'Processing emails', 'widerrufsrecht-button' ) ) ); ?>
+									<?php
+									$this->render_checkbox_field(
+										array(
+											'field' => 'enable_in_processing',
+											'label' => $is_german ? 'In Bearbeitung E-Mails' : __( 'Processing emails', 'widerrufsrecht-button' ),
+										)
+									);
+									?>
 								</div>
 								<div class="wr-form-group">
-									<?php $this->render_checkbox_field( array( 'field' => 'enable_in_completed', 'label' => $is_german ? 'Abgeschlossen E-Mails' : __( 'Completed emails', 'widerrufsrecht-button' ) ) ); ?>
+									<?php
+									$this->render_checkbox_field(
+										array(
+											'field' => 'enable_in_completed',
+											'label' => $is_german ? 'Abgeschlossen E-Mails' : __( 'Completed emails', 'widerrufsrecht-button' ),
+										)
+									);
+									?>
 								</div>
 								<div class="wr-form-group">
-									<?php $this->render_checkbox_field( array( 'field' => 'enable_in_on_hold', 'label' => $is_german ? 'Warteschlange E-Mails' : __( 'On-hold emails', 'widerrufsrecht-button' ) ) ); ?>
+									<?php
+									$this->render_checkbox_field(
+										array(
+											'field' => 'enable_in_on_hold',
+											'label' => $is_german ? 'Warteschlange E-Mails' : __( 'On-hold emails', 'widerrufsrecht-button' ),
+										)
+									);
+									?>
 								</div>
 								<div class="wr-form-group">
-									<?php $this->render_checkbox_field( array( 'field' => 'enable_in_invoice', 'label' => $is_german ? 'Rechnung E-Mails' : __( 'Invoice emails', 'widerrufsrecht-button' ) ) ); ?>
+									<?php
+									$this->render_checkbox_field(
+										array(
+											'field' => 'enable_in_invoice',
+											'label' => $is_german ? 'Rechnung E-Mails' : __( 'Invoice emails', 'widerrufsrecht-button' ),
+										)
+									);
+									?>
 								</div>
 							</div>
 						</div>
@@ -1744,7 +1980,14 @@ class SettingsPage {
 						<label class="wr-form-label">
 							<?php echo $is_german ? 'Aktivierung' : 'Activation'; ?>
 						</label>
-						<?php $this->render_checkbox_field( array( 'field' => 'persistent_button_enabled', 'label' => $is_german ? 'Dauerhaften Button aktivieren' : 'Enable persistent button' ) ); ?>
+						<?php
+						$this->render_checkbox_field(
+							array(
+								'field' => 'persistent_button_enabled',
+								'label' => $is_german ? 'Dauerhaften Button aktivieren' : 'Enable persistent button',
+							)
+						);
+						?>
 						<div class="wr-form-description">
 							<?php echo $is_german ? 'Button wird dauerhaft sichtbar auf allen Seiten angezeigt' : 'Button will be permanently visible on all pages'; ?>
 						</div>
@@ -1785,8 +2028,8 @@ class SettingsPage {
 								<?php echo $is_german ? 'Abstand vom Rand (px)' : 'Distance from edge (px)'; ?>
 							</label>
 							<input type="number" id="persistent_button_distance" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[persistent_button_distance]" 
-								   value="<?php echo esc_attr( $this->get_option( 'persistent_button_distance', 20 ) ); ?>" 
-								   min="0" max="200" class="wr-form-input" />
+									value="<?php echo esc_attr( $this->get_option( 'persistent_button_distance', 20 ) ); ?>" 
+									min="0" max="200" class="wr-form-input" />
 							<div class="wr-form-description">
 								<?php echo $is_german ? 'Empfohlen: 15-30 Pixel' : 'Recommended: 15-30 pixels'; ?>
 							</div>
@@ -1798,8 +2041,8 @@ class SettingsPage {
 							<?php echo $is_german ? 'Button-Text' : 'Button text'; ?>
 						</label>
 						<input type="text" id="persistent_button_text" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[persistent_button_text]" 
-							   value="<?php echo esc_attr( $this->get_option( 'persistent_button_text', $is_german ? 'Vertrag widerrufen' : 'Withdraw from contract' ) ); ?>" 
-							   class="wr-form-input" />
+								value="<?php echo esc_attr( $this->get_option( 'persistent_button_text', $is_german ? 'Vertrag widerrufen' : 'Withdraw from contract' ) ); ?>" 
+								class="wr-form-input" />
 						<div class="wr-form-description">
 							<strong><?php echo $is_german ? 'RECHTLICHER HINWEIS' : 'LEGAL NOTICE'; ?></strong><br>
 							<?php echo $is_german ? 'Verwende zwingend „Vertrag widerrufen".' : 'Must use „Withdraw from contract".'; ?><br>
@@ -1959,7 +2202,7 @@ class SettingsPage {
 	}
 
 	private function render_emails_tab(): void {
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<form method="post" action="options.php">
@@ -2000,7 +2243,14 @@ class SettingsPage {
 							<label class="wr-form-label">
 								<?php echo $is_german ? 'Auto-Belehrung aktivieren' : esc_html__( 'Enable Auto Instructions', 'widerrufsrecht-button' ); ?>
 							</label>
-							<?php $this->render_checkbox_field( array( 'field' => 'enable_auto_withdrawal_instruction', 'label' => $is_german ? 'Widerrufsbelehrung automatisch nach Bestellabschluss versenden' : __( 'Automatically send withdrawal instructions after order completion', 'widerrufsrecht-button' ) ) ); ?>
+							<?php
+							$this->render_checkbox_field(
+								array(
+									'field' => 'enable_auto_withdrawal_instruction',
+									'label' => $is_german ? 'Widerrufsbelehrung automatisch nach Bestellabschluss versenden' : __( 'Automatically send withdrawal instructions after order completion', 'widerrufsrecht-button' ),
+								)
+							);
+							?>
 							<div class="wr-form-description">
 								<?php echo $is_german ? 'Sendet eine umfassende Widerrufsbelehrung inkl. Widerrufsformular an Kunden nach Bearbeitung/Abschluss ihrer Bestellung.' : 'This will send a comprehensive withdrawal instruction email including withdrawal form to customers after their order is processed/completed.'; ?>
 							</div>
@@ -2017,7 +2267,7 @@ class SettingsPage {
 						<?php echo $is_german ? 'Automatische Widerrufsbelehrung (EU Artikel 12)' : esc_html__( 'Automatic Withdrawal Instructions (EU Article 12)', 'widerrufsrecht-button' ); ?>
 					</h3>
 					<div style="background: #f8f9fa; border: 1px solid #e0e0e0; border-radius: 6px; padding: 16px 16px 0 16px; margin: 10px 0 0 0; font-size: 13px; line-height: 1.5;">
-						<?php if ($is_german): ?>
+						<?php if ( $is_german ) : ?>
 							<p style="margin: 0 0 12px 0; font-weight: 600; color: #333;">Bitte beachte, dass die dargestellten Informationen zu den Ausnahmen vom Widerrufsrecht auf der europäischen Verbraucherrechte-Richtlinie 2011/83/EU basieren. Die Europäische Union hat damit einen Standard vorgegeben, der jedoch von jedem Mitgliedstaat individuell in nationales Recht umgesetzt wird.</p>
 							
 							<p style="margin: 0 0 8px 0; font-weight: 600; color: #333;">Das bedeutet:</p>
@@ -2027,7 +2277,7 @@ class SettingsPage {
 							</ul>
 							
 							<p style="margin: 0 0 16px 0; font-style: italic; color: #666;">Die hier aufgeführten Hinweise dienen ausschließlich der allgemeinen Information. Sie stellen keine Rechtsberatung dar und ersetzen nicht die Prüfung durch einen fachkundigen Rechtsberater oder die Konsultation der offiziellen nationalen Rechtsgrundlagen.</p>
-						<?php else: ?>
+						<?php else : ?>
 							<p style="margin: 0 0 12px 0; font-weight: 600; color: #333;">Please note that the information provided about withdrawal right exceptions is based on the European Consumer Rights Directive 2011/83/EU. The European Union has set a standard that is implemented individually into national law by each member state.</p>
 							
 							<p style="margin: 0 0 8px 0; font-weight: 600; color: #333;">This means:</p>
@@ -2150,7 +2400,14 @@ class SettingsPage {
 						<label class="wr-form-label">
 							<?php echo $is_german ? 'Bestätigung aktivieren' : esc_html__( 'Enable Acknowledgement', 'widerrufsrecht-button' ); ?>
 						</label>
-						<?php $this->render_checkbox_field( array( 'field' => 'enable_acknowledgement', 'label' => $is_german ? 'Bestätigungs-E-Mails an Kunden senden' : __( 'Send acknowledgement emails to customers', 'widerrufsrecht-button' ) ) ); ?>
+						<?php
+						$this->render_checkbox_field(
+							array(
+								'field' => 'enable_acknowledgement',
+								'label' => $is_german ? 'Bestätigungs-E-Mails an Kunden senden' : __( 'Send acknowledgement emails to customers', 'widerrufsrecht-button' ),
+							)
+						);
+						?>
 						<div class="wr-form-description">
 							<?php echo $is_german ? 'Sendet automatisch eine Bestätigung, wenn ein Kunde einen Widerruf einreicht.' : 'Automatically sends a confirmation when a customer submits a withdrawal.'; ?>
 						</div>
@@ -2203,8 +2460,8 @@ class SettingsPage {
 	}
 
 	private function render_form_tab(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<!-- Form Page Settings Card -->
@@ -2261,8 +2518,8 @@ class SettingsPage {
 						<th scope="row"><?php echo $is_german ? 'Maximale Dateianzahl' : esc_html__( 'Maximum Files', 'widerrufsrecht-button' ); ?></th>
 						<td>
 							<input type="number" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[max_files]" 
-								   value="<?php echo esc_attr( $options['max_files'] ?? 3 ); ?>" 
-								   min="1" max="10" class="small-text" />
+									value="<?php echo esc_attr( $options['max_files'] ?? 3 ); ?>" 
+									min="1" max="10" class="small-text" />
 							<p class="description"><?php echo $is_german ? 'Maximale Anzahl von Dateien, die Kunden pro Widerrufsantrag hochladen können.' : esc_html__( 'Maximum number of files customers can upload per withdrawal request.', 'widerrufsrecht-button' ); ?></p>
 						</td>
 					</tr>
@@ -2270,8 +2527,8 @@ class SettingsPage {
 						<th scope="row"><?php echo $is_german ? 'Maximale Dateigröße (MB)' : esc_html__( 'Maximum File Size (MB)', 'widerrufsrecht-button' ); ?></th>
 						<td>
 							<input type="number" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[max_file_size_mb]" 
-								   value="<?php echo esc_attr( $options['max_file_size_mb'] ?? 5 ); ?>" 
-								   min="1" max="50" class="small-text" />
+									value="<?php echo esc_attr( $options['max_file_size_mb'] ?? 5 ); ?>" 
+									min="1" max="50" class="small-text" />
 							<p class="description"><?php echo $is_german ? 'Maximale Dateigröße in Megabyte.' : esc_html__( 'Maximum file size in megabytes.', 'widerrufsrecht-button' ); ?></p>
 						</td>
 					</tr>
@@ -2279,8 +2536,8 @@ class SettingsPage {
 						<th scope="row"><?php echo $is_german ? 'Erlaubte MIME-Typen' : esc_html__( 'Allowed MIME Types', 'widerrufsrecht-button' ); ?></th>
 						<td>
 							<input type="text" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[allowed_mime]" 
-								   value="<?php echo esc_attr( $options['allowed_mime'] ?? 'image/jpeg,image/png,image/webp' ); ?>" 
-								   class="large-text" />
+									value="<?php echo esc_attr( $options['allowed_mime'] ?? 'image/jpeg,image/png,image/webp' ); ?>" 
+									class="large-text" />
 							<p class="description"><?php echo $is_german ? 'Kommagetrennte Liste der erlaubten MIME-Typen. Standard: image/jpeg,image/png,image/webp' : esc_html__( 'Comma-separated list of allowed MIME types. Default: image/jpeg,image/png,image/webp', 'widerrufsrecht-button' ); ?></p>
 						</td>
 					</tr>
@@ -2289,7 +2546,7 @@ class SettingsPage {
 						<td>
 							<label>
 								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[require_guest_verification]" value="1" 
-									   <?php checked( $options['require_guest_verification'] ?? true ); ?> />
+										<?php checked( $options['require_guest_verification'] ?? true ); ?> />
 								<?php echo $is_german ? 'Bestellverifizierung für Gastbenutzer erforderlich' : esc_html__( 'Require order verification for guest users', 'widerrufsrecht-button' ); ?>
 							</label>
 							<p class="description"><?php echo $is_german ? 'Wenn aktiviert, müssen Benutzer ohne gültigen Nonce ihre Identität mit Bestell-ID und Rechnungs-E-Mail verifizieren.' : esc_html__( 'When enabled, users without a valid nonce must verify their identity with order ID and billing email.', 'widerrufsrecht-button' ); ?></p>
@@ -2300,7 +2557,7 @@ class SettingsPage {
 						<td>
 							<label>
 								<input type="checkbox" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[email_attach_uploads]" value="1" 
-									   <?php checked( $options['email_attach_uploads'] ?? false ); ?> />
+										<?php checked( $options['email_attach_uploads'] ?? false ); ?> />
 								<?php echo $is_german ? 'Hochgeladene Dateien an Bestätigungs-E-Mails anhängen' : esc_html__( 'Attach uploaded files to acknowledgement emails', 'widerrufsrecht-button' ); ?>
 							</label>
 							<p class="description"><?php echo $is_german ? 'Wenn aktiviert, werden hochgeladene Dateien an E-Mails angehängt (bis zu 10MB insgesamt). Andernfalls werden die Dateinamen im E-Mail-Text aufgelistet.' : esc_html__( 'When enabled, uploaded files will be attached to emails (up to 10MB total). Otherwise, filenames will be listed in the email body.', 'widerrufsrecht-button' ); ?></p>
@@ -2329,24 +2586,24 @@ class SettingsPage {
 	 * Rendert eine Vorschau des Widerrufsformulars im JET Woobuilder Design-Stil
 	 */
 	private function render_withdrawal_form_preview( array $options ): void {
-		$locale = get_locale();
-		$is_german = strpos( $locale, 'de_' ) === 0;
-		$max_files = intval( $options['max_files'] ?? 3 );
+		$locale      = get_locale();
+		$is_german   = strpos( $locale, 'de_' ) === 0;
+		$max_files   = intval( $options['max_files'] ?? 3 );
 		$max_size_mb = intval( $options['max_file_size_mb'] ?? 5 );
-		
+
 		// Use the unified template design for consistency
 		$_GET['order_id'] = 12345; // Simulate order for preview
 		global $woocommerce;
-		
+
 		// Mock order data for preview
 		$order_data = array(
-			'order_number' => '12345',
-			'order_date' => date( 'd.m.Y' ),
+			'order_number'   => '12345',
+			'order_date'     => date( 'd.m.Y' ),
 			'customer_email' => 'max.mustermann@example.com',
-			'customer_name' => 'Max Mustermann',
-			'total' => '$52.49'
+			'customer_name'  => 'Max Mustermann',
+			'total'          => '$52.49',
 		);
-		
+
 		// Include the unified template
 		if ( file_exists( WIDERRUFSRECHT_BUTTON_PATH . 'templates/withdrawal-form.php' ) ) {
 			// Set preview mode to avoid form processing
@@ -2358,9 +2615,9 @@ class SettingsPage {
 			$this->render_legacy_preview( $options );
 		}
 	}
-	
+
 	private function render_legacy_preview( array $options ): void {
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<div class="withdrawal-form" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 800px; margin: 0 auto;">
@@ -2380,7 +2637,7 @@ class SettingsPage {
 								<?php echo $is_german ? 'VOLLSTÄNDIGER NAME' : 'FULL NAME'; ?> <span style="color: #dc2626;">*</span>
 							</label>
 							<input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
-								   placeholder="Max Mustermann" value="Max Mustermann" disabled>
+									placeholder="Max Mustermann" value="Max Mustermann" disabled>
 						</div>
 						
 						<div class="form-field" style="flex: 1;">
@@ -2388,7 +2645,7 @@ class SettingsPage {
 								<?php echo $is_german ? 'E-MAIL-ADRESSE' : 'EMAIL ADDRESS'; ?> <span style="color: #dc2626;">*</span>
 							</label>
 							<input type="email" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
-								   placeholder="max@example.com" value="max.mustermann@example.com" disabled>
+									placeholder="max@example.com" value="max.mustermann@example.com" disabled>
 						</div>
 					</div>
 				</fieldset>
@@ -2403,7 +2660,7 @@ class SettingsPage {
 								<?php echo $is_german ? 'STRASSE' : 'STREET'; ?> <span style="color: #dc2626;">*</span>
 							</label>
 							<input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
-								   placeholder="<?php echo $is_german ? 'Musterstraße' : 'Sample Street'; ?>" disabled>
+									placeholder="<?php echo $is_german ? 'Musterstraße' : 'Sample Street'; ?>" disabled>
 						</div>
 						
 						<div class="form-field" style="flex: 1;">
@@ -2411,7 +2668,7 @@ class SettingsPage {
 								<?php echo $is_german ? 'HAUSNUMMER' : 'HOUSE NUMBER'; ?> <span style="color: #dc2626;">*</span>
 							</label>
 							<input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
-								   placeholder="123" disabled>
+									placeholder="123" disabled>
 						</div>
 					</div>
 					
@@ -2421,7 +2678,7 @@ class SettingsPage {
 								<?php echo $is_german ? 'PLZ' : 'POSTAL CODE'; ?> <span style="color: #dc2626;">*</span>
 							</label>
 							<input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
-								   placeholder="12345" disabled>
+									placeholder="12345" disabled>
 						</div>
 						
 						<div class="form-field" style="flex: 2;">
@@ -2429,7 +2686,7 @@ class SettingsPage {
 								<?php echo $is_german ? 'STADT' : 'CITY'; ?> <span style="color: #dc2626;">*</span>
 							</label>
 							<input type="text" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
-								   placeholder="<?php echo $is_german ? 'Musterstadt' : 'Sample City'; ?>" disabled>
+									placeholder="<?php echo $is_german ? 'Musterstadt' : 'Sample City'; ?>" disabled>
 						</div>
 					</div>
 					
@@ -2452,7 +2709,7 @@ class SettingsPage {
 							<?php echo $is_german ? 'Bestellnummer' : 'Order Number'; ?>
 						</label>
 						<input type="number" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box;" 
-							   placeholder="#12345" value="12345" disabled>
+								placeholder="#12345" value="12345" disabled>
 					</div>
 					
 					<div class="form-field">
@@ -2460,11 +2717,11 @@ class SettingsPage {
 							<?php echo $is_german ? 'Grund für Widerruf' : 'Reason for Withdrawal'; ?>
 						</label>
 						<textarea style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; box-sizing: border-box; resize: vertical; height: 80px;" 
-								  placeholder="<?php echo $is_german ? 'Optional: Teilen Sie uns mit, warum Sie widerrufen möchten...' : 'Optional: Tell us why you want to withdraw...'; ?>" disabled></textarea>
+									placeholder="<?php echo $is_german ? 'Optional: Teilen Sie uns mit, warum Sie widerrufen möchten...' : 'Optional: Tell us why you want to withdraw...'; ?>" disabled></textarea>
 					</div>
 				</fieldset>
 
-				<?php if ( isset($options['max_files']) && intval($options['max_files']) > 0 ): ?>
+				<?php if ( isset( $options['max_files'] ) && intval( $options['max_files'] ) > 0 ) : ?>
 				<!-- Datei-Upload -->
 				<fieldset class="form-section" style="padding: 25px; border: none; border-bottom: 1px solid #eee;">
 					<legend style="font-weight: bold; color: #333; font-size: 16px; margin-bottom: 15px;"><?php echo $is_german ? 'Anhänge (optional)' : 'Attachments (optional)'; ?></legend>
@@ -2473,11 +2730,13 @@ class SettingsPage {
 							<?php echo $is_german ? 'Dateien per Drag & Drop hier ablegen oder klicken zum Auswählen' : 'Drag & Drop files here or click to select'; ?>
 						</p>
 						<small style="display: block; margin-top: 10px; color: #6c757d; font-size: 12px;">
-							<?php printf( 
+							<?php
+							printf(
 								$is_german ? 'Maximal %d Dateien, je maximal %d MB' : 'Maximum %d files, %d MB each',
-								intval($options['max_files']), 
-								intval($options['max_file_size_mb'] ?? 5)
-							); ?>
+								intval( $options['max_files'] ),
+								intval( $options['max_file_size_mb'] ?? 5 )
+							);
+							?>
 						</small>
 					</div>
 				</fieldset>
@@ -2491,9 +2750,11 @@ class SettingsPage {
 						<label style="display: flex; align-items: flex-start;">
 							<input type="checkbox" style="margin-right: 10px; margin-top: 2px;" disabled>
 							<span style="font-size: 14px; line-height: 1.5;">
-								<?php echo $is_german ? 
+								<?php
+								echo $is_german ?
 									'Ich erkläre hiermit den Widerruf meiner Bestellung.' :
-									'I hereby declare the withdrawal of my order.'; ?>
+									'I hereby declare the withdrawal of my order.';
+								?>
 							</span>
 						</label>
 					</div>
@@ -2502,9 +2763,11 @@ class SettingsPage {
 						<label style="display: flex; align-items: flex-start;">
 							<input type="checkbox" style="margin-right: 10px; margin-top: 2px;" disabled>
 							<span style="font-size: 14px; line-height: 1.5;">
-								<?php echo $is_german ? 
+								<?php
+								echo $is_german ?
 									'Ich habe die Datenschutzbestimmungen zur Kenntnis genommen.' :
-									'I have taken note of the privacy policy.'; ?>
+									'I have taken note of the privacy policy.';
+								?>
 							</span>
 						</label>
 					</div>
@@ -2545,7 +2808,7 @@ class SettingsPage {
 	}
 
 	private function render_privacy_tab(): void {
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		
@@ -2553,7 +2816,7 @@ class SettingsPage {
 		<div class="wr-card" style="margin-bottom: 30px;">
 			<div class="wr-card-body">
 				<p style="font-size: 16px; line-height: 1.6; color: #333; margin: 0;">
-					<?php 
+					<?php
 					if ( $is_german ) {
 						echo 'Der Datenschutz-Reiter zeigt Ihnen transparent, welche Daten das Plugin bei Widerrufsanfragen verarbeitet.<br>';
 						echo 'Er stellt Ihnen die nötigen Informationen für Ihre Datenschutzerklärung bereit.<br>';
@@ -2621,21 +2884,21 @@ class SettingsPage {
 	}
 
 	private function render_logs_tab(): void {
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		$logs = get_option( 'widerrufsrecht_button_log', array() );
 		$logs = array_reverse( $logs ); // Show newest first
-		
+
 		// Create export URL
 		$export_url = add_query_arg(
 			array(
-				'action' => 'widerruf_export_csv_simple',
-				'_wpnonce' => wp_create_nonce( 'widerruf_export_csv' )
+				'action'   => 'widerruf_export_csv_simple',
+				'_wpnonce' => wp_create_nonce( 'widerruf_export_csv' ),
 			),
 			admin_url( 'admin-post.php' )
 		);
-		
+
 		// Render analytics overview
 		$this->render_withdrawal_analytics( $logs );
 		?>
@@ -2643,9 +2906,21 @@ class SettingsPage {
 			<h3 style="margin: 0;"><?php echo $is_german ? 'Widerruf-Anfragen Protokoll' : esc_html__( 'Withdrawal Request Log', 'widerrufsrecht-button' ); ?></h3>
 			<div style="display: flex; gap: 10px;">
 				<!-- Quick Export Button -->
-				<a href="<?php echo esc_url( add_query_arg( array( 'action' => 'widerruf_export_csv_simple', '_wpnonce' => wp_create_nonce( 'widerruf_export_csv' ) ), admin_url( 'admin-post.php' ) ) ); ?>" 
-				   class="button button-secondary" 
-				   style="display: inline-flex; align-items: center; background: #6f42c1; color: white; border: none; text-decoration: none; font-size: 15px; padding: 12px 18px; min-height: 48px;">
+				<a href="
+				<?php
+				echo esc_url(
+					add_query_arg(
+						array(
+							'action'   => 'widerruf_export_csv_simple',
+							'_wpnonce' => wp_create_nonce( 'widerruf_export_csv' ),
+						),
+						admin_url( 'admin-post.php' )
+					)
+				);
+				?>
+							" 
+					class="button button-secondary" 
+					style="display: inline-flex; align-items: center; background: #6f42c1; color: white; border: none; text-decoration: none; font-size: 15px; padding: 12px 18px; min-height: 48px;">
 					<span class="dashicons dashicons-download" style="margin-right: 8px; font-size: 18px;"></span>
 					<?php echo $is_german ? 'Schnell-Export (Alle Daten)' : esc_html__( 'Quick Export (All Data)', 'widerrufsrecht-button' ); ?>
 				</a>
@@ -2664,7 +2939,7 @@ class SettingsPage {
 		<div style="margin-bottom: 20px;">
 			<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
 				<p style="margin: 0; color: #666; font-size: 14px;">
-					<?php 
+					<?php
 					if ( $is_german ) {
 						printf( 'Anzahl Anfragen: %s', '<strong style="color: #6f42c1;">' . number_format( count( $logs ) ) . '</strong>' );
 					} else {
@@ -2672,7 +2947,8 @@ class SettingsPage {
 					}
 					?>
 					<?php if ( ! empty( $logs ) ) : ?>
-						| <?php 
+						| 
+						<?php
 						if ( $is_german ) {
 							printf( 'Neueste: %s', '<strong>' . esc_html( $logs[0]['ts'] ?? 'N/A' ) . '</strong>' );
 						} else {
@@ -2863,7 +3139,7 @@ class SettingsPage {
 				<?php endforeach; ?>
 			</tbody>
 		</table>
-		<?php if ( count( $logs ) > 50 ) : ?>
+			<?php if ( count( $logs ) > 50 ) : ?>
 		<p><em><?php printf( $is_german ? 'Zeige die neuesten 50 von %d Anfragen insgesamt.' : esc_html__( 'Showing latest 50 of %d total requests.', 'widerrufsrecht-button' ), count( $logs ) ); ?></em></p>
 		<?php endif; ?>
 		<?php else : ?>
@@ -2951,14 +3227,14 @@ class SettingsPage {
 
 		// Get filters from form submission (GET or POST)
 		$request_data = $_POST ?: $_GET;
-		$filters = array(
+		$filters      = array(
 			'date_from'  => sanitize_text_field( $request_data['date_from'] ?? '' ),
 			'date_to'    => sanitize_text_field( $request_data['date_to'] ?? '' ),
 			'channel'    => sanitize_text_field( $request_data['channel'] ?? '' ),
 			'email_sent' => sanitize_text_field( $request_data['email_sent'] ?? '' ),
 		);
 
-		$log = get_option( 'widerrufsrecht_button_log', array() );
+		$log          = get_option( 'widerrufsrecht_button_log', array() );
 		$filtered_log = $this->filter_log_entries( $log, $filters );
 
 		// Set headers for CSV download
@@ -2974,18 +3250,21 @@ class SettingsPage {
 		fwrite( $output, "\xEF\xBB\xBF" );
 
 		// CSV headers
-		fputcsv( $output, array(
-			'ID',
-			'Zeitstempel',
-			'Name',
-			'E-Mail',
-			'Bestell-Nr.',
-			'Grund',
-			'Kanal',
-			'IP-Adresse',
-			'Anhang-IDs',
-			'E-Mail gesendet',
-		) );
+		fputcsv(
+			$output,
+			array(
+				'ID',
+				'Zeitstempel',
+				'Name',
+				'E-Mail',
+				'Bestell-Nr.',
+				'Grund',
+				'Kanal',
+				'IP-Adresse',
+				'Anhang-IDs',
+				'E-Mail gesendet',
+			)
+		);
 
 		// CSV data
 		foreach ( $filtered_log as $entry ) {
@@ -3009,18 +3288,21 @@ class SettingsPage {
 				$reason = wp_strip_all_tags( $entry['reason'] );
 			}
 
-			fputcsv( $output, array(
-				$entry['id'] ?? '',
-				$timestamp_iso,
-				$entry['name'] ?? '',
-				$entry['email'] ?? '',
-				$entry['order_id'] ?? '',
-				$reason,
-				$entry['channel'] ?? '',
-				$entry['ip'] ?? '',
-				$attachment_ids,
-				! empty( $entry['sent_ok'] ) ? 'Ja' : 'Nein',
-			) );
+			fputcsv(
+				$output,
+				array(
+					$entry['id'] ?? '',
+					$timestamp_iso,
+					$entry['name'] ?? '',
+					$entry['email'] ?? '',
+					$entry['order_id'] ?? '',
+					$reason,
+					$entry['channel'] ?? '',
+					$entry['ip'] ?? '',
+					$attachment_ids,
+					! empty( $entry['sent_ok'] ) ? 'Ja' : 'Nein',
+				)
+			);
 		}
 
 		fclose( $output );
@@ -3058,8 +3340,7 @@ class SettingsPage {
 			// Email sent filter
 			if ( ! empty( $filters['email_sent'] ) ) {
 				$sent_ok = ! empty( $entry['sent_ok'] );
-				if ( 
-					( $filters['email_sent'] === 'yes' && ! $sent_ok ) ||
+				if ( ( $filters['email_sent'] === 'yes' && ! $sent_ok ) ||
 					( $filters['email_sent'] === 'no' && $sent_ok )
 				) {
 					continue;
@@ -3073,9 +3354,9 @@ class SettingsPage {
 	}
 
 	private function get_available_channels(): array {
-		$log = get_option( 'widerrufsrecht_button_log', array() );
+		$log        = get_option( 'widerrufsrecht_button_log', array() );
 		$categories = array();
-		
+
 		foreach ( $log as $entry ) {
 			$order_id = $entry['order_id'] ?? '';
 			if ( ! empty( $order_id ) ) {
@@ -3087,7 +3368,7 @@ class SettingsPage {
 				}
 			}
 		}
-		
+
 		sort( $categories );
 		return $categories;
 	}
@@ -3131,10 +3412,10 @@ class SettingsPage {
 
 	public function render_api_base_url_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['api_base_url'] ?? 'https://api.widerrufsrecht.eu';
+		$value   = $options['api_base_url'] ?? 'https://api.widerrufsrecht.eu';
 		?>
 		<input type="url" id="api_base_url" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[api_base_url]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
+				value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
 		<p class="description">
 			<?php esc_html_e( 'Base URL for license validation API (client sites).', 'widerrufsrecht-button' ); ?>
 		</p>
@@ -3143,10 +3424,10 @@ class SettingsPage {
 
 	public function render_client_api_key_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['client_api_key'] ?? '';
+		$value   = $options['client_api_key'] ?? '';
 		?>
 		<input type="password" id="client_api_key" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[client_api_key]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
+				value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
 		<p class="description">
 			<?php esc_html_e( 'API key for license validation (enter your license key here on client sites).', 'widerrufsrecht-button' ); ?>
 		</p>
@@ -3155,17 +3436,17 @@ class SettingsPage {
 
 	public function render_exclude_dev_domains_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['exclude_dev_domains'] ?? true;
+		$value   = $options['exclude_dev_domains'] ?? true;
 		?>
 		<input type="checkbox" id="exclude_dev_domains" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[exclude_dev_domains]" 
-			   value="1" <?php checked( $value, true ); ?> />
+				value="1" <?php checked( $value, true ); ?> />
 		<label for="exclude_dev_domains">
 			<?php esc_html_e( 'Exclude development domains from license limits', 'widerrufsrecht-button' ); ?>
 		</label>
 		<p class="description">
 			<?php
 			$patterns = \DKT\Widerrufsrecht\License\DomainUtil::get_dev_domain_patterns();
-			printf( 
+			printf(
 				esc_html__( 'Development domains (%s) will not count against license limits.', 'widerrufsrecht-button' ),
 				implode( ', ', array_map( 'esc_html', $patterns ) )
 			);
@@ -3176,10 +3457,10 @@ class SettingsPage {
 
 	public function render_sales_api_base_url_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['sales_api_base_url'] ?? 'https://api.widerrufsrecht.eu';
+		$value   = $options['sales_api_base_url'] ?? 'https://api.widerrufsrecht.eu';
 		?>
 		<input type="url" id="sales_api_base_url" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[sales_api_base_url]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
+				value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
 		<p class="description">
 			<?php esc_html_e( 'Base URL for license creation/revocation API (license vendors only).', 'widerrufsrecht-button' ); ?>
 		</p>
@@ -3188,10 +3469,10 @@ class SettingsPage {
 
 	public function render_sales_api_key_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['sales_api_key'] ?? '';
+		$value   = $options['sales_api_key'] ?? '';
 		?>
 		<input type="password" id="sales_api_key" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[sales_api_key]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
+				value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
 		<p class="description">
 			<?php esc_html_e( 'API key for creating and revoking licenses (license vendors only).', 'widerrufsrecht-button' ); ?>
 		</p>
@@ -3200,10 +3481,10 @@ class SettingsPage {
 
 	public function render_webhook_secret_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['webhook_secret'] ?? '';
+		$value   = $options['webhook_secret'] ?? '';
 		?>
 		<input type="password" id="webhook_secret" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[webhook_secret]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
+				value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
 		<p class="description">
 			<?php esc_html_e( 'Shared secret for webhook HMAC verification.', 'widerrufsrecht-button' ); ?>
 			<br>
@@ -3215,17 +3496,17 @@ class SettingsPage {
 
 	public function render_sales_email_subject_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['sales_email_subject'] ?? '';
+		$value   = $options['sales_email_subject'] ?? '';
 		if ( empty( $value ) ) {
-			$locale = get_locale();
+			$locale    = get_locale();
 			$is_german = strpos( $locale, 'de_' ) === 0;
-			$value = $is_german ? 
-				'Ihr Lizenzschlüssel für {product_name} - {site_name}' : 
+			$value     = $is_german ?
+				'Ihr Lizenzschlüssel für {product_name} - {site_name}' :
 				'Your License Key for {product_name} - {site_name}';
 		}
 		?>
 		<input type="text" id="sales_email_subject" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[sales_email_subject]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="large-text" />
+				value="<?php echo esc_attr( $value ); ?>" class="large-text" />
 		<p class="description">
 			<?php esc_html_e( 'Email subject for license notifications. Available placeholders:', 'widerrufsrecht-button' ); ?>
 			<br>
@@ -3236,10 +3517,10 @@ class SettingsPage {
 
 	public function render_sales_email_body_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['sales_email_body'] ?? '';
+		$value   = $options['sales_email_body'] ?? '';
 		?>
 		<textarea id="sales_email_body" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[sales_email_body]" 
-				  rows="15" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
+					rows="15" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
 		<p class="description">
 			<?php esc_html_e( 'HTML email template for license notifications. Leave empty for default. Available placeholders:', 'widerrufsrecht-button' ); ?>
 			<br>
@@ -3249,9 +3530,9 @@ class SettingsPage {
 	}
 
 	public function render_form_page_id_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['form_page_id'] ?? 0;
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = $options['form_page_id'] ?? 0;
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<select id="form_page_id" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[form_page_id]" class="wr-form-input">
@@ -3275,139 +3556,149 @@ class SettingsPage {
 	}
 
 	public function render_button_width_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = absint( $options['button_width_px'] ?? 220 );
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = absint( $options['button_width_px'] ?? 220 );
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<input type="number" id="button_width_px" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[button_width_px]" 
-			   value="<?php echo esc_attr( $value ); ?>" min="100" max="500" class="small-text" />
+				value="<?php echo esc_attr( $value ); ?>" min="100" max="500" class="small-text" />
 		<p class="description">
-			<?php echo $is_german ? 
-				'Breite des Widerrufs-Buttons in Pixel (100-500px).' : 
-				esc_html__( 'Width of the withdrawal button in pixels (100-500px).', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Breite des Widerrufs-Buttons in Pixel (100-500px).' :
+				esc_html__( 'Width of the withdrawal button in pixels (100-500px).', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
 
 	public function render_button_height_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = absint( $options['button_height_px'] ?? 48 );
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = absint( $options['button_height_px'] ?? 48 );
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<input type="number" id="button_height_px" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[button_height_px]" 
-			   value="<?php echo esc_attr( $value ); ?>" min="30" max="100" class="small-text" />
+				value="<?php echo esc_attr( $value ); ?>" min="30" max="100" class="small-text" />
 		<p class="description">
-			<?php echo $is_german ? 
-				'Höhe des Widerrufs-Buttons in Pixel (30-100px).' : 
-				esc_html__( 'Height of the withdrawal button in pixels (30-100px).', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Höhe des Widerrufs-Buttons in Pixel (30-100px).' :
+				esc_html__( 'Height of the withdrawal button in pixels (30-100px).', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
 
 	public function render_button_bg_color_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = sanitize_hex_color( $options['button_bg_color'] ?? '#6F42BF' );
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = sanitize_hex_color( $options['button_bg_color'] ?? '#6F42BF' );
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		// Update old blue default to new red default
 		if ( $value === '#0A7CFF' ) {
 			$value = '#DC3545';
 		}
 		?>
 		<input type="text" id="button_bg_color" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[button_bg_color]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wp-color-picker" />
+				value="<?php echo esc_attr( $value ); ?>" class="wp-color-picker" />
 		<p class="description">
-			<?php echo $is_german ? 
-				'Hintergrundfarbe für den Widerrufs-Button.' : 
-				esc_html__( 'Background color for the withdrawal button.', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Hintergrundfarbe für den Widerrufs-Button.' :
+				esc_html__( 'Background color for the withdrawal button.', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
 
 	public function render_withdrawal_days_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = absint( $options['withdrawal_days'] ?? 14 );
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = absint( $options['withdrawal_days'] ?? 14 );
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<input type="number" id="withdrawal_days" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[withdrawal_days]" 
-			   value="<?php echo esc_attr( $value ); ?>" min="1" max="365" class="small-text" />
+				value="<?php echo esc_attr( $value ); ?>" min="1" max="365" class="small-text" />
 		<p class="description">
-			<?php echo $is_german ? 
-				'Anzahl der Tage, in denen ein Widerruf möglich ist (Standard: 14 Tage).' : 
-				esc_html__( 'Number of days during which withdrawal is possible (Default: 14 days).', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Anzahl der Tage, in denen ein Widerruf möglich ist (Standard: 14 Tage).' :
+				esc_html__( 'Number of days during which withdrawal is possible (Default: 14 days).', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
 
 	public function render_shipping_buffer_days_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = absint( $options['shipping_buffer_days'] ?? 0 );
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = absint( $options['shipping_buffer_days'] ?? 0 );
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<input type="number" id="shipping_buffer_days" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[shipping_buffer_days]" 
-			   value="<?php echo esc_attr( $value ); ?>" min="0" max="30" class="small-text" />
+				value="<?php echo esc_attr( $value ); ?>" min="0" max="30" class="small-text" />
 		<p class="description">
-			<?php echo $is_german ? 
-				'Zusätzliche Tage für den Versand, bevor die Widerrufsfrist beginnt (optional).' : 
-				esc_html__( 'Additional days for shipping before the withdrawal period starts (optional).', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Zusätzliche Tage für den Versand, bevor die Widerrufsfrist beginnt (optional).' :
+				esc_html__( 'Additional days for shipping before the withdrawal period starts (optional).', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
 
 	public function render_return_name_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['return_name'] ?? '';
+		$value   = $options['return_name'] ?? '';
 		?>
 		<input type="text" id="return_name" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[return_name]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" placeholder="Max Mustermann" />
+				value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" placeholder="Max Mustermann" />
 		<?php
 	}
 
 	public function render_return_company_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['return_company'] ?? '';
+		$value   = $options['return_company'] ?? '';
 		?>
 		<input type="text" id="return_company" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[return_company]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" placeholder="Firma GmbH" style="margin-top: 5px;" />
+				value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" placeholder="Firma GmbH" style="margin-top: 5px;" />
 		<?php
 	}
 
 	public function render_return_street_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['return_street'] ?? '';
+		$value   = $options['return_street'] ?? '';
 		?>
 		<input type="text" id="return_street" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[return_street]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" placeholder="Musterstraße 123" />
+				value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" placeholder="Musterstraße 123" />
 		<?php
 	}
 
 	public function render_return_postcode_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['return_postcode'] ?? '';
+		$value   = $options['return_postcode'] ?? '';
 		?>
 		<input type="text" id="return_postcode" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[return_postcode]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" placeholder="12345" />
+				value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" placeholder="12345" />
 		<?php
 	}
 
 	public function render_return_city_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['return_city'] ?? '';
+		$value   = $options['return_city'] ?? '';
 		?>
 		<input type="text" id="return_city" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[return_city]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" placeholder="Musterstadt" />
+				value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" placeholder="Musterstadt" />
 		<?php
 	}
 
 	public function render_return_country_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['return_country'] ?? 'DE';
-		
+		$value   = $options['return_country'] ?? 'DE';
+
 		// EU countries (EU-27 as of 2024)
 		$eu_countries = array(
 			'AT' => 'Österreich',
@@ -3438,10 +3729,10 @@ class SettingsPage {
 			'ES' => 'Spanien',
 			'SE' => 'Schweden',
 		);
-		
+
 		// Sort countries alphabetically by name
-		asort($eu_countries);
-		
+		asort( $eu_countries );
+
 		?>
 		<select id="return_country" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[return_country]" class="wr-form-select">
 			<?php
@@ -3459,72 +3750,80 @@ class SettingsPage {
 	}
 
 	public function render_button_hover_color_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = sanitize_hex_color( $options['button_hover_color'] ?? '#8E43AD' );
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = sanitize_hex_color( $options['button_hover_color'] ?? '#8E43AD' );
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		// Update old blue default to new red default
 		if ( $value === '#085FCC' ) {
 			$value = '#B02A35';
 		}
 		?>
 		<input type="text" id="button_hover_color" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[button_hover_color]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wp-color-picker" />
+				value="<?php echo esc_attr( $value ); ?>" class="wp-color-picker" />
 		<p class="description">
-			<?php echo $is_german ? 
-				'Hintergrundfarbe beim Überfahren des Widerrufs-Buttons.' : 
-				esc_html__( 'Background color when hovering over the withdrawal button.', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Hintergrundfarbe beim Überfahren des Widerrufs-Buttons.' :
+				esc_html__( 'Background color when hovering over the withdrawal button.', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
 
 	public function render_contact_phone_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['contact_phone'] ?? '';
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = $options['contact_phone'] ?? '';
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<input type="tel" id="contact_phone" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[contact_phone]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
+				value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
 		<p class="description">
-			<?php echo $is_german ? 
-				'Telefonnummer für Kundenanfragen (wird in E-Mail-Templates verwendet). Pflichtangabe, wenn vorhanden (Art. 6 Abs. 1 lit. c RL 2011/83/EU, i.d.F. 2023/2673).<br>EU-Link: <a href="http://data.europa.eu/eli/dir/2023/2673/oj" target="_blank" rel="noopener noreferrer">http://data.europa.eu/eli/dir/2023/2673/oj</a>' : 
-				'Phone number for customer inquiries (used in email templates). Mandatory if available (Art. 6 Para. 1 lit. c Dir 2011/83/EU, as amended by 2023/2673).<br>EU Link: <a href="http://data.europa.eu/eli/dir/2023/2673/oj" target="_blank" rel="noopener noreferrer">http://data.europa.eu/eli/dir/2023/2673/oj</a>'; ?>
+			<?php
+			echo $is_german ?
+				'Telefonnummer für Kundenanfragen (wird in E-Mail-Templates verwendet). Pflichtangabe, wenn vorhanden (Art. 6 Abs. 1 lit. c RL 2011/83/EU, i.d.F. 2023/2673).<br>EU-Link: <a href="http://data.europa.eu/eli/dir/2023/2673/oj" target="_blank" rel="noopener noreferrer">http://data.europa.eu/eli/dir/2023/2673/oj</a>' :
+				'Phone number for customer inquiries (used in email templates). Mandatory if available (Art. 6 Para. 1 lit. c Dir 2011/83/EU, as amended by 2023/2673).<br>EU Link: <a href="http://data.europa.eu/eli/dir/2023/2673/oj" target="_blank" rel="noopener noreferrer">http://data.europa.eu/eli/dir/2023/2673/oj</a>';
+			?>
 		</p>
 		<?php
 	}
 
 	public function render_contact_email_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['contact_email'] ?? '@';
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = $options['contact_email'] ?? '@';
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<input type="text" id="contact_email" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[contact_email]" 
-			   value="<?php echo esc_attr( $value ); ?>" 
-			   placeholder="<?php echo $is_german ? 'z.B. info@ihre-domain.de' : 'e.g. info@your-domain.com'; ?>"
-			   class="wr-form-input" />
+				value="<?php echo esc_attr( $value ); ?>" 
+				placeholder="<?php echo $is_german ? 'z.B. info@ihre-domain.de' : 'e.g. info@your-domain.com'; ?>"
+				class="wr-form-input" />
 		<p class="description">
-			<?php echo $is_german ? 
-				'<strong>Hinweis:</strong> "@" ist nur ein Platzhalter. Bitte geben Sie Ihre vollständige E-Mail-Adresse ein.<br>E-Mail-Adresse für Kundenanfragen (wird in E-Mail-Templates verwendet). Pflicht für den elektronischen Widerruf (Art. 11 RL 2011/83/EU).<br>EU-Link: <a href="http://data.europa.eu/eli/dir/2011/83/oj" target="_blank" rel="noopener noreferrer">http://data.europa.eu/eli/dir/2011/83/oj</a>' : 
-				'<strong>Note:</strong> "@" is just a placeholder. Please enter your complete email address.<br>Email address for customer inquiries (used in email templates). Mandatory for electronic withdrawal (Art. 11 Dir 2011/83/EU).<br>EU Link: <a href="http://data.europa.eu/eli/dir/2011/83/oj" target="_blank" rel="noopener noreferrer">http://data.europa.eu/eli/dir/2011/83/oj</a>'; ?>
+			<?php
+			echo $is_german ?
+				'<strong>Hinweis:</strong> "@" ist nur ein Platzhalter. Bitte geben Sie Ihre vollständige E-Mail-Adresse ein.<br>E-Mail-Adresse für Kundenanfragen (wird in E-Mail-Templates verwendet). Pflicht für den elektronischen Widerruf (Art. 11 RL 2011/83/EU).<br>EU-Link: <a href="http://data.europa.eu/eli/dir/2011/83/oj" target="_blank" rel="noopener noreferrer">http://data.europa.eu/eli/dir/2011/83/oj</a>' :
+				'<strong>Note:</strong> "@" is just a placeholder. Please enter your complete email address.<br>Email address for customer inquiries (used in email templates). Mandatory for electronic withdrawal (Art. 11 Dir 2011/83/EU).<br>EU Link: <a href="http://data.europa.eu/eli/dir/2011/83/oj" target="_blank" rel="noopener noreferrer">http://data.europa.eu/eli/dir/2011/83/oj</a>';
+			?>
 		</p>
 		<?php
 	}
 
 	public function render_complaint_address_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['complaint_address'] ?? '';
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = $options['complaint_address'] ?? '';
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<textarea id="complaint_address" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[complaint_address]" 
-				  rows="3" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
+					rows="3" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
 		<p class="description">
-			<?php echo $is_german ? 
-				'Adresse oder Informationen zu Beschwerdestellen (z. B. Schlichtungsstelle, Aufsichtsbehörde). Pflicht zur Information über außergerichtliche Streitbeilegung (Art. 21 RL 2013/11/EU).<br>EU-Link: <a href="http://data.europa.eu/eli/dir/2013/11/oj" target="_blank" rel="noopener noreferrer">http://data.europa.eu/eli/dir/2013/11/oj</a>' : 
-				'Address or information about complaint bodies (e.g. arbitration board, supervisory authority). Obligation to inform about out-of-court dispute resolution (Art. 21 Dir 2013/11/EU).<br>EU Link: <a href="http://data.europa.eu/eli/dir/2013/11/oj" target="_blank" rel="noopener noreferrer">http://data.europa.eu/eli/dir/2013/11/oj</a>'; ?>
+			<?php
+			echo $is_german ?
+				'Adresse oder Informationen zu Beschwerdestellen (z. B. Schlichtungsstelle, Aufsichtsbehörde). Pflicht zur Information über außergerichtliche Streitbeilegung (Art. 21 RL 2013/11/EU).<br>EU-Link: <a href="http://data.europa.eu/eli/dir/2013/11/oj" target="_blank" rel="noopener noreferrer">http://data.europa.eu/eli/dir/2013/11/oj</a>' :
+				'Address or information about complaint bodies (e.g. arbitration board, supervisory authority). Obligation to inform about out-of-court dispute resolution (Art. 21 Dir 2013/11/EU).<br>EU Link: <a href="http://data.europa.eu/eli/dir/2013/11/oj" target="_blank" rel="noopener noreferrer">http://data.europa.eu/eli/dir/2013/11/oj</a>';
+			?>
 		</p>
 		<?php
 	}
@@ -3533,22 +3832,24 @@ class SettingsPage {
 	 * Render withdrawal explanation field (EU Directive 2023/2673 Article 16d)
 	 */
 	public function render_withdrawal_explanation_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['help_withdrawal_explanation'] ?? '';
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = $options['help_withdrawal_explanation'] ?? '';
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		// If field is empty, use default text
 		if ( empty( $value ) ) {
 			$value = $is_german ? $this->get_default_withdrawal_explanation_german() : $this->get_default_withdrawal_explanation_english();
 		}
 		?>
 		<textarea id="help_withdrawal_explanation" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[help_withdrawal_explanation]" 
-				  rows="5" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
+					rows="5" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
 		<p class="description">
-			<?php echo $is_german ? 
-				'Verständliche Erläuterung des Widerrufsrechts für Verbraucher.' : 
-				esc_html__( 'Clear explanation of withdrawal rights for consumers.', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Verständliche Erläuterung des Widerrufsrechts für Verbraucher.' :
+				esc_html__( 'Clear explanation of withdrawal rights for consumers.', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
@@ -3558,19 +3859,21 @@ class SettingsPage {
 	 * Render excluded categories field
 	 */
 	public function render_excluded_categories_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$options             = get_option( self::OPTION_NAME, $this->get_default_options() );
 		$selected_categories = $options['excluded_categories'] ?? array();
-		$locale = get_locale();
-		$is_german = strpos( $locale, 'de_' ) === 0;
-		
-		$categories = get_terms( array(
-			'taxonomy'   => 'product_cat',
-			'hide_empty' => false,
-		) );
+		$locale              = get_locale();
+		$is_german           = strpos( $locale, 'de_' ) === 0;
+
+		$categories = get_terms(
+			array(
+				'taxonomy'   => 'product_cat',
+				'hide_empty' => false,
+			)
+		);
 		?>
 		<select multiple id="excluded_categories" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[excluded_categories][]" 
 				style="height: 150px; width: 400px;">
-			<?php foreach ( $categories as $category ): ?>
+			<?php foreach ( $categories as $category ) : ?>
 				<option value="<?php echo esc_attr( $category->term_id ); ?>" 
 						<?php selected( in_array( $category->term_id, $selected_categories ) ); ?>>
 					<?php echo esc_html( $category->name ); ?> (<?php echo esc_html( $category->count ); ?>)
@@ -3578,9 +3881,11 @@ class SettingsPage {
 			<?php endforeach; ?>
 		</select>
 		<p class="description">
-			<?php echo $is_german ? 
-				'Produktkategorien, die global vom Widerruf ausgeschlossen sind. Strg+Klick für Mehrfachauswahl.' : 
-				esc_html__( 'Product categories that are globally excluded from withdrawal. Ctrl+Click for multiple selection.', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Produktkategorien, die global vom Widerruf ausgeschlossen sind. Strg+Klick für Mehrfachauswahl.' :
+				esc_html__( 'Product categories that are globally excluded from withdrawal. Ctrl+Click for multiple selection.', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
@@ -3589,47 +3894,47 @@ class SettingsPage {
 	 * Render excluded product types field
 	 */
 	public function render_excluded_product_types_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$options        = get_option( self::OPTION_NAME, $this->get_default_options() );
 		$selected_types = $options['excluded_product_types'] ?? array();
-		$locale = get_locale();
-		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+		$locale         = get_locale();
+		$is_german      = strpos( $locale, 'de_' ) === 0;
+
 		// Standard WooCommerce product types
 		$product_types = array(
-			'simple'    => $is_german ? 'Einfache Produkte' : __( 'Simple Products', 'widerrufsrecht-button' ),
-			'variable'  => $is_german ? 'Variable Produkte' : __( 'Variable Products', 'widerrufsrecht-button' ),
-			'grouped'   => $is_german ? 'Gruppierte Produkte' : __( 'Grouped Products', 'widerrufsrecht-button' ),
-			'external'  => $is_german ? 'Externe/Affiliate Produkte' : __( 'External/Affiliate Products', 'widerrufsrecht-button' ),
+			'simple'       => $is_german ? 'Einfache Produkte' : __( 'Simple Products', 'widerrufsrecht-button' ),
+			'variable'     => $is_german ? 'Variable Produkte' : __( 'Variable Products', 'widerrufsrecht-button' ),
+			'grouped'      => $is_german ? 'Gruppierte Produkte' : __( 'Grouped Products', 'widerrufsrecht-button' ),
+			'external'     => $is_german ? 'Externe/Affiliate Produkte' : __( 'External/Affiliate Products', 'widerrufsrecht-button' ),
 			'subscription' => $is_german ? 'Abonnements' : __( 'Subscriptions', 'widerrufsrecht-button' ),
 		);
-		
+
 		// Premium EU-compliant withdrawal exemption types
 		$premium_types = array(
-			'widerruf_massanfertigungen' => $is_german ? 'Maßanfertigungen (Art. 16 Abs. 1 lit. c)' : 'Custom-made products',
-			'widerruf_verderbliche_waren' => $is_german ? 'Verderbliche Waren (Art. 16 Abs. 1 lit. a)' : 'Perishable goods',
-			'widerruf_hygieneartikel' => $is_german ? 'Hygieneartikel (Art. 16 Abs. 1 lit. a)' : 'Hygiene articles',
-			'widerruf_versiegelte_medien' => $is_german ? 'Audio/Video/Software versiegelt (Art. 16 Abs. 1 lit. f)' : 'Sealed media',
-			'widerruf_digitale_inhalte' => $is_german ? 'Digitale Inhalte (Art. 16 Abs. 1 lit. m)' : 'Digital content',
-			'widerruf_dienstleistungen' => $is_german ? 'Dienstleistungen vollständig erbracht (Art. 16 Abs. 1 lit. a)' : 'Services fully performed',
-			'widerruf_presseprodukte' => $is_german ? 'Presseprodukte (Art. 16 Abs. 1 lit. j)' : 'Press products',
-			'widerruf_termingebunden' => $is_german ? 'Termingebundene Leistungen (Art. 16 Abs. 1 lit. h)' : 'Date-bound services',
+			'widerruf_massanfertigungen'    => $is_german ? 'Maßanfertigungen (Art. 16 Abs. 1 lit. c)' : 'Custom-made products',
+			'widerruf_verderbliche_waren'   => $is_german ? 'Verderbliche Waren (Art. 16 Abs. 1 lit. a)' : 'Perishable goods',
+			'widerruf_hygieneartikel'       => $is_german ? 'Hygieneartikel (Art. 16 Abs. 1 lit. a)' : 'Hygiene articles',
+			'widerruf_versiegelte_medien'   => $is_german ? 'Audio/Video/Software versiegelt (Art. 16 Abs. 1 lit. f)' : 'Sealed media',
+			'widerruf_digitale_inhalte'     => $is_german ? 'Digitale Inhalte (Art. 16 Abs. 1 lit. m)' : 'Digital content',
+			'widerruf_dienstleistungen'     => $is_german ? 'Dienstleistungen vollständig erbracht (Art. 16 Abs. 1 lit. a)' : 'Services fully performed',
+			'widerruf_presseprodukte'       => $is_german ? 'Presseprodukte (Art. 16 Abs. 1 lit. j)' : 'Press products',
+			'widerruf_termingebunden'       => $is_german ? 'Termingebundene Leistungen (Art. 16 Abs. 1 lit. h)' : 'Date-bound services',
 			'widerruf_untrennbar_vermischt' => $is_german ? 'Untrennbar vermischte Waren (Art. 16 Abs. 1 lit. d)' : 'Inseparably mixed goods',
-			'widerruf_versteigerungen' => $is_german ? 'Öffentliche Versteigerungen (Art. 16 Abs. 1 lit. k)' : 'Public auctions',
-			'widerruf_notdienste' => $is_german ? 'Dringende Reparaturen/Wartungen (Art. 16 Abs. 1 lit. i)' : 'Emergency services',
+			'widerruf_versteigerungen'      => $is_german ? 'Öffentliche Versteigerungen (Art. 16 Abs. 1 lit. k)' : 'Public auctions',
+			'widerruf_notdienste'           => $is_german ? 'Dringende Reparaturen/Wartungen (Art. 16 Abs. 1 lit. i)' : 'Emergency services',
 		);
 		?>
 		<div>
 			<h4 style="margin-top: 0; margin-bottom: 12px; color: #23282d;">
 				<?php echo $is_german ? 'Standard WooCommerce Produkttypen' : 'Standard WooCommerce Product Types'; ?>
 			</h4>
-			<?php foreach ( $product_types as $type => $label ): ?>
+			<?php foreach ( $product_types as $type => $label ) : ?>
 				<div class="wr-checkbox-group">
 					<div class="wr-checkbox">
 						<input type="checkbox" 
-							   id="excluded_product_type_<?php echo esc_attr( $type ); ?>"
-							   name="<?php echo esc_attr( self::OPTION_NAME ); ?>[excluded_product_types][]" 
-							   value="<?php echo esc_attr( $type ); ?>"
-							   <?php checked( in_array( $type, $selected_types ) ); ?> />
+								id="excluded_product_type_<?php echo esc_attr( $type ); ?>"
+								name="<?php echo esc_attr( self::OPTION_NAME ); ?>[excluded_product_types][]" 
+								value="<?php echo esc_attr( $type ); ?>"
+								<?php checked( in_array( $type, $selected_types ) ); ?> />
 						<div class="wr-checkbox-mark"></div>
 					</div>
 					<label class="wr-checkbox-label" for="excluded_product_type_<?php echo esc_attr( $type ); ?>">
@@ -3643,19 +3948,21 @@ class SettingsPage {
 			</h4>
 			<div style="background: #f8f9fa; border-left: 4px solid #ffc107; padding: 12px; margin-bottom: 12px;">
 				<p style="margin: 0; font-size: 13px; color: #856404;">
-					<?php echo $is_german ? 
-						'Diese Produkttypen sind gemäß EU-Verbraucherrechte-Richtlinie automatisch vom Widerrufsrecht ausgenommen.' : 
-						'These product types are automatically exempt from withdrawal rights according to EU Consumer Rights Directive.'; ?>
+					<?php
+					echo $is_german ?
+						'Diese Produkttypen sind gemäß EU-Verbraucherrechte-Richtlinie automatisch vom Widerrufsrecht ausgenommen.' :
+						'These product types are automatically exempt from withdrawal rights according to EU Consumer Rights Directive.';
+					?>
 				</p>
 			</div>
-			<?php foreach ( $premium_types as $type => $label ): ?>
+			<?php foreach ( $premium_types as $type => $label ) : ?>
 				<div class="wr-checkbox-group">
 					<div class="wr-checkbox">
 						<input type="checkbox" 
-							   id="excluded_product_type_premium_<?php echo esc_attr( $type ); ?>"
-							   name="<?php echo esc_attr( self::OPTION_NAME ); ?>[excluded_product_types][]" 
-							   value="<?php echo esc_attr( $type ); ?>"
-							   <?php checked( in_array( $type, $selected_types ) ); ?> />
+								id="excluded_product_type_premium_<?php echo esc_attr( $type ); ?>"
+								name="<?php echo esc_attr( self::OPTION_NAME ); ?>[excluded_product_types][]" 
+								value="<?php echo esc_attr( $type ); ?>"
+								<?php checked( in_array( $type, $selected_types ) ); ?> />
 						<div class="wr-checkbox-mark"></div>
 					</div>
 					<label class="wr-checkbox-label" for="excluded_product_type_premium_<?php echo esc_attr( $type ); ?>">
@@ -3665,9 +3972,11 @@ class SettingsPage {
 			<?php endforeach; ?>
 		</div>
 		<p class="description">
-			<?php echo $is_german ? 
-				'Produkttypen, die global vom Widerruf ausgeschlossen sind. Premium-Typen entsprechen den gesetzlichen Ausnahmen nach EU-Recht.' : 
-				esc_html__( 'Product types that are globally excluded from withdrawal. Premium types comply with legal exemptions under EU law.', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Produkttypen, die global vom Widerruf ausgeschlossen sind. Premium-Typen entsprechen den gesetzlichen Ausnahmen nach EU-Recht.' :
+				esc_html__( 'Product types that are globally excluded from withdrawal. Premium types comply with legal exemptions under EU law.', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
@@ -3676,18 +3985,20 @@ class SettingsPage {
 	 * Render minimum price exception field
 	 */
 	public function render_min_price_exception_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['min_price_exception'] ?? 0;
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = $options['min_price_exception'] ?? 0;
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<input type="number" id="min_price_exception" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[min_price_exception]" 
-			   value="<?php echo esc_attr( $value ); ?>" step="0.01" min="0" class="small-text" />
+				value="<?php echo esc_attr( $value ); ?>" step="0.01" min="0" class="small-text" />
 		<span><?php echo get_woocommerce_currency_symbol(); ?></span>
 		<p class="description">
-			<?php echo $is_german ? 
-				'Produkte unter diesem Preis sind vom Widerruf ausgeschlossen. 0 = deaktiviert.' : 
-				esc_html__( 'Products below this price are excluded from withdrawal. 0 = disabled.', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Produkte unter diesem Preis sind vom Widerruf ausgeschlossen. 0 = deaktiviert.' :
+				esc_html__( 'Products below this price are excluded from withdrawal. 0 = disabled.', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
@@ -3696,22 +4007,26 @@ class SettingsPage {
 	 * Render excluded shipping classes field
 	 */
 	public function render_excluded_shipping_classes_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$options          = get_option( self::OPTION_NAME, $this->get_default_options() );
 		$selected_classes = $options['excluded_shipping_classes'] ?? array();
-		$locale = get_locale();
-		$is_german = strpos( $locale, 'de_' ) === 0;
-		
-		$shipping_classes = get_terms( array(
-			'taxonomy'   => 'product_shipping_class',
-			'hide_empty' => false,
-		) );
-		
+		$locale           = get_locale();
+		$is_german        = strpos( $locale, 'de_' ) === 0;
+
+		$shipping_classes = get_terms(
+			array(
+				'taxonomy'   => 'product_shipping_class',
+				'hide_empty' => false,
+			)
+		);
+
 		if ( empty( $shipping_classes ) || is_wp_error( $shipping_classes ) ) {
 			?>
 			<p class="description">
-				<?php echo $is_german ? 
-					'Keine Versandklassen gefunden.' : 
-					esc_html__( 'No shipping classes found.', 'widerrufsrecht-button' ); ?>
+				<?php
+				echo $is_german ?
+					'Keine Versandklassen gefunden.' :
+					esc_html__( 'No shipping classes found.', 'widerrufsrecht-button' );
+				?>
 			</p>
 			<?php
 			return;
@@ -3719,7 +4034,7 @@ class SettingsPage {
 		?>
 		<select multiple id="excluded_shipping_classes" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[excluded_shipping_classes][]" 
 				style="height: 100px; width: 400px;">
-			<?php foreach ( $shipping_classes as $class ): ?>
+			<?php foreach ( $shipping_classes as $class ) : ?>
 				<option value="<?php echo esc_attr( $class->term_id ); ?>" 
 						<?php selected( in_array( $class->term_id, $selected_classes ) ); ?>>
 					<?php echo esc_html( $class->name ); ?> (<?php echo esc_html( $class->count ); ?>)
@@ -3727,9 +4042,11 @@ class SettingsPage {
 			<?php endforeach; ?>
 		</select>
 		<p class="description">
-			<?php echo $is_german ? 
-				'Versandklassen, die global vom Widerruf ausgeschlossen sind. Strg+Klick für Mehrfachauswahl.' : 
-				esc_html__( 'Shipping classes that are globally excluded from withdrawal. Ctrl+Click for multiple selection.', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Versandklassen, die global vom Widerruf ausgeschlossen sind. Strg+Klick für Mehrfachauswahl.' :
+				esc_html__( 'Shipping classes that are globally excluded from withdrawal. Ctrl+Click for multiple selection.', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
@@ -3738,22 +4055,24 @@ class SettingsPage {
 	 * Render deadline explanation field (EU Directive 2023/2673 Article 16d)
 	 */
 	public function render_deadline_explanation_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['help_deadline_explanation'] ?? '';
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = $options['help_deadline_explanation'] ?? '';
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		// If field is empty, use default text
 		if ( empty( $value ) ) {
 			$value = $is_german ? $this->get_default_deadline_explanation_german() : $this->get_default_deadline_explanation_english();
 		}
 		?>
 		<textarea id="help_deadline_explanation" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[help_deadline_explanation]" 
-				  rows="4" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
+					rows="4" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
 		<p class="description">
-			<?php echo $is_german ? 
-				'Erläuterung der Widerrufsfristen und deren Berechnung.' : 
-				esc_html__( 'Explanation of withdrawal deadlines and their calculation.', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Erläuterung der Widerrufsfristen und deren Berechnung.' :
+				esc_html__( 'Explanation of withdrawal deadlines and their calculation.', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
@@ -3762,22 +4081,24 @@ class SettingsPage {
 	 * Render process explanation field (EU Directive 2023/2673 Article 16d)
 	 */
 	public function render_process_explanation_field(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['help_process_explanation'] ?? '';
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = $options['help_process_explanation'] ?? '';
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		// If field is empty, use default text
 		if ( empty( $value ) ) {
 			$value = $is_german ? $this->get_default_process_explanation_german() : $this->get_default_process_explanation_english();
 		}
 		?>
 		<textarea id="help_process_explanation" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[help_process_explanation]" 
-				  rows="4" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
+					rows="4" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
 		<p class="description">
-			<?php echo $is_german ? 
-				'Erläuterung des Widerrufsprozesses und der nächsten Schritte.' : 
-				esc_html__( 'Explanation of the withdrawal process and next steps.', 'widerrufsrecht-button' ); ?>
+			<?php
+			echo $is_german ?
+				'Erläuterung des Widerrufsprozesses und der nächsten Schritte.' :
+				esc_html__( 'Explanation of the withdrawal process and next steps.', 'widerrufsrecht-button' );
+			?>
 		</p>
 		<?php
 	}
@@ -3829,11 +4150,11 @@ class SettingsPage {
 	 */
 	public function render_auto_withdrawal_subject_field( string $suffix = '' ): void {
 		$field_key = 'auto_withdrawal_subject' . $suffix;
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options[$field_key] ?? '';
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = $options[ $field_key ] ?? '';
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		if ( empty( $value ) ) {
 			if ( $suffix === '_at' ) {
 				// Austrian specific default
@@ -3845,11 +4166,13 @@ class SettingsPage {
 		}
 		?>
 		<input type="text" id="<?php echo esc_attr( $field_key ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field_key ); ?>]" 
-			   value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
+				value="<?php echo esc_attr( $value ); ?>" class="wr-form-input" />
 		<p class="description">
-			<?php echo $is_german ? 
-				'Betreff der automatischen Widerrufsbelehrung. Verfügbare Variablen: {site_name}, {order_id}, {customer_name}' : 
-				'Subject line for automatic withdrawal instruction emails. Available variables: {site_name}, {order_id}, {customer_name}'; ?>
+			<?php
+			echo $is_german ?
+				'Betreff der automatischen Widerrufsbelehrung. Verfügbare Variablen: {site_name}, {order_id}, {customer_name}' :
+				'Subject line for automatic withdrawal instruction emails. Available variables: {site_name}, {order_id}, {customer_name}';
+			?>
 		</p>
 		<?php
 	}
@@ -3859,11 +4182,11 @@ class SettingsPage {
 	 */
 	public function render_auto_withdrawal_html_field( string $suffix = '' ): void {
 		$field_key = 'auto_withdrawal_html' . $suffix;
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options[$field_key] ?? '';
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = $options[ $field_key ] ?? '';
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		if ( empty( $value ) ) {
 			if ( $suffix === '_at' ) {
 				// Austrian specific default template
@@ -3875,11 +4198,13 @@ class SettingsPage {
 		}
 		?>
 		<textarea id="<?php echo esc_attr( $field_key ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field_key ); ?>]" 
-				  rows="15" class="large-text code"><?php echo esc_textarea( $value ); ?></textarea>
+					rows="15" class="large-text code"><?php echo esc_textarea( $value ); ?></textarea>
 		<p class="description">
-			<?php echo $is_german ? 
-				'HTML-Vorlage für die automatische Widerrufsbelehrung. Enthält die vollständige Widerrufsbelehrung gemäß EU-Richtlinie.' : 
-				'HTML template for automatic withdrawal instructions. Contains complete withdrawal instructions according to EU directive.'; ?>
+			<?php
+			echo $is_german ?
+				'HTML-Vorlage für die automatische Widerrufsbelehrung. Enthält die vollständige Widerrufsbelehrung gemäß EU-Richtlinie.' :
+				'HTML template for automatic withdrawal instructions. Contains complete withdrawal instructions according to EU directive.';
+			?>
 		</p>
 		<?php
 	}
@@ -3889,11 +4214,11 @@ class SettingsPage {
 	 */
 	public function render_auto_withdrawal_text_field( string $suffix = '' ): void {
 		$field_key = 'auto_withdrawal_text' . $suffix;
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options[$field_key] ?? '';
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$value     = $options[ $field_key ] ?? '';
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		if ( empty( $value ) ) {
 			if ( $suffix === '_at' ) {
 				// Austrian specific default template
@@ -3905,11 +4230,13 @@ class SettingsPage {
 		}
 		?>
 		<textarea id="<?php echo esc_attr( $field_key ); ?>" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field_key ); ?>]" 
-				  rows="15" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
+					rows="15" class="large-text"><?php echo esc_textarea( $value ); ?></textarea>
 		<p class="description">
-			<?php echo $is_german ? 
-				'Text-Vorlage für die automatische Widerrufsbelehrung (Fallback für E-Mail-Clients ohne HTML-Unterstützung).' : 
-				'Text template for automatic withdrawal instructions (fallback for email clients without HTML support).'; ?>
+			<?php
+			echo $is_german ?
+				'Text-Vorlage für die automatische Widerrufsbelehrung (Fallback für E-Mail-Clients ohne HTML-Unterstützung).' :
+				'Text template for automatic withdrawal instructions (fallback for email clients without HTML support).';
+			?>
 		</p>
 		<?php
 	}
@@ -4224,16 +4551,16 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 		<form method="post" action="options.php">
 			<?php settings_fields( 'widerrufsrecht_button_settings' ); ?>
 			
-			<?php 
-			$locale = get_locale();
+			<?php
+			$locale    = get_locale();
 			$is_german = strpos( $locale, 'de_' ) === 0;
 			?>
 			<h2><?php echo $is_german ? 'Globale Widerrufsausnahmen' : esc_html__( 'Global Withdrawal Exceptions', 'widerrufsrecht-button' ); ?></h2>
 			<p class="description">
-				<?php 
-				echo $is_german ? 
-					'Definieren Sie globale Regeln für Widerrufsausschlüsse. Diese gelten zusätzlich zu den produktspezifischen Einstellungen.' : 
-					esc_html__( 'Define global rules for withdrawal exceptions. These apply in addition to product-specific settings.', 'widerrufsrecht-button' ); 
+				<?php
+				echo $is_german ?
+					'Definieren Sie globale Regeln für Widerrufsausschlüsse. Diese gelten zusätzlich zu den produktspezifischen Einstellungen.' :
+					esc_html__( 'Define global rules for withdrawal exceptions. These apply in addition to product-specific settings.', 'widerrufsrecht-button' );
 				?>
 			</p>
 			
@@ -4264,7 +4591,7 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 
 	private function render_shortcodes_tab(): void {
 		// Detect language for multilingual content
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 		?>
 		<div class="wr-shortcodes-container">
@@ -4321,22 +4648,56 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 			<!-- Premium Exclusion Shortcodes Grid -->
 			<div class="wr-exclusion-grid">
 				<?php
-				// Get exclusion types 
+				// Get exclusion types
 				$exclusion_types = [
-					'widerruf_massanfertigungen' => ['title' => 'Maßanfertigungen', 'legal' => 'Art. 16 lit. c'],
-					'widerruf_verderbliche_waren' => ['title' => 'Verderbliche Waren', 'legal' => 'Art. 16 lit. d'],
-					'widerruf_hygieneartikel' => ['title' => 'Hygieneartikel', 'legal' => 'Art. 16 lit. e'],
-					'widerruf_versiegelte_medien' => ['title' => 'Audio/Video/Software', 'legal' => 'Art. 16 lit. i'],
-					'widerruf_digitale_inhalte' => ['title' => 'Digitale Inhalte', 'legal' => 'Art. 16 lit. m'],
-					'widerruf_dienstleistungen' => ['title' => 'Dienstleistungen', 'legal' => 'Art. 16 lit. a'],
-					'widerruf_presseprodukte' => ['title' => 'Presseprodukte', 'legal' => 'Art. 16 lit. j'],
-					'widerruf_termingebunden' => ['title' => 'Termingebunden', 'legal' => 'Art. 16 lit. l'],
-					'widerruf_vermischte_waren' => ['title' => 'Vermischte Waren', 'legal' => 'Art. 16 lit. f'],
-					'widerruf_versteigerungen' => ['title' => 'Versteigerungen', 'legal' => 'Art. 16 lit. k'],
-					'widerruf_notdienste' => ['title' => 'Notdienste', 'legal' => 'Art. 16 lit. h'],
+					'widerruf_massanfertigungen'  => [
+						'title' => 'Maßanfertigungen',
+						'legal' => 'Art. 16 lit. c',
+					],
+					'widerruf_verderbliche_waren' => [
+						'title' => 'Verderbliche Waren',
+						'legal' => 'Art. 16 lit. d',
+					],
+					'widerruf_hygieneartikel'     => [
+						'title' => 'Hygieneartikel',
+						'legal' => 'Art. 16 lit. e',
+					],
+					'widerruf_versiegelte_medien' => [
+						'title' => 'Audio/Video/Software',
+						'legal' => 'Art. 16 lit. i',
+					],
+					'widerruf_digitale_inhalte'   => [
+						'title' => 'Digitale Inhalte',
+						'legal' => 'Art. 16 lit. m',
+					],
+					'widerruf_dienstleistungen'   => [
+						'title' => 'Dienstleistungen',
+						'legal' => 'Art. 16 lit. a',
+					],
+					'widerruf_presseprodukte'     => [
+						'title' => 'Presseprodukte',
+						'legal' => 'Art. 16 lit. j',
+					],
+					'widerruf_termingebunden'     => [
+						'title' => 'Termingebunden',
+						'legal' => 'Art. 16 lit. l',
+					],
+					'widerruf_vermischte_waren'   => [
+						'title' => 'Vermischte Waren',
+						'legal' => 'Art. 16 lit. f',
+					],
+					'widerruf_versteigerungen'    => [
+						'title' => 'Versteigerungen',
+						'legal' => 'Art. 16 lit. k',
+					],
+					'widerruf_notdienste'         => [
+						'title' => 'Notdienste',
+						'legal' => 'Art. 16 lit. h',
+					],
 				];
 
-				foreach ( $exclusion_types as $shortcode => $data ) : ?>
+				foreach ( $exclusion_types as $shortcode => $data ) :
+					?>
 					<div class="wr-shortcode-card wr-exclusion-card">
 						<div class="wr-shortcode-header">
 							<h4><?php echo esc_html( $data['title'] ); ?></h4>
@@ -4619,19 +4980,19 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 	 * Render SMTP tab - Premium Feature
 	 */
 	private function render_smtp_tab(): void {
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$locale = get_locale();
+		$options   = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		// Check if user has a valid license key (premium feature)
-		$license_key = $options['license_key'] ?? '';
-		$has_valid_license = !empty( $license_key ) && strlen( $license_key ) > 10; // Basic validation
-		
+		$license_key       = $options['license_key'] ?? '';
+		$has_valid_license = ! empty( $license_key ) && strlen( $license_key ) > 10; // Basic validation
+
 		?>
 		<form method="post" action="options.php">
 			<?php settings_fields( 'widerrufsrecht_button_settings' ); ?>
 			
-			<?php if ( ! $has_valid_license ): ?>
+			<?php if ( ! $has_valid_license ) : ?>
 				<!-- Premium Feature Notice -->
 				<div class="wr-card">
 					<div class="wr-card-header" style="background: linear-gradient(135deg, #3C087E 0%, #5A0BC2 100%); color: white;">
@@ -4646,9 +5007,11 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 								<?php echo $is_german ? '🚀 Premium Feature freigeschaltet!' : '🚀 Unlock Premium Features!'; ?>
 							</h4>
 							<p style="color: #646970; font-size: 1.1rem; line-height: 1.6; margin-bottom: 2rem;">
-								<?php echo $is_german ? 
-									'Mit einer Premium-Lizenz können Sie Ihren eigenen SMTP-Server konfigurieren für:' : 
-									'With a Premium license you can configure your own SMTP server for:'; ?>
+								<?php
+								echo $is_german ?
+									'Mit einer Premium-Lizenz können Sie Ihren eigenen SMTP-Server konfigurieren für:' :
+									'With a Premium license you can configure your own SMTP server for:';
+								?>
 							</p>
 							<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
 								<div style="background: white; padding: 1.5rem; border-radius: 4px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
@@ -4674,20 +5037,22 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 						
 						<div style="margin: 2rem 0;">
 							<a href="<?php echo esc_url( admin_url( 'admin.php?page=widerrufsrecht-button&tab=license' ) ); ?>" 
-							   class="wr-btn wr-btn-primary wr-btn-lg" 
-							   style="background: linear-gradient(135deg, #3C087E 0%, #5A0BC2 100%); padding: 1rem 2rem; text-decoration: none; border-radius: 4px; color: white; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+								class="wr-btn wr-btn-primary wr-btn-lg" 
+								style="background: linear-gradient(135deg, #3C087E 0%, #5A0BC2 100%); padding: 1rem 2rem; text-decoration: none; border-radius: 4px; color: white; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
 								<?php echo $is_german ? '🔑 Jetzt Premium Lizenz aktivieren' : '🔑 Activate Premium License Now'; ?>
 							</a>
 						</div>
 						
 						<p style="color: #9CA3AF; font-size: 0.9rem;">
-							<?php echo $is_german ? 
-								'Bereits eine Lizenz? Aktivieren Sie diese im <strong>Lizenz</strong>-Tab.' : 
-								'Already have a license? Activate it in the <strong>License</strong> tab.'; ?>
+							<?php
+							echo $is_german ?
+								'Bereits eine Lizenz? Aktivieren Sie diese im <strong>Lizenz</strong>-Tab.' :
+								'Already have a license? Activate it in the <strong>License</strong> tab.';
+							?>
 						</p>
 					</div>
 				</div>
-			<?php else: ?>
+			<?php else : ?>
 				<!-- SMTP Configuration (Premium Users) -->
 				<div class="wr-card">
 					<div class="wr-card-header">
@@ -4702,7 +5067,14 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 							<label class="wr-form-label">
 								<?php echo $is_german ? 'SMTP aktivieren' : 'Enable SMTP'; ?>
 							</label>
-							<?php $this->render_checkbox_field( array( 'field' => 'smtp_enabled', 'label' => $is_german ? 'Eigenen SMTP-Server verwenden' : 'Use custom SMTP server' ) ); ?>
+							<?php
+							$this->render_checkbox_field(
+								array(
+									'field' => 'smtp_enabled',
+									'label' => $is_german ? 'Eigenen SMTP-Server verwenden' : 'Use custom SMTP server',
+								)
+							);
+							?>
 							<div class="wr-form-description">
 								<?php echo $is_german ? 'Aktivieren Sie diese Option, um Ihren eigenen SMTP-Server zu verwenden.' : 'Enable this option to use your custom SMTP server.'; ?>
 							</div>
@@ -4821,7 +5193,7 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 				</div>
 			<?php endif; ?>
 			
-			<?php if ( $has_valid_license ): ?>
+			<?php if ( $has_valid_license ) : ?>
 				<div class="wr-text-left wr-mt-3">
 					<?php submit_button( $is_german ? 'SMTP Einstellungen speichern' : __( 'Save SMTP Settings', 'widerrufsrecht-button' ), 'primary wr-btn wr-btn-primary wr-btn-lg', 'submit', false ); ?>
 					<?php settings_errors( 'widerrufsrecht_button_messages' ); ?>
@@ -4829,7 +5201,7 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 			<?php endif; ?>
 		</form>
 		
-		<?php if ( $has_valid_license ): ?>
+		<?php if ( $has_valid_license ) : ?>
 			<script>
 				// SMTP Provider Presets
 				document.querySelectorAll('.smtp-preset').forEach(button => {
@@ -4859,20 +5231,20 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 					const resultDiv = document.getElementById('smtp-test-result');
 					
 					if (!testEmail) {
-						alert('<?php echo $is_german ? "Bitte geben Sie eine Test E-Mail-Adresse ein." : "Please enter a test email address."; ?>');
+						alert('<?php echo $is_german ? 'Bitte geben Sie eine Test E-Mail-Adresse ein.' : 'Please enter a test email address.'; ?>');
 						return;
 					}
 					
 					this.disabled = true;
-					this.textContent = '<?php echo $is_german ? "Sende..." : "Sending..."; ?>';
+					this.textContent = '<?php echo $is_german ? 'Sende...' : 'Sending...'; ?>';
 					resultDiv.style.display = 'block';
-					resultDiv.innerHTML = '<p style="color: #646970;">⏳ <?php echo $is_german ? "Test läuft..." : "Testing..."; ?></p>';
+					resultDiv.innerHTML = '<p style="color: #646970;">⏳ <?php echo $is_german ? 'Test läuft...' : 'Testing...'; ?></p>';
 					
 					// Simulate SMTP test (would be AJAX call in real implementation)
 					setTimeout(() => {
 						this.disabled = false;
-						this.textContent = '<?php echo $is_german ? "📨 Test-E-Mail senden" : "📨 Send Test Email"; ?>';
-						resultDiv.innerHTML = '<p style="color: #00a32a; background: #d1fae5; padding: 1rem; border-radius: 4px;">✅ <?php echo $is_german ? "Test erfolgreich! E-Mail wurde versendet." : "Test successful! Email was sent."; ?></p>';
+						this.textContent = '<?php echo $is_german ? '📨 Test-E-Mail senden' : '📨 Send Test Email'; ?>';
+						resultDiv.innerHTML = '<p style="color: #00a32a; background: #d1fae5; padding: 1rem; border-radius: 4px;">✅ <?php echo $is_german ? 'Test erfolgreich! E-Mail wurde versendet.' : 'Test successful! Email was sent.'; ?></p>';
 					}, 2000);
 				});
 			</script>
@@ -4883,10 +5255,9 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 	/**
 	 * SMTP Field Rendering Functions
 	 */
-	
 	public function render_smtp_host_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['smtp_host'] ?? '';
+		$value   = $options['smtp_host'] ?? '';
 		?>
 		<input type="text" 
 			id="smtp_host" 
@@ -4899,7 +5270,7 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 
 	public function render_smtp_port_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['smtp_port'] ?? '587';
+		$value   = $options['smtp_port'] ?? '587';
 		?>
 		<input type="number" 
 			id="smtp_port" 
@@ -4913,7 +5284,7 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 
 	public function render_smtp_encryption_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['smtp_encryption'] ?? 'tls';
+		$value   = $options['smtp_encryption'] ?? 'tls';
 		?>
 		<select id="smtp_encryption" name="<?php echo esc_attr( self::OPTION_NAME ); ?>[smtp_encryption]" class="wr-form-select">
 			<option value=""><?php esc_html_e( 'None', 'widerrufsrecht-button' ); ?></option>
@@ -4925,7 +5296,7 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 
 	public function render_smtp_username_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['smtp_username'] ?? '';
+		$value   = $options['smtp_username'] ?? '';
 		?>
 		<input type="text" 
 			id="smtp_username" 
@@ -4938,7 +5309,7 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 
 	public function render_smtp_password_field(): void {
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options['smtp_password'] ?? '';
+		$value   = $options['smtp_password'] ?? '';
 		?>
 		<input type="password" 
 			id="smtp_password" 
@@ -4970,17 +5341,17 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 	 * @param array $args Field arguments
 	 */
 	public function render_text_field( array $args ): void {
-		$field = $args['field'] ?? '';
+		$field       = $args['field'] ?? '';
 		$placeholder = $args['placeholder'] ?? '';
 		$description = $args['description'] ?? '';
-		$class = $args['class'] ?? 'wr-form-input';
-		
+		$class       = $args['class'] ?? 'wr-form-input';
+
 		if ( empty( $field ) ) {
 			return;
 		}
 
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options[ $field ] ?? '';
+		$value   = $options[ $field ] ?? '';
 		?>
 		<input type="text" 
 			id="<?php echo esc_attr( $field ); ?>" 
@@ -5007,17 +5378,24 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 	 * Render radio field for success behavior
 	 */
 	public function render_radio_field( array $args ): void {
-		$field = $args['field'] ?? '';
+		$field        = $args['field'] ?? '';
 		$options_data = $args['options'] ?? array();
-		$label = $args['label'] ?? '';
-		
+		$label        = $args['label'] ?? '';
+
 		if ( empty( $field ) || empty( $options_data ) ) {
 			return;
 		}
 
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$options       = get_option( self::OPTION_NAME, $this->get_default_options() );
 		$current_value = $options[ $field ] ?? '';
-		
+
+		// Debug: Log radio button rendering
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG && $field === 'success_behavior' ) {
+			error_log( 'RADIO DEBUG: Rendering success_behavior radio buttons' );
+			error_log( 'RADIO DEBUG: Current value = ' . var_export( $current_value, true ) );
+			error_log( 'RADIO DEBUG: All options = ' . var_export( $options, true ) );
+		}
+
 		foreach ( $options_data as $value => $label_text ) {
 			?>
 			<label style="display: block; margin-bottom: 10px;">
@@ -5035,17 +5413,17 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 	 * Render textarea field
 	 */
 	public function render_textarea_field( array $args ): void {
-		$field = $args['field'] ?? '';
+		$field       = $args['field'] ?? '';
 		$placeholder = $args['placeholder'] ?? '';
-		$rows = $args['rows'] ?? 4;
-		$class = $args['class'] ?? 'large-text';
-		
+		$rows        = $args['rows'] ?? 4;
+		$class       = $args['class'] ?? 'large-text';
+
 		if ( empty( $field ) ) {
 			return;
 		}
 
 		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
-		$value = $options[ $field ] ?? '';
+		$value   = $options[ $field ] ?? '';
 		?>
 		<textarea id="<?php echo esc_attr( $field ); ?>" 
 			name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field ); ?>]" 
@@ -5060,14 +5438,14 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 	 */
 	public function render_page_dropdown( array $args ): void {
 		$field = $args['field'] ?? '';
-		
+
 		if ( empty( $field ) ) {
 			return;
 		}
 
-		$options = get_option( self::OPTION_NAME, $this->get_default_options() );
+		$options          = get_option( self::OPTION_NAME, $this->get_default_options() );
 		$selected_page_id = $options[ $field ] ?? 0;
-		$pages = get_pages( array( 'post_status' => 'publish' ) );
+		$pages            = get_pages( array( 'post_status' => 'publish' ) );
 		?>
 		<select name="<?php echo esc_attr( self::OPTION_NAME ); ?>[<?php echo esc_attr( $field ); ?>]" class="wr-form-select">
 			<option value="0"><?php esc_html_e( '— Seite auswählen —', 'widerrufsrecht-button' ); ?></option>
@@ -5087,8 +5465,8 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 		if ( empty( $logs ) ) {
 			return;
 		}
-		
-		$locale = get_locale();
+
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 
 		$analytics = $this->calculate_withdrawal_analytics( $logs );
@@ -5219,14 +5597,17 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 				</h4>
 				<?php if ( ! empty( $analytics['monthly_amounts'] ) ) : ?>
 					<div style="display: flex; align-items: end; justify-content: space-between; height: 200px; margin-top: 20px; padding: 0 10px;">
-						<?php 
+						<?php
 						$max_amount = max( array_values( $analytics['monthly_amounts'] ) );
 						foreach ( $analytics['monthly_amounts'] as $month => $amount ) :
 							$height = $max_amount > 0 ? ( $amount / $max_amount ) * 160 : 0;
-						?>
+							?>
 							<div style="display: flex; flex-direction: column; align-items: center; flex: 1; margin: 0 5px;">
 								<div style="background: #9b59b6; width: 40px; height: <?php echo esc_attr( $height ); ?>px; border-radius: 4px 4px 0 0; transition: height 0.3s ease; display: flex; align-items: end; justify-content: center; color: white; font-size: 10px; font-weight: bold; padding-bottom: 5px;">
-									<?php if ( $amount > 0 ) echo esc_html( number_format( $amount / 1000, 1 ) . 'k' ); ?>
+									<?php
+									if ( $amount > 0 ) {
+										echo esc_html( number_format( $amount / 1000, 1 ) . 'k' );}
+									?>
 								</div>
 								<div style="margin-top: 10px; font-size: 11px; color: #666; text-align: center; writing-mode: vertical-lr; text-orientation: mixed;">
 									<?php echo esc_html( date( 'M Y', strtotime( $month . '-01' ) ) ); ?>
@@ -5252,24 +5633,24 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 	 * Calculate withdrawal analytics data
 	 */
 	private function calculate_withdrawal_analytics( array $logs ): array {
-		$total_withdrawals = count( $logs );
-		$categories = array();
-		$reasons = array();
-		$monthly_amounts = array();
-		$days_after_purchase = array();
-		$email_success_count = 0;
-		$current_month = date( 'Y-m' );
+		$total_withdrawals    = count( $logs );
+		$categories           = array();
+		$reasons              = array();
+		$monthly_amounts      = array();
+		$days_after_purchase  = array();
+		$email_success_count  = 0;
+		$current_month        = date( 'Y-m' );
 		$current_month_amount = 0;
 
 		// Initialize last 6 months
 		for ( $i = 5; $i >= 0; $i-- ) {
-			$month = date( 'Y-m', strtotime( "-{$i} months" ) );
+			$month                     = date( 'Y-m', strtotime( "-{$i} months" ) );
 			$monthly_amounts[ $month ] = 0;
 		}
 
 		foreach ( $logs as $log ) {
 			// Count categories (channels)
-			$channel = $log['channel'] ?? 'unknown';
+			$channel                = $log['channel'] ?? 'unknown';
 			$categories[ $channel ] = ( $categories[ $channel ] ?? 0 ) + 1;
 
 			// Count reasons
@@ -5281,18 +5662,18 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 			// Calculate days after purchase
 			if ( ! empty( $log['order_id'] ) && ! empty( $log['ts'] ) ) {
 				$order_id = intval( $log['order_id'] );
-				$order = wc_get_order( $order_id );
+				$order    = wc_get_order( $order_id );
 				if ( $order ) {
-					$order_date = $order->get_date_created();
+					$order_date      = $order->get_date_created();
 					$withdrawal_date = new DateTime( $log['ts'] );
 					if ( $order_date ) {
-						$diff = $order_date->diff( $withdrawal_date );
+						$diff                  = $order_date->diff( $withdrawal_date );
 						$days_after_purchase[] = $diff->days;
 
 						// Get order amount for monthly tracking
-						$order_amount = floatval( $order->get_total() );
+						$order_amount     = floatval( $order->get_total() );
 						$withdrawal_month = $withdrawal_date->format( 'Y-m' );
-						
+
 						if ( isset( $monthly_amounts[ $withdrawal_month ] ) ) {
 							$monthly_amounts[ $withdrawal_month ] += $order_amount;
 						}
@@ -5307,7 +5688,7 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 
 			// Count email success
 			if ( ! empty( $log['sent_ok'] ) ) {
-				$email_success_count++;
+				++$email_success_count;
 			}
 		}
 
@@ -5317,16 +5698,16 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 
 		// Calculate averages
 		$avg_days_after_purchase = ! empty( $days_after_purchase ) ? array_sum( $days_after_purchase ) / count( $days_after_purchase ) : 0;
-		$email_success_rate = $total_withdrawals > 0 ? ( $email_success_count / $total_withdrawals ) * 100 : 0;
+		$email_success_rate      = $total_withdrawals > 0 ? ( $email_success_count / $total_withdrawals ) * 100 : 0;
 
 		return array(
-			'total_withdrawals' => $total_withdrawals,
-			'categories' => $categories,
-			'reasons' => $reasons,
-			'monthly_amounts' => $monthly_amounts,
-			'avg_days_after_purchase' => $avg_days_after_purchase,
-			'email_success_rate' => $email_success_rate,
-			'current_month_amount' => $current_month_amount,
+			'total_withdrawals'              => $total_withdrawals,
+			'categories'                     => $categories,
+			'reasons'                        => $reasons,
+			'monthly_amounts'                => $monthly_amounts,
+			'avg_days_after_purchase'        => $avg_days_after_purchase,
+			'email_success_rate'             => $email_success_rate,
+			'current_month_amount'           => $current_month_amount,
 			'current_month_amount_formatted' => function_exists( 'wc_price' ) ? strip_tags( wc_price( $current_month_amount ) ) : '€' . number_format( $current_month_amount, 2 ),
 		);
 	}
@@ -5349,12 +5730,13 @@ Verfügbare Variablen: {customer_name}, {order_number}, {withdrawal_deadline}, {
 		$result = update_option( 'widerrufsrecht_button_log', array() );
 
 		if ( $result ) {
-			wp_send_json_success( array( 
-				'message' => __( 'Logs have been successfully reset.', 'widerrufsrecht-button' ) 
-			) );
+			wp_send_json_success(
+				array(
+					'message' => __( 'Logs have been successfully reset.', 'widerrufsrecht-button' ),
+				)
+			);
 		} else {
 			wp_send_json_error( 'Failed to reset logs' );
 		}
 	}
-
 }

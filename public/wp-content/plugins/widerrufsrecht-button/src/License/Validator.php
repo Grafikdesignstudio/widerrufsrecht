@@ -37,7 +37,7 @@ class Validator {
 	public function get_status( string $key, string $domain = '' ): array {
 		if ( ! $this->is_key_format_valid( $key ) ) {
 			return array(
-				'status' => 'invalid',
+				'status'  => 'invalid',
 				'message' => __( 'Invalid license key format.', 'widerrufsrecht-button' ),
 			);
 		}
@@ -52,31 +52,31 @@ class Validator {
 
 		// Check cache first
 		$cache_key = 'wr_license_' . md5( $key . $domain );
-		$cached = get_transient( $cache_key );
+		$cached    = get_transient( $cache_key );
 		if ( false !== $cached ) {
 			return $cached;
 		}
 
 		// Get settings
-		$options = get_option( 'widerrufsrecht_button_options', array() );
-		$api_base_url = $options['api_base_url'] ?? 'https://api.widerrufsrecht.eu';
-		$client_api_key = $options['client_api_key'] ?? '';
+		$options             = get_option( 'widerrufsrecht_button_options', array() );
+		$api_base_url        = $options['api_base_url'] ?? 'https://api.widerrufsrecht.eu';
+		$client_api_key      = $options['client_api_key'] ?? '';
 		$exclude_dev_domains = $options['exclude_dev_domains'] ?? true;
 
 		// Determine if this is a dev domain and should be excluded from counting
 		$count_dev = ! ( $exclude_dev_domains && DomainUtil::is_dev_domain( $domain ) );
 
-		$response = wp_remote_post( 
+		$response = wp_remote_post(
 			rtrim( $api_base_url, '/' ) . '/v1/validate',
 			array(
 				'headers' => array(
-					'Content-Type' => 'application/json',
+					'Content-Type'  => 'application/json',
 					'Authorization' => 'Bearer ' . $client_api_key,
 				),
-				'body' => wp_json_encode(
+				'body'    => wp_json_encode(
 					array(
-						'key' => $key,
-						'domain' => $domain,
+						'key'       => $key,
+						'domain'    => $domain,
 						'count_dev' => $count_dev,
 					)
 				),
@@ -86,7 +86,7 @@ class Validator {
 
 		if ( is_wp_error( $response ) ) {
 			$result = array(
-				'status' => 'unknown',
+				'status'  => 'unknown',
 				'message' => sprintf(
 					__( 'Connection error: %s', 'widerrufsrecht-button' ),
 					$response->get_error_message()
@@ -97,12 +97,12 @@ class Validator {
 		}
 
 		$status_code = wp_remote_retrieve_response_code( $response );
-		$body = wp_remote_retrieve_body( $response );
-		$data = json_decode( $body, true );
+		$body        = wp_remote_retrieve_body( $response );
+		$data        = json_decode( $body, true );
 
 		if ( $status_code !== 200 || ! is_array( $data ) ) {
 			$result = array(
-				'status' => 'invalid',
+				'status'  => 'invalid',
 				'message' => $data['message'] ?? __( 'Invalid response from license server.', 'widerrufsrecht-button' ),
 			);
 			set_transient( $cache_key, $result, HOUR_IN_SECONDS );
@@ -139,7 +139,7 @@ class Validator {
 		$domain = DomainUtil::normalize_host( $domain );
 
 		// Check if we should ignore dev domains
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$options             = get_option( 'widerrufsrecht_button_options', array() );
 		$exclude_dev_domains = $options['exclude_dev_domains'] ?? true;
 
 		if ( $exclude_dev_domains && DomainUtil::is_dev_domain( $domain ) ) {
@@ -149,19 +149,19 @@ class Validator {
 			);
 		}
 
-		$api_base_url = $options['api_base_url'] ?? 'https://api.widerrufsrecht.eu';
+		$api_base_url   = $options['api_base_url'] ?? 'https://api.widerrufsrecht.eu';
 		$client_api_key = $options['client_api_key'] ?? '';
 
-		$response = wp_remote_post( 
+		$response = wp_remote_post(
 			rtrim( $api_base_url, '/' ) . '/v1/activate',
 			array(
 				'headers' => array(
-					'Content-Type' => 'application/json',
+					'Content-Type'  => 'application/json',
 					'Authorization' => 'Bearer ' . $client_api_key,
 				),
-				'body' => wp_json_encode(
+				'body'    => wp_json_encode(
 					array(
-						'key' => $key,
+						'key'    => $key,
 						'domain' => $domain,
 					)
 				),
@@ -180,8 +180,8 @@ class Validator {
 		}
 
 		$status_code = wp_remote_retrieve_response_code( $response );
-		$body = wp_remote_retrieve_body( $response );
-		$data = json_decode( $body, true );
+		$body        = wp_remote_retrieve_body( $response );
+		$data        = json_decode( $body, true );
 
 		if ( $status_code !== 200 ) {
 			return array(
@@ -228,7 +228,7 @@ class Validator {
 	 * @return bool
 	 */
 	public function is_pro(): bool {
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$options     = get_option( 'widerrufsrecht_button_options', array() );
 		$license_key = $options['client_api_key'] ?? '';
 
 		if ( empty( $license_key ) ) {

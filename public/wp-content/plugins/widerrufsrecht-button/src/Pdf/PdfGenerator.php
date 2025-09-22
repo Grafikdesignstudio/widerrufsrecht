@@ -27,7 +27,7 @@ class PdfGenerator {
 
 		// Create PDF instance
 		$pdf = new \TCPDF( 'P', 'mm', 'A4', true, 'UTF-8', false );
-		
+
 		// Set document information
 		$pdf->SetCreator( 'Widerrufsrecht Button Plugin' );
 		$pdf->SetAuthor( get_bloginfo( 'name' ) );
@@ -50,7 +50,7 @@ class PdfGenerator {
 
 		// Generate content
 		$html_content = $this->generate_pdf_content( $data );
-		
+
 		// Write HTML to PDF
 		$pdf->writeHTML( $html_content, true, false, true, false, '' );
 
@@ -74,9 +74,9 @@ class PdfGenerator {
 	 * @return string HTML content for PDF.
 	 */
 	private function generate_pdf_content( array $data ): string {
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$options        = get_option( 'widerrufsrecht_button_options', array() );
 		$return_address = WithdrawalValidator::get_return_address_data();
-		
+
 		ob_start();
 		?>
 		<style>
@@ -104,10 +104,10 @@ class PdfGenerator {
 			<h2>An (Unternehmen):</h2>
 			<div style="background: #f9f9f9; padding: 15px; border: 1px solid #ddd;">
 				<?php echo nl2br( esc_html( $return_address['return_address_formatted'] ) ); ?>
-				<?php if ( ! empty( $options['contact_email'] ) ): ?>
+				<?php if ( ! empty( $options['contact_email'] ) ) : ?>
 					<br><strong>E-Mail:</strong> <?php echo esc_html( $options['contact_email'] ); ?>
 				<?php endif; ?>
-				<?php if ( ! empty( $options['contact_phone'] ) ): ?>
+				<?php if ( ! empty( $options['contact_phone'] ) ) : ?>
 					<br><strong>Telefon:</strong> <?php echo esc_html( $options['contact_phone'] ); ?>
 				<?php endif; ?>
 			</div>
@@ -133,14 +133,14 @@ class PdfGenerator {
 			</div>
 		</div>
 
-		<?php if ( isset( $data['order_id'] ) && $data['order_id'] ): ?>
+		<?php if ( isset( $data['order_id'] ) && $data['order_id'] ) : ?>
 		<div class="section">
 			<h2>Bestellinformationen:</h2>
 			<div class="field">
 				<label>Bestellnummer:</label>
 				<span class="field-line"><?php echo esc_html( $data['order_id'] ); ?></span>
 			</div>
-			<?php if ( isset( $data['order_date'] ) ): ?>
+			<?php if ( isset( $data['order_date'] ) ) : ?>
 			<div class="field">
 				<label>Bestelldatum:</label>
 				<span class="field-line"><?php echo esc_html( $data['order_date'] ); ?></span>
@@ -152,13 +152,13 @@ class PdfGenerator {
 		<div class="legal-text">
 			<p><strong>Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*)/ die Erbringung der folgenden Dienstleistung (*):</strong></p>
 			
-			<?php if ( isset( $data['order_items'] ) && is_array( $data['order_items'] ) ): ?>
+			<?php if ( isset( $data['order_items'] ) && is_array( $data['order_items'] ) ) : ?>
 				<div style="margin: 15px 0;">
-					<?php foreach ( $data['order_items'] as $item ): ?>
+					<?php foreach ( $data['order_items'] as $item ) : ?>
 						<div>• <?php echo esc_html( $item ); ?></div>
 					<?php endforeach; ?>
 				</div>
-			<?php else: ?>
+			<?php else : ?>
 				<div style="border-bottom: 1px solid #666; height: 40px; margin: 15px 0;"></div>
 			<?php endif; ?>
 
@@ -169,14 +169,14 @@ class PdfGenerator {
 			</p>
 		</div>
 
-		<?php if ( isset( $data['withdrawal_reason'] ) && $data['withdrawal_reason'] ): ?>
+		<?php if ( isset( $data['withdrawal_reason'] ) && $data['withdrawal_reason'] ) : ?>
 		<div class="section">
 			<h2>Grund des Widerrufs (optional):</h2>
 			<div style="border: 1px solid #ccc; padding: 10px; min-height: 50px;">
 				<?php echo nl2br( esc_html( $data['withdrawal_reason'] ) ); ?>
 			</div>
 		</div>
-		<?php else: ?>
+		<?php else : ?>
 		<div class="section">
 			<h2>Grund des Widerrufs (optional):</h2>
 			<div style="border: 1px solid #ccc; min-height: 60px;"></div>
@@ -210,23 +210,23 @@ class PdfGenerator {
 	/**
 	 * Generate and serve PDF download
 	 *
-	 * @param array $data Form data.
+	 * @param array  $data Form data.
 	 * @param string $filename Optional filename.
 	 */
 	public function serve_pdf_download( array $data, string $filename = 'widerrufsformular.pdf' ): void {
 		try {
 			$pdf_content = $this->generate_withdrawal_form( $data );
-			
+
 			// Set headers for PDF download
 			header( 'Content-Type: application/pdf' );
 			header( 'Content-Disposition: attachment; filename="' . sanitize_file_name( $filename ) . '"' );
 			header( 'Content-Length: ' . strlen( $pdf_content ) );
 			header( 'Cache-Control: private, max-age=0, must-revalidate' );
 			header( 'Pragma: public' );
-			
+
 			echo $pdf_content;
 			exit;
-			
+
 		} catch ( \Exception $e ) {
 			// Fallback: Generate simple HTML version for printing
 			$this->serve_html_fallback( $data );
@@ -240,7 +240,7 @@ class PdfGenerator {
 	 */
 	private function serve_html_fallback( array $data ): void {
 		$html_content = $this->generate_pdf_content( $data );
-		
+
 		header( 'Content-Type: text/html; charset=UTF-8' );
 		?>
 		<!DOCTYPE html>

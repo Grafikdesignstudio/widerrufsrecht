@@ -64,12 +64,12 @@ class OrderHooks {
 	}
 
 	private function create_license_for_item( \WC_Order $order, int $item_id, \WC_Order_Item_Product $item, \WC_Product $product ): void {
-		$plan = ProductMeta::get_license_plan( $product->get_id() );
+		$plan            = ProductMeta::get_license_plan( $product->get_id() );
 		$duration_months = ProductMeta::get_license_duration( $product->get_id() );
-		$auto_renew = ProductMeta::is_auto_renew( $product->get_id() );
+		$auto_renew      = ProductMeta::is_auto_renew( $product->get_id() );
 
 		if ( empty( $plan ) ) {
-			$order->add_order_note( 
+			$order->add_order_note(
 				sprintf(
 					__( 'Failed to create license for "%s": No plan configured.', 'widerrufsrecht-button' ),
 					$product->get_name()
@@ -79,25 +79,25 @@ class OrderHooks {
 		}
 
 		// Prepare API request
-		$options = get_option( 'widerrufsrecht_button_options', array() );
-		$api_base_url = $options['sales_api_base_url'] ?? 'https://api.widerrufsrecht.eu';
+		$options       = get_option( 'widerrufsrecht_button_options', array() );
+		$api_base_url  = $options['sales_api_base_url'] ?? 'https://api.widerrufsrecht.eu';
 		$sales_api_key = $options['sales_api_key'] ?? '';
 
 		if ( empty( $sales_api_key ) ) {
-			$order->add_order_note( 
+			$order->add_order_note(
 				__( 'Failed to create license: No sales API key configured.', 'widerrufsrecht-button' )
 			);
 			return;
 		}
 
 		$license_data = array(
-			'plan' => $plan,
-			'customer_email' => $order->get_billing_email(),
-			'duration_months' => $duration_months,
-			'order_id' => $order->get_id(),
-			'item_id' => $item_id,
-			'sku' => $product->get_sku(),
-			'auto_renew' => $auto_renew,
+			'plan'                => $plan,
+			'customer_email'      => $order->get_billing_email(),
+			'duration_months'     => $duration_months,
+			'order_id'            => $order->get_id(),
+			'item_id'             => $item_id,
+			'sku'                 => $product->get_sku(),
+			'auto_renew'          => $auto_renew,
 			'domain_count_policy' => 'exclude_dev',
 		);
 
@@ -105,10 +105,10 @@ class OrderHooks {
 			rtrim( $api_base_url, '/' ) . '/v1/licenses',
 			array(
 				'headers' => array(
-					'Content-Type' => 'application/json',
+					'Content-Type'  => 'application/json',
 					'Authorization' => 'Bearer ' . $sales_api_key,
 				),
-				'body' => wp_json_encode( $license_data ),
+				'body'    => wp_json_encode( $license_data ),
 				'timeout' => 30,
 			)
 		);
@@ -116,7 +116,7 @@ class OrderHooks {
 		if ( is_wp_error( $response ) ) {
 			$order->add_order_note(
 				sprintf(
-					__( 'Failed to create license for "%s": %s', 'widerrufsrecht-button' ),
+					__( 'Failed to create license for "%1$s": %2$s', 'widerrufsrecht-button' ),
 					$product->get_name(),
 					$response->get_error_message()
 				)
@@ -125,13 +125,13 @@ class OrderHooks {
 		}
 
 		$status_code = wp_remote_retrieve_response_code( $response );
-		$body = wp_remote_retrieve_body( $response );
-		$data = json_decode( $body, true );
+		$body        = wp_remote_retrieve_body( $response );
+		$data        = json_decode( $body, true );
 
 		if ( $status_code !== 201 || ! is_array( $data ) ) {
 			$order->add_order_note(
 				sprintf(
-					__( 'Failed to create license for "%s": API error (Status: %d)', 'widerrufsrecht-button' ),
+					__( 'Failed to create license for "%1$s": API error (Status: %2$d)', 'widerrufsrecht-button' ),
 					$product->get_name(),
 					$status_code
 				)
@@ -141,8 +141,8 @@ class OrderHooks {
 
 		// Save license data to order item
 		$license_key = $data['license_key'] ?? '';
-		$expiry = $data['expiry'] ?? '';
-		$portal_url = $data['portal_url'] ?? '';
+		$expiry      = $data['expiry'] ?? '';
+		$portal_url  = $data['portal_url'] ?? '';
 
 		if ( empty( $license_key ) ) {
 			$order->add_order_note(
@@ -164,7 +164,7 @@ class OrderHooks {
 		$masked_key = $this->mask_license_key( $license_key );
 		$order->add_order_note(
 			sprintf(
-				__( 'License created for "%s": %s (expires: %s)', 'widerrufsrecht-button' ),
+				__( 'License created for "%1$s": %2$s (expires: %3$s)', 'widerrufsrecht-button' ),
 				$product->get_name(),
 				$masked_key,
 				$expiry
@@ -212,7 +212,7 @@ class OrderHooks {
 				continue;
 			}
 
-			$license_key = wc_get_order_item_meta( $item_id, '_wr_license_key', true );
+			$license_key    = wc_get_order_item_meta( $item_id, '_wr_license_key', true );
 			$license_status = wc_get_order_item_meta( $item_id, '_wr_license_status', true );
 
 			if ( empty( $license_key ) || $license_status === 'revoked' ) {
@@ -224,12 +224,12 @@ class OrderHooks {
 	}
 
 	private function revoke_license_for_item( \WC_Order $order, int $item_id, \WC_Order_Item_Product $item, \WC_Product $product, string $license_key ): void {
-		$options = get_option( 'widerrufsrecht_button_options', array() );
-		$api_base_url = $options['sales_api_base_url'] ?? 'https://api.widerrufsrecht.eu';
+		$options       = get_option( 'widerrufsrecht_button_options', array() );
+		$api_base_url  = $options['sales_api_base_url'] ?? 'https://api.widerrufsrecht.eu';
 		$sales_api_key = $options['sales_api_key'] ?? '';
 
 		if ( empty( $sales_api_key ) ) {
-			$order->add_order_note( 
+			$order->add_order_note(
 				__( 'Failed to revoke license: No sales API key configured.', 'widerrufsrecht-button' )
 			);
 			return;
@@ -237,17 +237,17 @@ class OrderHooks {
 
 		$revoke_data = array(
 			'license_key' => $license_key,
-			'reason' => $order->get_status() === 'refunded' ? 'refund' : 'cancellation',
+			'reason'      => $order->get_status() === 'refunded' ? 'refund' : 'cancellation',
 		);
 
 		$response = wp_remote_post(
 			rtrim( $api_base_url, '/' ) . '/v1/licenses/revoke',
 			array(
 				'headers' => array(
-					'Content-Type' => 'application/json',
+					'Content-Type'  => 'application/json',
 					'Authorization' => 'Bearer ' . $sales_api_key,
 				),
-				'body' => wp_json_encode( $revoke_data ),
+				'body'    => wp_json_encode( $revoke_data ),
 				'timeout' => 30,
 			)
 		);
@@ -255,7 +255,7 @@ class OrderHooks {
 		if ( is_wp_error( $response ) ) {
 			$order->add_order_note(
 				sprintf(
-					__( 'Failed to revoke license for "%s": %s', 'widerrufsrecht-button' ),
+					__( 'Failed to revoke license for "%1$s": %2$s', 'widerrufsrecht-button' ),
 					$product->get_name(),
 					$response->get_error_message()
 				)
@@ -268,7 +268,7 @@ class OrderHooks {
 		if ( $status_code !== 200 ) {
 			$order->add_order_note(
 				sprintf(
-					__( 'Failed to revoke license for "%s": API error (Status: %d)', 'widerrufsrecht-button' ),
+					__( 'Failed to revoke license for "%1$s": API error (Status: %2$d)', 'widerrufsrecht-button' ),
 					$product->get_name(),
 					$status_code
 				)
@@ -282,7 +282,7 @@ class OrderHooks {
 		$masked_key = $this->mask_license_key( $license_key );
 		$order->add_order_note(
 			sprintf(
-				__( 'License revoked for "%s": %s', 'widerrufsrecht-button' ),
+				__( 'License revoked for "%1$s": %2$s', 'widerrufsrecht-button' ),
 				$product->get_name(),
 				$masked_key
 			)
@@ -321,10 +321,10 @@ class OrderHooks {
 				continue;
 			}
 
-			$license_key = wc_get_order_item_meta( $item_id, '_wr_license_key', true );
+			$license_key    = wc_get_order_item_meta( $item_id, '_wr_license_key', true );
 			$license_status = wc_get_order_item_meta( $item_id, '_wr_license_status', true );
 			$license_expiry = wc_get_order_item_meta( $item_id, '_wr_license_expiry', true );
-			$portal_url = wc_get_order_item_meta( $item_id, '_wr_license_portal_url', true );
+			$portal_url     = wc_get_order_item_meta( $item_id, '_wr_license_portal_url', true );
 
 			if ( empty( $license_key ) ) {
 				$license_info[] = sprintf(
@@ -335,9 +335,9 @@ class OrderHooks {
 				continue;
 			}
 
-			$masked_key = $this->mask_license_key( $license_key );
+			$masked_key   = $this->mask_license_key( $license_key );
 			$status_color = $license_status === 'active' ? '#46b450' : '#dc3232';
-			$status_text = $license_status === 'active' ? __( 'Active', 'widerrufsrecht-button' ) : __( 'Revoked', 'widerrufsrecht-button' );
+			$status_text  = $license_status === 'active' ? __( 'Active', 'widerrufsrecht-button' ) : __( 'Revoked', 'widerrufsrecht-button' );
 
 			$info_parts = array(
 				'<strong>' . esc_html( $masked_key ) . '</strong>',

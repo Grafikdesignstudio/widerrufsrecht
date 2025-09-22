@@ -35,43 +35,43 @@ class LicenseProductsCommand {
 
 		$products = array(
 			array(
-				'name' => 'Widerrufsrecht Starter',
-				'sku' => 'WR-STARTER',
-				'price' => '49.90',
-				'plan' => 'single',
-				'duration' => 12,
-				'auto_renew' => true,
-				'status' => 'publish',
+				'name'        => 'Widerrufsrecht Starter',
+				'sku'         => 'WR-STARTER',
+				'price'       => '49.90',
+				'plan'        => 'single',
+				'duration'    => 12,
+				'auto_renew'  => true,
+				'status'      => 'publish',
 				'description' => __( 'Perfect for single websites. Includes all essential withdrawal management features for one domain.', 'widerrufsrecht-button' ),
 			),
 			array(
-				'name' => 'Widerrufsrecht Business',
-				'sku' => 'WR-BUSINESS-5',
-				'price' => '89.00',
-				'plan' => 'five',
-				'duration' => 12,
-				'auto_renew' => true,
-				'status' => 'publish',
+				'name'        => 'Widerrufsrecht Business',
+				'sku'         => 'WR-BUSINESS-5',
+				'price'       => '89.00',
+				'plan'        => 'five',
+				'duration'    => 12,
+				'auto_renew'  => true,
+				'status'      => 'publish',
 				'description' => __( 'Ideal for agencies and businesses. Use the plugin on up to 5 domains with full features and priority support.', 'widerrufsrecht-button' ),
 			),
 			array(
-				'name' => 'Widerrufsrecht Unlimited',
-				'sku' => 'WR-UNLIMITED',
-				'price' => '299.00',
-				'plan' => 'unlimited',
-				'duration' => 12,
-				'auto_renew' => true,
-				'status' => 'publish',
+				'name'        => 'Widerrufsrecht Unlimited',
+				'sku'         => 'WR-UNLIMITED',
+				'price'       => '299.00',
+				'plan'        => 'unlimited',
+				'duration'    => 12,
+				'auto_renew'  => true,
+				'status'      => 'publish',
 				'description' => __( 'For large agencies and enterprises. Unlimited domains, all features, and dedicated support.', 'widerrufsrecht-button' ),
 			),
 			array(
-				'name' => 'Widerrufsrecht Developer Unlimited',
-				'sku' => 'WR-DEV',
-				'price' => '0.00',
-				'plan' => 'developer',
-				'duration' => 12,
-				'auto_renew' => true,
-				'status' => 'private',
+				'name'        => 'Widerrufsrecht Developer Unlimited',
+				'sku'         => 'WR-DEV',
+				'price'       => '0.00',
+				'plan'        => 'developer',
+				'duration'    => 12,
+				'auto_renew'  => true,
+				'status'      => 'private',
 				'description' => __( 'Internal developer license with unlimited domains for in-house development and testing.', 'widerrufsrecht-button' ),
 			),
 		);
@@ -82,15 +82,15 @@ class LicenseProductsCommand {
 			$product_id = $this->create_or_update_product( $product_data );
 			if ( $product_id ) {
 				$created_products[] = array(
-					'id' => $product_id,
+					'id'   => $product_id,
 					'name' => $product_data['name'],
-					'sku' => $product_data['sku'],
+					'sku'  => $product_data['sku'],
 					'plan' => $product_data['plan'],
 				);
 
 				\WP_CLI::success(
 					sprintf(
-						__( 'Created/updated: %s (ID: %d, SKU: %s)', 'widerrufsrecht-button' ),
+						__( 'Created/updated: %1$s (ID: %2$d, SKU: %3$s)', 'widerrufsrecht-button' ),
 						$product_data['name'],
 						$product_id,
 						$product_data['sku']
@@ -129,7 +129,7 @@ class LicenseProductsCommand {
 	private function create_or_update_product( array $product_data ): ?int {
 		// Check if product already exists by SKU
 		$existing_product_id = wc_get_product_id_by_sku( $product_data['sku'] );
-		
+
 		if ( $existing_product_id ) {
 			// Update existing product
 			$product = new \WC_Product_Simple( $existing_product_id );
@@ -190,7 +190,7 @@ class LicenseProductsCommand {
 				$category_name,
 				'product_cat',
 				array(
-					'slug' => $category_slug,
+					'slug'        => $category_slug,
 					'description' => __( 'Products that provide plugin licenses', 'widerrufsrecht-button' ),
 				)
 			);

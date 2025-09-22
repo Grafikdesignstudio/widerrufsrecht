@@ -22,20 +22,20 @@ class Styles {
 		if ( headers_sent() ) {
 			return;
 		}
-		
+
 		$options = get_option( 'widerrufsrecht_button_options', array() );
-		
+
 		// Force reload options if empty
 		if ( empty( $options['button_bg_color'] ) || empty( $options['button_hover_color'] ) ) {
 			// Get fresh from database
 			$options = get_option( 'widerrufsrecht_button_options', array() );
 		}
-		
-		$width = absint( $options['button_width_px'] ?? 220 );
-		$height = absint( $options['button_height_px'] ?? 48 );
-		$bg_color = sanitize_hex_color( $options['button_bg_color'] ?? '#6F42BF' );
+
+		$width       = absint( $options['button_width_px'] ?? 220 );
+		$height      = absint( $options['button_height_px'] ?? 48 );
+		$bg_color    = sanitize_hex_color( $options['button_bg_color'] ?? '#6F42BF' );
 		$hover_color = sanitize_hex_color( $options['button_hover_color'] ?? '#8E43AD' );
-		
+
 		// Ensure we have valid colors
 		if ( empty( $bg_color ) ) {
 			$bg_color = '#6F42BF';
@@ -43,7 +43,7 @@ class Styles {
 		if ( empty( $hover_color ) ) {
 			$hover_color = '#8E43AD';
 		}
-		
+
 		?>
 		<style id="widerruf-button-styles">
 			.widerruf-btn {
@@ -137,12 +137,12 @@ class Styles {
 
 	public function output_email_styles( $css ): string {
 		$options = get_option( 'widerrufsrecht_button_options', array() );
-		
-		$width = absint( $options['button_width_px'] ?? 220 );
-		$height = absint( $options['button_height_px'] ?? 48 );
-		$bg_color = sanitize_hex_color( $options['button_bg_color'] ?? '#DC3545' );
+
+		$width       = absint( $options['button_width_px'] ?? 220 );
+		$height      = absint( $options['button_height_px'] ?? 48 );
+		$bg_color    = sanitize_hex_color( $options['button_bg_color'] ?? '#DC3545' );
 		$hover_color = sanitize_hex_color( $options['button_hover_color'] ?? '#B02A35' );
-		
+
 		// Update old blue defaults to new red defaults
 		if ( $bg_color === '#0A7CFF' ) {
 			$bg_color = '#DC3545';
@@ -150,12 +150,12 @@ class Styles {
 		if ( $hover_color === '#085FCC' ) {
 			$hover_color = '#B02A35';
 		}
-		
+
 		$css .= '
 			.widerruf-btn {
 				width: ' . $width . 'px !important;
 				height: ' . $height . 'px !important;
-				line-height: ' . ($height - 24) . 'px !important;
+				line-height: ' . ( $height - 24 ) . 'px !important;
 				max-width: 100%;
 				background-color: ' . $bg_color . ' !important;
 				border: none !important;
@@ -173,7 +173,7 @@ class Styles {
 				color: white !important;
 			}
 		';
-		
+
 		return $css;
 	}
 
@@ -182,7 +182,7 @@ class Styles {
 	 */
 	public function enqueue_pre_contractual_styles(): void {
 		$options = get_option( 'widerrufsrecht_button_options', array() );
-		
+
 		// Only enqueue on product pages or when pre-contractual info is enabled
 		if ( empty( $options['enable_pre_contractual_info'] ) ) {
 			return;

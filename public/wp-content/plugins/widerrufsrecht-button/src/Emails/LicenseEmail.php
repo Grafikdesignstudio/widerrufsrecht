@@ -20,24 +20,24 @@ class LicenseEmail {
 		string $product_name
 	): bool {
 		$options = get_option( 'widerrufsrecht_button_options', array() );
-		
-		$from_name = $options['email_from_name'] ?? get_option( 'blogname' );
+
+		$from_name  = $options['email_from_name'] ?? get_option( 'blogname' );
 		$from_email = $options['email_from_address'] ?? get_option( 'admin_email' );
-		$subject = $options['sales_email_subject'] ?? $this->get_default_subject();
-		$body = $options['sales_email_body'] ?? $this->get_default_body();
+		$subject    = $options['sales_email_subject'] ?? $this->get_default_subject();
+		$body       = $options['sales_email_body'] ?? $this->get_default_body();
 
 		// Replace placeholders
 		$placeholders = array(
-			'{license_key}' => $license_key,
-			'{expiry}' => $expiry,
-			'{portal_url}' => $portal_url,
+			'{license_key}'  => $license_key,
+			'{expiry}'       => $expiry,
+			'{portal_url}'   => $portal_url,
 			'{order_number}' => $order_number,
-			'{site_name}' => get_option( 'blogname' ),
+			'{site_name}'    => get_option( 'blogname' ),
 			'{product_name}' => $product_name,
 		);
 
 		$subject = str_replace( array_keys( $placeholders ), array_values( $placeholders ), $subject );
-		$body = str_replace( array_keys( $placeholders ), array_values( $placeholders ), $body );
+		$body    = str_replace( array_keys( $placeholders ), array_values( $placeholders ), $body );
 
 		// Set up headers
 		$headers = array(
@@ -50,7 +50,7 @@ class LicenseEmail {
 	}
 
 	private function get_default_subject(): string {
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 
 		if ( $is_german ) {
@@ -61,7 +61,7 @@ class LicenseEmail {
 	}
 
 	private function get_default_body(): string {
-		$locale = get_locale();
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
 
 		if ( $is_german ) {

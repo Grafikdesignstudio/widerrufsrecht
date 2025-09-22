@@ -42,7 +42,7 @@ class WithdrawalInstruction {
 
 		// Send the instruction
 		$this->send_instruction_email( $order );
-		
+
 		// Mark as sent
 		$order->update_meta_data( '_withdrawal_instruction_sent', current_time( 'mysql' ) );
 		$order->save();
@@ -60,8 +60,8 @@ class WithdrawalInstruction {
 		}
 
 		$is_german = $this->is_german_locale();
-		
-		$subject = $is_german 
+
+		$subject = $is_german
 			? 'Widerrufsbelehrung für Ihre Bestellung #' . $order->get_order_number()
 			: 'Withdrawal Instructions for Order #' . $order->get_order_number();
 
@@ -73,7 +73,7 @@ class WithdrawalInstruction {
 		// Send email
 		$headers = array(
 			'Content-Type: text/html; charset=UTF-8',
-			'From: ' . get_option( 'blogname' ) . ' <' . get_option( 'admin_email' ) . '>'
+			'From: ' . get_option( 'blogname' ) . ' <' . get_option( 'admin_email' ) . '>',
 		);
 
 		$sent = wp_mail( $customer_email, $subject, $message, $headers );
@@ -83,8 +83,8 @@ class WithdrawalInstruction {
 
 		// Log result
 		if ( $sent ) {
-			$order->add_order_note( 
-				$is_german 
+			$order->add_order_note(
+				$is_german
 					? 'Widerrufsbelehrung automatisch versendet'
 					: 'Withdrawal instruction sent automatically'
 			);
@@ -98,11 +98,11 @@ class WithdrawalInstruction {
 	 * @return string HTML content.
 	 */
 	private function get_instruction_content( \WC_Order $order ): string {
-		$is_german = $this->is_german_locale();
-		$deadline_date = WithdrawalValidator::get_deadline_date_formatted( $order );
-		$withdrawal_url = wc_get_account_endpoint_url( 'withdrawal' ) . '?order_id=' . $order->get_id();
+		$is_german           = $this->is_german_locale();
+		$deadline_date       = WithdrawalValidator::get_deadline_date_formatted( $order );
+		$withdrawal_url      = wc_get_account_endpoint_url( 'withdrawal' ) . '?order_id=' . $order->get_id();
 		$return_address_data = WithdrawalValidator::get_return_address_data();
-		
+
 		ob_start();
 		?>
 		<!DOCTYPE html>
@@ -123,9 +123,11 @@ class WithdrawalInstruction {
 				</p>
 				
 				<p style="font-size: 14px; margin-bottom: 15px;">
-					<?php echo $is_german 
+					<?php
+					echo $is_german
 						? 'Vielen Dank für Ihre Bestellung. Hiermit informieren wir Sie gemäß EU-Richtlinie 2023/2673 über Ihr Widerrufsrecht:'
-						: 'Thank you for your order. We hereby inform you about your right of withdrawal according to EU Directive 2023/2673:'; ?>
+						: 'Thank you for your order. We hereby inform you about your right of withdrawal according to EU Directive 2023/2673:';
+					?>
 				</p>
 			</div>
 
@@ -135,18 +137,22 @@ class WithdrawalInstruction {
 				</h2>
 				
 				<p style="font-size: 14px; margin-bottom: 15px; font-weight: bold;">
-					<?php echo $is_german 
+					<?php
+					echo $is_german
 						? 'Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.'
-						: 'You have the right to withdraw from this contract within fourteen days without giving any reason.'; ?>
+						: 'You have the right to withdraw from this contract within fourteen days without giving any reason.';
+					?>
 				</p>
 				
 				<p style="font-size: 14px; margin-bottom: 15px;">
-					<?php echo $is_german 
+					<?php
+					echo $is_german
 						? 'Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsschlusses.'
-						: 'The withdrawal period expires fourteen days from the day of the conclusion of the contract.'; ?>
+						: 'The withdrawal period expires fourteen days from the day of the conclusion of the contract.';
+					?>
 				</p>
 				
-				<?php if ( $deadline_date ): ?>
+				<?php if ( $deadline_date ) : ?>
 				<div style="background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 4px; margin: 15px 0;">
 					<p style="margin: 0; font-weight: bold; color: #856404;">
 						⏰ <?php echo $is_german ? 'Widerrufsfrist endet am:' : 'Withdrawal deadline:'; ?> 
@@ -162,14 +168,16 @@ class WithdrawalInstruction {
 				</h3>
 				
 				<p style="font-size: 14px; margin-bottom: 20px;">
-					<?php echo $is_german 
+					<?php
+					echo $is_german
 						? 'Sie können Ihren Widerruf bequem online über unsere Website einreichen:'
-						: 'You can conveniently submit your withdrawal online via our website:'; ?>
+						: 'You can conveniently submit your withdrawal online via our website:';
+					?>
 				</p>
 				
 				<div style="text-align: center; margin: 20px 0;">
 					<a href="<?php echo esc_url( $withdrawal_url ); ?>" 
-					   style="background: #27ae60; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block; font-size: 16px;">
+						style="background: #27ae60; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block; font-size: 16px;">
 						<?php echo $is_german ? '🔗 Jetzt online widerrufen' : '🔗 Withdraw online now'; ?>
 					</a>
 				</div>
@@ -181,9 +189,11 @@ class WithdrawalInstruction {
 				</h3>
 				
 				<p style="font-size: 14px; margin-bottom: 15px;">
-					<?php echo $is_german 
+					<?php
+					echo $is_german
 						? 'Alternativ können Sie das beigefügte Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.'
-						: 'Alternatively, you can use the attached sample withdrawal form, which is not mandatory.'; ?>
+						: 'Alternatively, you can use the attached sample withdrawal form, which is not mandatory.';
+					?>
 				</p>
 				
 				<div style="border: 2px dashed #bdc3c7; padding: 20px; margin: 15px 0; border-radius: 4px;">
@@ -193,9 +203,9 @@ class WithdrawalInstruction {
 					
 					<p style="font-size: 13px; margin-bottom: 10px;">
 						<?php echo $is_german ? '<strong>An:</strong>' : '<strong>To:</strong>'; ?><br>
-						<?php 
+						<?php
 						// Show return address if available, otherwise shop address
-						if ( !empty( array_filter( $return_address_data, 'strlen' ) ) ) {
+						if ( ! empty( array_filter( $return_address_data, 'strlen' ) ) ) {
 							echo esc_html( $return_address_data['return_address_formatted'] );
 						} else {
 							echo esc_html( get_option( 'blogname' ) ) . '<br>' . esc_html( get_option( 'admin_email' ) );
@@ -204,9 +214,11 @@ class WithdrawalInstruction {
 					</p>
 					
 					<p style="font-size: 13px; margin-bottom: 10px;">
-						<?php echo $is_german 
+						<?php
+						echo $is_german
 							? 'Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der folgenden Waren (*):'
-							: 'I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*):'; ?>
+							: 'I/We (*) hereby give notice that I/We (*) withdraw from my/our (*) contract of sale of the following goods (*):';
+						?>
 					</p>
 					
 					<p style="font-size: 13px; margin-bottom: 10px;">
@@ -227,16 +239,18 @@ class WithdrawalInstruction {
 				</div>
 			</div>
 
-			<?php if ( !empty( array_filter( $return_address_data, 'strlen' ) ) ): ?>
+			<?php if ( ! empty( array_filter( $return_address_data, 'strlen' ) ) ) : ?>
 			<div style="background: #e3f2fd; border: 2px solid #2196f3; border-radius: 8px; padding: 25px; margin-bottom: 30px;">
 				<h3 style="color: #1565c0; margin: 0 0 15px 0; font-size: 16px;">
 					📦 <?php echo $is_german ? 'RÜCKSENDEADRESSE' : 'RETURN ADDRESS'; ?>
 				</h3>
 				
 				<p style="font-size: 14px; margin-bottom: 15px; font-weight: 500;">
-					<?php echo $is_german 
+					<?php
+					echo $is_german
 						? 'Falls Sie Waren zurücksenden müssen, verwenden Sie bitte folgende Adresse:'
-						: 'If you need to return goods, please use the following address:'; ?>
+						: 'If you need to return goods, please use the following address:';
+					?>
 				</p>
 				
 				<div style="background: white; border: 1px solid #bbdefb; border-radius: 4px; padding: 20px; font-family: monospace; line-height: 1.8;">
@@ -244,32 +258,35 @@ class WithdrawalInstruction {
 						<?php echo $is_german ? 'Rücksendung an:' : 'Return to:'; ?>
 					</strong>
 					
-					<?php if ( !empty( $return_address_data['return_name'] ) ): ?>
+					<?php if ( ! empty( $return_address_data['return_name'] ) ) : ?>
 						<div style="font-size: 14px; margin: 2px 0;"><?php echo esc_html( $return_address_data['return_name'] ); ?></div>
 					<?php endif; ?>
 					
-					<?php if ( !empty( $return_address_data['return_company'] ) ): ?>
+					<?php if ( ! empty( $return_address_data['return_company'] ) ) : ?>
 						<div style="font-size: 14px; margin: 2px 0; font-weight: bold;"><?php echo esc_html( $return_address_data['return_company'] ); ?></div>
 					<?php endif; ?>
 					
-					<?php if ( !empty( $return_address_data['return_street'] ) ): ?>
+					<?php if ( ! empty( $return_address_data['return_street'] ) ) : ?>
 						<div style="font-size: 14px; margin: 2px 0;"><?php echo esc_html( $return_address_data['return_street'] ); ?></div>
 					<?php endif; ?>
 					
-					<?php if ( !empty( $return_address_data['return_postcode'] ) && !empty( $return_address_data['return_city'] ) ): ?>
+					<?php if ( ! empty( $return_address_data['return_postcode'] ) && ! empty( $return_address_data['return_city'] ) ) : ?>
 						<div style="font-size: 14px; margin: 2px 0;"><?php echo esc_html( $return_address_data['return_postcode'] . ' ' . $return_address_data['return_city'] ); ?></div>
 					<?php endif; ?>
 					
-					<?php if ( !empty( $return_address_data['return_country_name'] ) ): ?>
+					<?php if ( ! empty( $return_address_data['return_country_name'] ) ) : ?>
 						<div style="font-size: 14px; margin: 2px 0; font-weight: bold;"><?php echo esc_html( $return_address_data['return_country_name'] ); ?></div>
 					<?php endif; ?>
 				</div>
 				
 				<div style="background: #fff3e0; border: 1px solid #ffb74d; padding: 15px; border-radius: 4px; margin-top: 15px;">
 					<p style="margin: 0; font-size: 13px; color: #ef6c00;">
-						⚠️ <?php echo $is_german 
+						⚠️ 
+						<?php
+						echo $is_german
 							? '<strong>Wichtig:</strong> Verwenden Sie ausschließlich diese Rücksendeadresse. Sendungen an andere Adressen können nicht bearbeitet werden.'
-							: '<strong>Important:</strong> Use exclusively this return address. Shipments to other addresses cannot be processed.'; ?>
+							: '<strong>Important:</strong> Use exclusively this return address. Shipments to other addresses cannot be processed.';
+						?>
 					</p>
 				</div>
 			</div>
@@ -281,37 +298,47 @@ class WithdrawalInstruction {
 				</h3>
 				
 				<p style="font-size: 14px; margin-bottom: 10px;">
-					<?php echo $is_german 
+					<?php
+					echo $is_german
 						? '• Sie müssen uns Ihre Entscheidung mittels einer eindeutigen Erklärung mitteilen'
-						: '• You must inform us of your decision by means of a clear statement'; ?>
+						: '• You must inform us of your decision by means of a clear statement';
+					?>
 				</p>
 				
 				<p style="font-size: 14px; margin-bottom: 10px;">
-					<?php echo $is_german 
+					<?php
+					echo $is_german
 						? '• Die Widerrufsfrist ist gewahrt, wenn Sie die Mitteilung vor Ablauf der Frist absenden'
-						: '• The deadline is met if you send your communication before the withdrawal period expires'; ?>
+						: '• The deadline is met if you send your communication before the withdrawal period expires';
+					?>
 				</p>
 				
 				<p style="font-size: 14px; margin-bottom: 10px;">
-					<?php echo $is_german 
+					<?php
+					echo $is_german
 						? '• Bei Widerruf erstatten wir alle Zahlungen unverzüglich zurück'
-						: '• In case of withdrawal, we will refund all payments without delay'; ?>
+						: '• In case of withdrawal, we will refund all payments without delay';
+					?>
 				</p>
 				
-				<?php if ( !empty( array_filter( $return_address_data, 'strlen' ) ) ): ?>
+				<?php if ( ! empty( array_filter( $return_address_data, 'strlen' ) ) ) : ?>
 				<p style="font-size: 14px; margin-bottom: 10px;">
-					<?php echo $is_german 
+					<?php
+					echo $is_german
 						? '• Nutzen Sie für Rücksendungen ausschließlich die oben angegebene Adresse'
-						: '• Use exclusively the address provided above for returns'; ?>
+						: '• Use exclusively the address provided above for returns';
+					?>
 				</p>
 				<?php endif; ?>
 			</div>
 
 			<div style="border-top: 2px solid #bdc3c7; padding-top: 20px; text-align: center; color: #7f8c8d; font-size: 12px;">
 				<p style="margin: 0;">
-					<?php echo $is_german 
+					<?php
+					echo $is_german
 						? 'Diese Belehrung entspricht der EU-Richtlinie 2023/2673 Artikel 12'
-						: 'This instruction complies with EU Directive 2023/2673 Article 12'; ?>
+						: 'This instruction complies with EU Directive 2023/2673 Article 12';
+					?>
 				</p>
 			</div>
 

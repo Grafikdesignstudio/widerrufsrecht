@@ -72,7 +72,7 @@ class EmailHooks {
 						<tr>
 							<td style="padding: 12px 24px; background-color: #0073aa; border-radius: 3px;">
 								<a href="<?php echo esc_url( $withdrawal_url ); ?>" 
-								   style="color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; font-family: Arial, sans-serif; display: block;">
+									style="color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; font-family: Arial, sans-serif; display: block;">
 									<?php echo esc_html( $button_label ); ?>
 								</a>
 							</td>

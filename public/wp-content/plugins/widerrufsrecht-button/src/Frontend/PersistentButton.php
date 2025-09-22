@@ -29,7 +29,7 @@ class PersistentButton {
 		// Enqueue styles
 		wp_register_style( 'wr-persistent-button', false );
 		wp_enqueue_style( 'wr-persistent-button' );
-		
+
 		$custom_css = $this->get_button_css();
 		wp_add_inline_style( 'wr-persistent-button', $custom_css );
 
@@ -43,19 +43,21 @@ class PersistentButton {
 		);
 
 		// Localize script with necessary data
-		$options = get_option( self::OPTION_NAME, array() );
-		$form_page_id = $options['form_page_id'] ?? 0;
-		$form_url = $form_page_id ? get_permalink( $form_page_id ) : home_url( '/widerruf/' );
-		
+		$options  = get_option( self::OPTION_NAME, array() );
+		$form_url = \DKT\Widerrufsrecht\Frontend\GlobalWithdrawalManager::get_global_withdrawal_url();
+		if ( ! $form_url ) {
+			$form_url = home_url( '/widerruf/' );
+		}
+
 		wp_localize_script(
 			'widerrufsrecht-confirmation-modal',
 			'widerrufsrechtData',
 			array(
-				'apiUrl'              => rest_url( 'widerruf/v1/request' ),
-				'nonce'               => wp_create_nonce( 'widerruf_request' ),
-				'formUrl'             => $form_url,
-				'confirmHeadline'     => $options['confirm_headline'] ?? __( 'Widerruf bestätigen', 'widerrufsrecht-button' ),
-				'confirmBody'         => $options['confirm_body'] ?? __( 'Sind Sie sicher, dass Sie diesen Vertrag widerrufen möchten?', 'widerrufsrecht-button' ),
+				'apiUrl'          => rest_url( 'widerruf/v1/request' ),
+				'nonce'           => wp_create_nonce( 'widerruf_request' ),
+				'formUrl'         => $form_url,
+				'confirmHeadline' => $options['confirm_headline'] ?? __( 'Widerruf bestätigen', 'widerrufsrecht-button' ),
+				'confirmBody'     => $options['confirm_body'] ?? __( 'Sind Sie sicher, dass Sie diesen Vertrag widerrufen möchten?', 'widerrufsrecht-button' ),
 			)
 		);
 	}
@@ -68,54 +70,48 @@ class PersistentButton {
 			return;
 		}
 
-		$options = get_option( self::OPTION_NAME, array() );
+		$options  = get_option( self::OPTION_NAME, array() );
 		$position = $options['persistent_button_position'] ?? 'bottom-right';
 		// Use button_label from options as default for persistent button
 		$button_label = $options['button_label'] ?? 'Vertrag widerrufen';
-		$text = $options['persistent_button_text'] ?? $button_label;
-		$distance = $options['persistent_button_distance'] ?? 20;
+		$text         = $options['persistent_button_text'] ?? $button_label;
+		$distance     = $options['persistent_button_distance'] ?? 20;
+
+		// Get order_id from various sources
+		$order_id = 0;
+		
+		// Check if we're on order-received page
+		if ( is_wc_endpoint_url( 'order-received' ) ) {
+			global $wp;
+			$order_id = absint( $wp->query_vars['order-received'] ?? 0 );
+		}
+		// Check if we're on view-order page
+		elseif ( is_wc_endpoint_url( 'view-order' ) ) {
+			global $wp;
+			$order_id = absint( $wp->query_vars['view-order'] ?? 0 );
+		}
+		// Check GET parameter as fallback
+		elseif ( isset( $_GET['order_id'] ) ) {
+			$order_id = absint( $_GET['order_id'] );
+		}
+		// Check for order_key parameter (on thank you page)
+		elseif ( isset( $_GET['key'] ) && function_exists( 'wc_get_order_id_by_order_key' ) ) {
+			$order_id = wc_get_order_id_by_order_key( sanitize_text_field( $_GET['key'] ) );
+		}
+
+		// Build withdrawal URL with order_id if available
+		$withdrawal_url = home_url( '/widerruf/' );
+		if ( $order_id > 0 ) {
+			$withdrawal_url = add_query_arg( 'order_id', $order_id, $withdrawal_url );
+		}
 
 		$position_class = 'wr-persistent-' . $position;
 		?>
 		<div id="wr-persistent-button" class="wr-persistent-button <?php echo esc_attr( $position_class ); ?>">
-			<button type="button" class="wr-persistent-btn" id="wr-persistent-withdrawal-btn">
+			<a href="<?php echo esc_url( $withdrawal_url ); ?>" class="wr-persistent-btn" id="wr-persistent-withdrawal-btn">
 				<?php echo esc_html( $text ); ?>
-			</button>
+			</a>
 		</div>
-		
-		<script type="text/javascript">
-		document.addEventListener('DOMContentLoaded', function() {
-			var persistentBtn = document.getElementById('wr-persistent-withdrawal-btn');
-			if (persistentBtn) {
-				persistentBtn.addEventListener('click', function() {
-					// Try to find existing withdrawal button and trigger its functionality
-					var existingBtn = document.querySelector('.widerruf-button, .withdrawal-button, [data-widerruf="true"]');
-					if (existingBtn) {
-						existingBtn.click();
-					} else {
-						// Fallback: redirect to withdrawal page or show modal
-						<?php
-						$form_page_id = $options['form_page_id'] ?? 0;
-						if ( $form_page_id ) {
-							$form_page_url = get_permalink( $form_page_id );
-							echo "window.location.href = '" . esc_js( $form_page_url ) . "';";
-						} else {
-							// Fallback: redirect to default withdrawal endpoint or create modal
-							$withdrawal_url = wc_get_account_endpoint_url( 'withdrawal' );
-							if ( $withdrawal_url ) {
-								echo "window.location.href = '" . esc_js( $withdrawal_url ) . "';";
-							} else {
-								// Ultimate fallback: redirect to my-account with withdrawal endpoint
-								$my_account_url = wc_get_page_permalink( 'myaccount' );
-								echo "window.location.href = '" . esc_js( $my_account_url . 'withdrawal/' ) . "';";
-							}
-						}
-						?>
-					}
-				});
-			}
-		});
-		</script>
 		<?php
 	}
 
@@ -123,22 +119,22 @@ class PersistentButton {
 	 * Generate CSS for the persistent button based on settings
 	 */
 	private function get_button_css(): string {
-		$options = get_option( self::OPTION_NAME, array() );
-		$bg_color = $options['button_bg_color'] ?? '#6F42BF';
+		$options     = get_option( self::OPTION_NAME, array() );
+		$bg_color    = $options['button_bg_color'] ?? '#6F42BF';
 		$hover_color = $options['button_hover_color'] ?? '#8E43AD';
-		$distance = $options['persistent_button_distance'] ?? 20;
-		
+		$distance    = $options['persistent_button_distance'] ?? 20;
+
 		// Use same styling as main buttons
-		$border_radius = $options['button_border_radius'] ?? 3;
-		$font_size = $options['button_font_size'] ?? 16;
-		$padding_vertical = $options['button_padding_vertical'] ?? 12;
+		$border_radius      = $options['button_border_radius'] ?? 3;
+		$font_size          = $options['button_font_size'] ?? 16;
+		$padding_vertical   = $options['button_padding_vertical'] ?? 12;
 		$padding_horizontal = $options['button_padding_horizontal'] ?? 24;
-		
+
 		// Calculate mobile responsive values
-		$mobile_padding_vertical = max(8, $padding_vertical - 2);
-		$mobile_padding_horizontal = max(16, $padding_horizontal - 4);
-		$mobile_font_size = max(12, $font_size - 2);
-		
+		$mobile_padding_vertical   = max( 8, $padding_vertical - 2 );
+		$mobile_padding_horizontal = max( 16, $padding_horizontal - 4 );
+		$mobile_font_size          = max( 12, $font_size - 2 );
+
 		return "
 		.wr-persistent-button {
 			position: fixed !important;
@@ -202,6 +198,12 @@ class PersistentButton {
 			height: auto !important;
 			position: relative !important;
 			margin: 0 !important;
+			text-decoration: none !important;
+			text-align: center !important;
+		}
+		
+		a.wr-persistent-btn {
+			text-decoration: none !important;
 		}
 		
 		.wr-persistent-btn:hover {

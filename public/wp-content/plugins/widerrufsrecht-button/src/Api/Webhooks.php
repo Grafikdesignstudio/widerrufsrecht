@@ -20,8 +20,8 @@ class Webhooks {
 			'widerruf/v1',
 			'/webhook',
 			array(
-				'methods' => 'POST',
-				'callback' => array( $this, 'handle_webhook' ),
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'handle_webhook' ),
 				'permission_callback' => array( $this, 'verify_webhook_signature' ),
 			)
 		);
@@ -33,7 +33,7 @@ class Webhooks {
 			return false;
 		}
 
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$options        = get_option( 'widerrufsrecht_button_options', array() );
 		$webhook_secret = $options['webhook_secret'] ?? '';
 
 		if ( empty( $webhook_secret ) ) {
@@ -43,7 +43,7 @@ class Webhooks {
 			return false;
 		}
 
-		$body = $request->get_body();
+		$body               = $request->get_body();
 		$expected_signature = 'sha256=' . hash_hmac( 'sha256', $body, $webhook_secret );
 
 		if ( ! hash_equals( $expected_signature, $signature ) ) {
@@ -60,19 +60,19 @@ class Webhooks {
 		$data = $request->get_json_params();
 
 		if ( ! is_array( $data ) ) {
-			return new \WP_REST_Response( 
-				array( 'error' => 'Invalid JSON payload' ), 
-				400 
+			return new \WP_REST_Response(
+				array( 'error' => 'Invalid JSON payload' ),
+				400
 			);
 		}
 
-		$event = $data['event'] ?? '';
+		$event        = $data['event'] ?? '';
 		$license_data = $data['license'] ?? array();
 
 		if ( empty( $event ) || ! is_array( $license_data ) ) {
-			return new \WP_REST_Response( 
-				array( 'error' => 'Missing event or license data' ), 
-				400 
+			return new \WP_REST_Response(
+				array( 'error' => 'Missing event or license data' ),
+				400
 			);
 		}
 
@@ -89,8 +89,8 @@ class Webhooks {
 
 	public function process_webhook_event( string $event, array $license_data ): void {
 		$license_key = $license_data['license_key'] ?? '';
-		$status = $license_data['status'] ?? '';
-		$expiry = $license_data['expiry'] ?? '';
+		$status      = $license_data['status'] ?? '';
+		$expiry      = $license_data['expiry'] ?? '';
 
 		if ( empty( $license_key ) ) {
 			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
@@ -144,7 +144,7 @@ class Webhooks {
 			$order = wc_get_order( $result->order_id );
 			if ( $order ) {
 				$orders[] = array(
-					'order' => $order,
+					'order'   => $order,
 					'item_id' => (int) $result->order_item_id,
 				);
 			}
@@ -158,7 +158,7 @@ class Webhooks {
 		$status = $license_data['status'] ?? '';
 
 		foreach ( $orders as $order_info ) {
-			$order = $order_info['order'];
+			$order   = $order_info['order'];
 			$item_id = $order_info['item_id'];
 
 			// Update license expiry
@@ -195,7 +195,7 @@ class Webhooks {
 		$reason = $license_data['reason'] ?? 'unknown';
 
 		foreach ( $orders as $order_info ) {
-			$order = $order_info['order'];
+			$order   = $order_info['order'];
 			$item_id = $order_info['item_id'];
 
 			// Update license status

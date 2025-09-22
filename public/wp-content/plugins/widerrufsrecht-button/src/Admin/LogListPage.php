@@ -11,9 +11,9 @@ namespace DKT\Widerrufsrecht\Admin;
 
 class LogListPage {
 
-	private const MENU_SLUG = 'widerruf-logs';
+	private const MENU_SLUG    = 'widerruf-logs';
 	private const NONCE_ACTION = 'widerruf_admin';
-	private const PER_PAGE = 20;
+	private const PER_PAGE     = 20;
 
 	public function init(): void {
 		add_action( 'admin_menu', array( $this, 'add_menu_page' ) );
@@ -118,7 +118,7 @@ class LogListPage {
 
 	private function render_filters(): void {
 		$filters = $this->get_current_filters();
-		
+
 		?>
 		<div class="tablenav top">
 			<div class="alignleft actions">
@@ -173,23 +173,23 @@ class LogListPage {
 	}
 
 	private function get_available_channels(): array {
-		$log = get_option( 'widerrufsrecht_button_log', array() );
+		$log      = get_option( 'widerrufsrecht_button_log', array() );
 		$channels = array();
-		
+
 		foreach ( $log as $entry ) {
 			if ( ! empty( $entry['channel'] ) && ! in_array( $entry['channel'], $channels, true ) ) {
 				$channels[] = $entry['channel'];
 			}
 		}
-		
+
 		sort( $channels );
 		return $channels;
 	}
 
 	private function render_detail_view( string $id ): void {
-		$log = get_option( 'widerrufsrecht_button_log', array() );
+		$log   = get_option( 'widerrufsrecht_button_log', array() );
 		$entry = null;
-		
+
 		foreach ( $log as $log_entry ) {
 			if ( isset( $log_entry['id'] ) && $log_entry['id'] === $id ) {
 				$entry = $log_entry;
@@ -202,9 +202,9 @@ class LogListPage {
 		}
 
 		// Build back URL with current filters
-		$back_params = $this->get_current_filters();
+		$back_params         = $this->get_current_filters();
 		$back_params['page'] = self::MENU_SLUG;
-		$back_url = add_query_arg( array_filter( $back_params ), admin_url( 'admin.php' ) );
+		$back_url            = add_query_arg( array_filter( $back_params ), admin_url( 'admin.php' ) );
 
 		?>
 		<!DOCTYPE html>
@@ -301,7 +301,7 @@ class LogListPage {
 								<ul>
 									<?php foreach ( $entry['attachment_ids'] as $attachment_id ) : ?>
 										<?php
-										$file_url = wp_get_attachment_url( $attachment_id );
+										$file_url  = wp_get_attachment_url( $attachment_id );
 										$file_name = basename( get_attached_file( $attachment_id ) );
 										?>
 										<li>
@@ -342,8 +342,8 @@ class LogListPage {
 			wp_die( __( 'Security check failed.', 'widerrufsrecht-button' ) );
 		}
 
-		$filters = $this->get_current_filters();
-		$log = get_option( 'widerrufsrecht_button_log', array() );
+		$filters      = $this->get_current_filters();
+		$log          = get_option( 'widerrufsrecht_button_log', array() );
 		$filtered_log = $this->filter_log_entries( $log, $filters );
 
 		// Set headers for CSV download
@@ -359,18 +359,21 @@ class LogListPage {
 		fwrite( $output, "\xEF\xBB\xBF" );
 
 		// CSV headers
-		fputcsv( $output, array(
-			__( 'ID', 'widerrufsrecht-button' ),
-			__( 'Timestamp', 'widerrufsrecht-button' ),
-			__( 'Name', 'widerrufsrecht-button' ),
-			__( 'Email', 'widerrufsrecht-button' ),
-			__( 'Order ID', 'widerrufsrecht-button' ),
-			__( 'Reason', 'widerrufsrecht-button' ),
-			__( 'Channel', 'widerrufsrecht-button' ),
-			__( 'IP Address', 'widerrufsrecht-button' ),
-			__( 'Attachment IDs', 'widerrufsrecht-button' ),
-			__( 'Email Sent', 'widerrufsrecht-button' ),
-		) );
+		fputcsv(
+			$output,
+			array(
+				__( 'ID', 'widerrufsrecht-button' ),
+				__( 'Timestamp', 'widerrufsrecht-button' ),
+				__( 'Name', 'widerrufsrecht-button' ),
+				__( 'Email', 'widerrufsrecht-button' ),
+				__( 'Order ID', 'widerrufsrecht-button' ),
+				__( 'Reason', 'widerrufsrecht-button' ),
+				__( 'Channel', 'widerrufsrecht-button' ),
+				__( 'IP Address', 'widerrufsrecht-button' ),
+				__( 'Attachment IDs', 'widerrufsrecht-button' ),
+				__( 'Email Sent', 'widerrufsrecht-button' ),
+			)
+		);
 
 		// CSV data
 		foreach ( $filtered_log as $entry ) {
@@ -394,18 +397,21 @@ class LogListPage {
 				$reason = wp_strip_all_tags( $entry['reason'] );
 			}
 
-			fputcsv( $output, array(
-				$entry['id'] ?? '',
-				$timestamp_iso,
-				$entry['name'] ?? '',
-				$entry['email'] ?? '',
-				$entry['order_id'] ?? '',
-				$reason,
-				$entry['channel'] ?? '',
-				$entry['ip'] ?? '',
-				$attachment_ids,
-				! empty( $entry['sent_ok'] ) ? 'yes' : 'no',
-			) );
+			fputcsv(
+				$output,
+				array(
+					$entry['id'] ?? '',
+					$timestamp_iso,
+					$entry['name'] ?? '',
+					$entry['email'] ?? '',
+					$entry['order_id'] ?? '',
+					$reason,
+					$entry['channel'] ?? '',
+					$entry['ip'] ?? '',
+					$attachment_ids,
+					! empty( $entry['sent_ok'] ) ? 'yes' : 'no',
+				)
+			);
 		}
 
 		fclose( $output );
@@ -442,8 +448,7 @@ class LogListPage {
 			// Email sent filter
 			if ( ! empty( $filters['email_sent'] ) ) {
 				$sent_ok = ! empty( $entry['sent_ok'] );
-				if ( 
-					( $filters['email_sent'] === 'yes' && ! $sent_ok ) ||
+				if ( ( $filters['email_sent'] === 'yes' && ! $sent_ok ) ||
 					( $filters['email_sent'] === 'no' && $sent_ok )
 				) {
 					continue;
@@ -453,12 +458,12 @@ class LogListPage {
 			// Search filter (name, email, order_id)
 			if ( ! empty( $filters['s'] ) ) {
 				$search_term = strtolower( $filters['s'] );
-				$searchable = strtolower( 
-					( $entry['name'] ?? '' ) . ' ' . 
-					( $entry['email'] ?? '' ) . ' ' . 
+				$searchable  = strtolower(
+					( $entry['name'] ?? '' ) . ' ' .
+					( $entry['email'] ?? '' ) . ' ' .
 					( $entry['order_id'] ?? '' )
 				);
-				
+
 				if ( strpos( $searchable, $search_term ) === false ) {
 					continue;
 				}

@@ -20,11 +20,11 @@ class WithdrawalValidator {
 	public static function is_withdrawal_allowed( \WC_Order $order ): bool {
 		// Use new EU-compliant period calculation
 		$deadline = \DKT\Widerrufsrecht\Legal\WithdrawalPeriods::calculate_withdrawal_deadline( $order );
-		
+
 		if ( ! $deadline ) {
 			return false; // No withdrawal right (exceptions apply)
 		}
-		
+
 		// Check if current time is before deadline
 		return time() <= $deadline;
 	}
@@ -50,7 +50,7 @@ class WithdrawalValidator {
 		if ( ! $deadline ) {
 			return -1;
 		}
-		
+
 		$remaining_seconds = $deadline - time();
 		return (int) ceil( $remaining_seconds / DAY_IN_SECONDS );
 	}
@@ -66,10 +66,10 @@ class WithdrawalValidator {
 		if ( ! $deadline ) {
 			return '';
 		}
-		
-		$locale = get_locale();
+
+		$locale    = get_locale();
 		$is_german = strpos( $locale, 'de_' ) === 0;
-		
+
 		$date_format = $is_german ? 'd.m.Y' : get_option( 'date_format' );
 		return wp_date( $date_format, $deadline );
 	}
@@ -81,40 +81,42 @@ class WithdrawalValidator {
 	 */
 	public static function get_return_address_data(): array {
 		$options = get_option( 'widerrufsrecht_button_options', array() );
-		
+
 		$return_data = array(
-			'return_name'      => $options['return_name'] ?? '',
-			'return_company'   => $options['return_company'] ?? '',
-			'return_street'    => $options['return_street'] ?? '',
-			'return_postcode'  => $options['return_postcode'] ?? '',
-			'return_city'      => $options['return_city'] ?? '',
-			'return_country'   => $options['return_country'] ?? 'DE',
+			'return_name'     => $options['return_name'] ?? '',
+			'return_company'  => $options['return_company'] ?? '',
+			'return_street'   => $options['return_street'] ?? '',
+			'return_postcode' => $options['return_postcode'] ?? '',
+			'return_city'     => $options['return_city'] ?? '',
+			'return_country'  => $options['return_country'] ?? 'DE',
 		);
-		
+
 		// If no return address is configured, use shop address
 		if ( empty( array_filter( $return_data, 'strlen' ) ) ) {
 			$return_data = self::get_shop_address_data();
 		} else {
 			// Get country name from country code
 			if ( function_exists( 'WC' ) ) {
-				$countries = WC()->countries->get_countries();
+				$countries                          = WC()->countries->get_countries();
 				$return_data['return_country_name'] = $countries[ $return_data['return_country'] ] ?? $return_data['return_country'];
 			} else {
 				$return_data['return_country_name'] = $return_data['return_country'];
 			}
 		}
-		
+
 		// Create formatted address
-		$address_parts = array_filter([
-			$return_data['return_company'],
-			$return_data['return_name'],
-			$return_data['return_street'],
-			$return_data['return_postcode'] . ' ' . $return_data['return_city'],
-			$return_data['return_country_name']
-		]);
-		
+		$address_parts = array_filter(
+			[
+				$return_data['return_company'],
+				$return_data['return_name'],
+				$return_data['return_street'],
+				$return_data['return_postcode'] . ' ' . $return_data['return_city'],
+				$return_data['return_country_name'],
+			]
+		);
+
 		$return_data['return_address_formatted'] = implode( "\n", $address_parts );
-		
+
 		return $return_data;
 	}
 
@@ -127,10 +129,10 @@ class WithdrawalValidator {
 		if ( ! function_exists( 'WC' ) ) {
 			return array();
 		}
-		
-		$countries = WC()->countries->get_countries();
+
+		$countries    = WC()->countries->get_countries();
 		$base_country = WC()->countries->get_base_country();
-		
+
 		return array(
 			'return_name'              => get_option( 'blogname' ),
 			'return_company'           => get_option( 'woocommerce_store_address_2' ),
@@ -139,13 +141,18 @@ class WithdrawalValidator {
 			'return_city'              => get_option( 'woocommerce_store_city' ),
 			'return_country'           => $base_country,
 			'return_country_name'      => $countries[ $base_country ] ?? $base_country,
-			'return_address_formatted' => implode( "\n", array_filter([
-				get_option( 'blogname' ),
-				get_option( 'woocommerce_store_address_2' ),
-				get_option( 'woocommerce_store_address' ),
-				get_option( 'woocommerce_store_postcode' ) . ' ' . get_option( 'woocommerce_store_city' ),
-				$countries[ $base_country ] ?? $base_country
-			])),
+			'return_address_formatted' => implode(
+				"\n",
+				array_filter(
+					[
+						get_option( 'blogname' ),
+						get_option( 'woocommerce_store_address_2' ),
+						get_option( 'woocommerce_store_address' ),
+						get_option( 'woocommerce_store_postcode' ) . ' ' . get_option( 'woocommerce_store_city' ),
+						$countries[ $base_country ] ?? $base_country,
+					]
+				)
+			),
 		);
 	}
 }

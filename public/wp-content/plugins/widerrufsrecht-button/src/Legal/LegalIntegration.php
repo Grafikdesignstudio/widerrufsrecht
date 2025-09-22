@@ -20,20 +20,20 @@ class LegalIntegration {
 		add_shortcode( 'withdrawal_template', array( $this, 'withdrawal_template_shortcode' ) );
 		add_shortcode( 'pre_contractual_info', array( $this, 'pre_contractual_info_shortcode' ) );
 		add_shortcode( 'withdrawal_privacy_info', array( $this, 'withdrawal_privacy_info_shortcode' ) );
-		
+
 		// Handle form submissions
 		add_action( 'init', array( $this, 'handle_form_submission' ) );
-		
+
 		// Add to WooCommerce email templates
 		add_action( 'woocommerce_email_order_meta', array( $this, 'add_withdrawal_instruction_to_emails' ), 10, 3 );
-		
+
 		// Add automatic withdrawal instruction to order completion
 		add_action( 'woocommerce_order_status_completed', array( $this, 'send_automatic_withdrawal_instruction' ) );
 		add_action( 'woocommerce_order_status_processing', array( $this, 'send_automatic_withdrawal_instruction' ) );
-		
+
 		// Add pre-contractual information to product pages
 		add_action( 'woocommerce_single_product_summary', array( $this, 'display_pre_contractual_info' ), 25 );
-		
+
 		// Add structured data for pre-contractual information
 		add_action( 'wp_head', array( $this, 'add_pre_contractual_structured_data' ) );
 	}
@@ -45,11 +45,14 @@ class LegalIntegration {
 	 * @return string HTML output.
 	 */
 	public function withdrawal_instruction_shortcode( array $atts = array() ): string {
-		$atts = shortcode_atts( array(
-			'include_form' => 'true',
-			'trader_name'  => '',
-			'trader_email' => '',
-		), $atts );
+		$atts = shortcode_atts(
+			array(
+				'include_form' => 'true',
+				'trader_name'  => '',
+				'trader_email' => '',
+			),
+			$atts
+		);
 
 		$trader_info = array();
 		if ( ! empty( $atts['trader_name'] ) ) {
@@ -73,13 +76,16 @@ class LegalIntegration {
 	 * @return string HTML output.
 	 */
 	public function withdrawal_form_shortcode( array $atts = array() ): string {
-		$atts = shortcode_atts( array(
-			'order_id'     => '',
-			'trader_name'  => '',
-			'trader_email' => '',
-		), $atts );
+		$atts = shortcode_atts(
+			array(
+				'order_id'     => '',
+				'trader_name'  => '',
+				'trader_email' => '',
+			),
+			$atts
+		);
 
-		$order_data = array();
+		$order_data  = array();
 		$trader_info = array();
 
 		// Pre-fill from order if order_id provided
@@ -108,10 +114,13 @@ class LegalIntegration {
 	 * @return string HTML output.
 	 */
 	public function withdrawal_template_shortcode( array $atts = array() ): string {
-		$atts = shortcode_atts( array(
-			'trader_name'  => '',
-			'trader_email' => '',
-		), $atts );
+		$atts = shortcode_atts(
+			array(
+				'trader_name'  => '',
+				'trader_email' => '',
+			),
+			$atts
+		);
 
 		$trader_info = array();
 		if ( ! empty( $atts['trader_name'] ) ) {
@@ -131,7 +140,7 @@ class LegalIntegration {
 		// TEMPORÄR DEAKTIVIERT - Backup in LegalIntegration.php.backup
 		// Um zu reaktivieren: Entferne die return-Anweisung
 		return;
-		
+
 		if ( ! isset( $_POST['submit_withdrawal_form'] ) || ! isset( $_POST['action'] ) ) {
 			return;
 		}
@@ -143,15 +152,23 @@ class LegalIntegration {
 		$result = WithdrawalForm::process_form_submission( $_POST );
 
 		if ( $result['success'] ) {
-			wp_redirect( add_query_arg( array(
-				'withdrawal_submitted' => '1',
-				'withdrawal_id' => $result['withdrawal_id'],
-			) ) );
+			wp_redirect(
+				add_query_arg(
+					array(
+						'withdrawal_submitted' => '1',
+						'withdrawal_id'        => $result['withdrawal_id'],
+					)
+				)
+			);
 			exit;
 		} else {
-			wp_redirect( add_query_arg( array(
-				'withdrawal_error' => urlencode( $result['message'] ),
-			) ) );
+			wp_redirect(
+				add_query_arg(
+					array(
+						'withdrawal_error' => urlencode( $result['message'] ),
+					)
+				)
+			);
 			exit;
 		}
 	}
@@ -169,7 +186,7 @@ class LegalIntegration {
 		}
 
 		$options = get_option( 'widerrufsrecht_button_options', array() );
-		
+
 		if ( empty( $options['enable_auto_withdrawal_instruction'] ) ) {
 			return;
 		}
@@ -180,8 +197,8 @@ class LegalIntegration {
 		}
 
 		echo "\n\n" . ( $plain_text ? '=' : '<hr>' ) . "\n";
-		echo $plain_text ? 
-			strip_tags( WithdrawalInstruction::get_complete_instruction() ) : 
+		echo $plain_text ?
+			strip_tags( WithdrawalInstruction::get_complete_instruction() ) :
 			WithdrawalInstruction::get_email_instruction();
 	}
 
@@ -192,7 +209,7 @@ class LegalIntegration {
 	 */
 	public function send_automatic_withdrawal_instruction( int $order_id ): void {
 		$options = get_option( 'widerrufsrecht_button_options', array() );
-		
+
 		if ( empty( $options['enable_auto_withdrawal_instruction'] ) ) {
 			return;
 		}
@@ -222,29 +239,32 @@ class LegalIntegration {
 		}
 
 		$subject = sprintf(
-			__( 'Widerrufsbelehrung für Ihre Bestellung #%s - %s', 'widerrufsrecht-button' ),
+			__( 'Widerrufsbelehrung für Ihre Bestellung #%1$s - %2$s', 'widerrufsrecht-button' ),
 			$order->get_order_number(),
 			get_option( 'blogname' )
 		);
 
-		$order_data = $this->extract_order_data( $order );
+		$order_data  = $this->extract_order_data( $order );
 		$instruction = WithdrawalInstruction::get_email_instruction();
-		$form_link = $this->get_withdrawal_form_link( $order_id );
+		$form_link   = $this->get_withdrawal_form_link( $order_id );
 
 		$message = sprintf(
-			__( 'Sehr geehrte/r %s,
+			__(
+				'Sehr geehrte/r %1$s,
 
 im Anhang finden Sie die gesetzlich vorgeschriebene Widerrufsbelehrung für Ihre Bestellung.
 
-Bestellung: #%s
-Bestelldatum: %s
+Bestellung: #%2$s
+Bestelldatum: %3$s
 
-Sie können Ihren Widerruf auch bequem online einreichen: %s
+Sie können Ihren Widerruf auch bequem online einreichen: %4$s
 
-%s
+%5$s
 
 Mit freundlichen Grüßen
-%s', 'widerrufsrecht-button' ),
+%6$s',
+				'widerrufsrecht-button'
+			),
 			$order->get_billing_first_name() . ' ' . $order->get_billing_last_name(),
 			$order->get_order_number(),
 			$order->get_date_created()->format( 'd.m.Y' ),
@@ -254,14 +274,14 @@ Mit freundlichen Grüßen
 		);
 
 		$headers = array( 'Content-Type: text/html; charset=UTF-8' );
-		
+
 		if ( wp_mail( $customer_email, $subject, $message, $headers ) ) {
 			$order->update_meta_data( '_withdrawal_instruction_sent', current_time( 'mysql' ) );
 			$order->save();
-			
-			$order->add_order_note( 
+
+			$order->add_order_note(
 				__( 'Widerrufsbelehrung automatisch per E-Mail versandt.', 'widerrufsrecht-button' ),
-				false 
+				false
 			);
 		}
 	}
@@ -278,12 +298,14 @@ Mit freundlichen Grüßen
 			$products[] = sprintf( '%dx %s', $item->get_quantity(), $item->get_name() );
 		}
 
-		$billing_address = array_filter( array(
-			$order->get_billing_address_1(),
-			$order->get_billing_address_2(),
-			$order->get_billing_postcode() . ' ' . $order->get_billing_city(),
-			$order->get_billing_country(),
-		) );
+		$billing_address = array_filter(
+			array(
+				$order->get_billing_address_1(),
+				$order->get_billing_address_2(),
+				$order->get_billing_postcode() . ' ' . $order->get_billing_city(),
+				$order->get_billing_country(),
+			)
+		);
 
 		return array(
 			'order_id'         => $order->get_order_number(),
@@ -302,10 +324,13 @@ Mit freundlichen Grüßen
 	 * @return string HTML output.
 	 */
 	public function pre_contractual_info_shortcode( array $atts = array() ): string {
-		$atts = shortcode_atts( array(
-			'product_id' => get_the_ID(),
-			'sections' => 'all', // comma-separated list or 'all'
-		), $atts );
+		$atts = shortcode_atts(
+			array(
+				'product_id' => get_the_ID(),
+				'sections'   => 'all', // comma-separated list or 'all'
+			),
+			$atts
+		);
 
 		if ( ! function_exists( 'wc_get_product' ) ) {
 			return '';
@@ -326,7 +351,7 @@ Mit freundlichen Grüßen
 	 */
 	public function display_pre_contractual_info(): void {
 		$options = get_option( 'widerrufsrecht_button_options', array() );
-		
+
 		if ( empty( $options['enable_pre_contractual_info'] ) ) {
 			return;
 		}
@@ -353,7 +378,7 @@ Mit freundlichen Grüßen
 		}
 
 		$structured_data = PreContractualInformation::getStructuredData( $product );
-		
+
 		echo '<script type="application/ld+json">';
 		echo wp_json_encode( $structured_data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 		echo '</script>' . "\n";
@@ -366,29 +391,32 @@ Mit freundlichen Grüßen
 	 * @return string HTML output for privacy policy.
 	 */
 	public function withdrawal_privacy_info_shortcode( array $atts = array() ): string {
-		$atts = shortcode_atts( array(
-			'style' => 'detailed', // 'detailed', 'compact', 'list'
-			'heading_level' => '3', // h3, h4, h5
-			'include_legal_basis' => 'true'
-		), $atts );
+		$atts = shortcode_atts(
+			array(
+				'style'               => 'detailed', // 'detailed', 'compact', 'list'
+				'heading_level'       => '3', // h3, h4, h5
+				'include_legal_basis' => 'true',
+			),
+			$atts
+		);
 
-		$locale = get_locale();
-		$is_german = strpos( $locale, 'de_' ) === 0;
+		$locale      = get_locale();
+		$is_german   = strpos( $locale, 'de_' ) === 0;
 		$heading_tag = 'h' . absint( $atts['heading_level'] );
 
 		ob_start();
-		
+
 		// CSS for better styling
 		echo '<div class="withdrawal-privacy-info" style="margin: 15px 0; padding: 12px; background: #f8f9fa; border-radius: 4px;">';
-		
+
 		if ( $is_german ) {
 			echo "<{$heading_tag} style='margin-top: 0; color: #333;'>Widerrufsverwaltung - Datenverarbeitung</{$heading_tag}>";
-			
+
 			if ( $atts['style'] === 'compact' ) {
 				echo '<p>Bei der Nutzung unserer Online-Widerrufsfunktion verarbeiten wir Ihre personenbezogenen Daten zur rechtmäßigen Abwicklung Ihres Widerrufs gemäß EU-Verbraucherrechte-Richtlinie.</p>';
 			} else {
 				echo '<p>Unser Widerrufssystem verarbeitet zur rechtmäßigen Abwicklung: Kontaktdaten, Bestell-ID, Widerrufsgrund (optional), IP-Adresse/Zeitstempel und Dateien (falls hochgeladen).</p>';
-				
+
 				if ( $atts['style'] === 'list' ) {
 					echo '<ul style="margin: 10px 0; padding-left: 20px;">';
 					echo '<li><strong>Kontaktdaten:</strong> Name und E-Mail-Adresse</li>';
@@ -407,21 +435,21 @@ Mit freundlichen Grüßen
 					echo '<li>Hochgeladene Dateien als Widerrufsbelege (falls gewünscht)</li>';
 					echo '</ul>';
 				}
-				
+
 				echo '<p><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b+c DSGVO. Speicherung in WordPress-Datenbank gemäß gesetzlichen Aufbewahrungsfristen.</p>';
 			}
-			
+
 			if ( $atts['include_legal_basis'] === 'true' ) {
 				echo '<p style="font-size: 0.9em; color: #666; margin-top: 15px;"><strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung) und Art. 6 Abs. 1 lit. c DSGVO (rechtliche Verpflichtung zur Widerrufsabwicklung).</p>';
 			}
 		} else {
 			echo "<{$heading_tag} style='margin-top: 0; color: #333;'>Withdrawal Management - Data Processing</{$heading_tag}>";
-			
+
 			if ( $atts['style'] === 'compact' ) {
 				echo '<p>When using our online withdrawal function, we process your personal data for the lawful processing of your withdrawal in accordance with the EU Consumer Rights Directive.</p>';
 			} else {
 				echo '<p>Our withdrawal system processes the following personal data when you submit a withdrawal through our online system:</p>';
-				
+
 				if ( $atts['style'] === 'list' ) {
 					echo '<ul style="margin: 10px 0; padding-left: 20px;">';
 					echo '<li><strong>Contact data:</strong> Name and email address</li>';
@@ -440,18 +468,18 @@ Mit freundlichen Grüßen
 					echo '<li>Uploaded files as withdrawal evidence (if desired)</li>';
 					echo '</ul>';
 				}
-				
+
 				echo '<p><strong>Purpose of processing:</strong> Lawful processing of your withdrawal according to consumer protection laws and Art. 6-16 of the EU Consumer Rights Directive 2011/83/EU.</p>';
 				echo '<p><strong>Data storage:</strong> The data is stored in our WordPress database and retained according to our retention policies and legal requirements.</p>';
 			}
-			
+
 			if ( $atts['include_legal_basis'] === 'true' ) {
 				echo '<p style="font-size: 0.9em; color: #666; margin-top: 15px;"><strong>Legal basis:</strong> Art. 6 para. 1 lit. b GDPR (contract performance) and Art. 6 para. 1 lit. c GDPR (legal obligation for withdrawal processing).</p>';
 			}
 		}
-		
+
 		echo '</div>';
-		
+
 		return ob_get_clean();
 	}
 
@@ -462,13 +490,13 @@ Mit freundlichen Grüßen
 	 * @return string Form URL.
 	 */
 	private function get_withdrawal_form_link( int $order_id ): string {
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$options      = get_option( 'widerrufsrecht_button_options', array() );
 		$form_page_id = $options['form_page_id'] ?? 0;
-		
+
 		if ( $form_page_id && get_post_status( $form_page_id ) === 'publish' ) {
 			return add_query_arg( array( 'order_id' => $order_id ), get_permalink( $form_page_id ) );
 		}
-		
+
 		return home_url( '/withdrawal-form/?order_id=' . $order_id );
 	}
 }

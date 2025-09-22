@@ -12,45 +12,44 @@ use PHPUnit\Framework\TestCase as BaseTestCase;
 use Psr\Log\LoggerInterface;
 use Widerrufsrecht\Api\Support\Env;
 
-abstract class TestCase extends BaseTestCase
-{
-    protected Connection $db;
-    protected LoggerInterface $logger;
+abstract class TestCase extends BaseTestCase {
 
-    protected function setUp(): void
-    {
-        parent::setUp();
+	protected Connection $db;
+	protected LoggerInterface $logger;
 
-        // Load test environment
-        if (!Env::isDevelopment()) {
-            Env::load(__DIR__ . '/../');
-        }
+	protected function setUp(): void {
+		parent::setUp();
 
-        $this->setupDatabase();
-        $this->setupLogger();
-    }
+		// Load test environment
+		if ( ! Env::isDevelopment() ) {
+			Env::load( __DIR__ . '/../' );
+		}
 
-    protected function setupDatabase(): void
-    {
-        // Use in-memory SQLite for tests
-        $this->db = DriverManager::getConnection([
-            'driver' => 'pdo_sqlite',
-            'memory' => true,
-        ]);
+		$this->setupDatabase();
+		$this->setupLogger();
+	}
 
-        $this->createTestTables();
-    }
+	protected function setupDatabase(): void {
+		// Use in-memory SQLite for tests
+		$this->db = DriverManager::getConnection(
+			[
+				'driver' => 'pdo_sqlite',
+				'memory' => true,
+			]
+		);
 
-    protected function setupLogger(): void
-    {
-        $this->logger = new Logger('test');
-        $this->logger->pushHandler(new NullHandler());
-    }
+		$this->createTestTables();
+	}
 
-    protected function createTestTables(): void
-    {
-        // Create licenses table
-        $this->db->executeStatement('
+	protected function setupLogger(): void {
+		$this->logger = new Logger( 'test' );
+		$this->logger->pushHandler( new NullHandler() );
+	}
+
+	protected function createTestTables(): void {
+		// Create licenses table
+		$this->db->executeStatement(
+			'
             CREATE TABLE licenses (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 key VARCHAR(32) UNIQUE,
@@ -67,10 +66,12 @@ abstract class TestCase extends BaseTestCase
                 created_at DATETIME,
                 updated_at DATETIME
             )
-        ');
+        '
+		);
 
-        // Create license_activations table
-        $this->db->executeStatement('
+		// Create license_activations table
+		$this->db->executeStatement(
+			'
             CREATE TABLE license_activations (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 license_key VARCHAR(32),
@@ -80,10 +81,12 @@ abstract class TestCase extends BaseTestCase
                 created_at DATETIME,
                 UNIQUE(license_key, domain)
             )
-        ');
+        '
+		);
 
-        // Create api_keys table
-        $this->db->executeStatement('
+		// Create api_keys table
+		$this->db->executeStatement(
+			'
             CREATE TABLE api_keys (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name VARCHAR(64),
@@ -93,10 +96,12 @@ abstract class TestCase extends BaseTestCase
                 created_at DATETIME,
                 last_used_at DATETIME
             )
-        ');
+        '
+		);
 
-        // Create webhooks table
-        $this->db->executeStatement('
+		// Create webhooks table
+		$this->db->executeStatement(
+			'
             CREATE TABLE webhooks (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 event VARCHAR(64),
@@ -105,15 +110,15 @@ abstract class TestCase extends BaseTestCase
                 processed_at DATETIME,
                 created_at DATETIME
             )
-        ');
-    }
+        '
+		);
+	}
 
-    protected function tearDown(): void
-    {
-        if (isset($this->db)) {
-            $this->db->close();
-        }
+	protected function tearDown(): void {
+		if ( isset( $this->db ) ) {
+			$this->db->close();
+		}
 
-        parent::tearDown();
-    }
+		parent::tearDown();
+	}
 }

@@ -6,84 +6,75 @@ namespace Widerrufsrecht\Api\Support;
 
 use Dotenv\Dotenv;
 
-class Env
-{
-    private static bool $loaded = false;
+class Env {
 
-    public static function load(string $path): void
-    {
-        if (self::$loaded) {
-            return;
-        }
+	private static bool $loaded = false;
 
-        $dotenv = Dotenv::createImmutable($path);
-        $dotenv->load();
-        self::$loaded = true;
-    }
+	public static function load( string $path ): void {
+		if ( self::$loaded ) {
+			return;
+		}
 
-    public static function get(string $key, mixed $default = null): mixed
-    {
-        return $_ENV[$key] ?? getenv($key) ?: $default;
-    }
+		$dotenv = Dotenv::createImmutable( $path );
+		$dotenv->load();
+		self::$loaded = true;
+	}
 
-    public static function getString(string $key, string $default = ''): string
-    {
-        return (string) self::get($key, $default);
-    }
+	public static function get( string $key, mixed $default = null ): mixed {
+		return $_ENV[ $key ] ?? getenv( $key ) ?: $default;
+	}
 
-    public static function getInt(string $key, int $default = 0): int
-    {
-        return (int) self::get($key, $default);
-    }
+	public static function getString( string $key, string $default = '' ): string {
+		return (string) self::get( $key, $default );
+	}
 
-    public static function getBool(string $key, bool $default = false): bool
-    {
-        $value = self::get($key, $default);
+	public static function getInt( string $key, int $default = 0 ): int {
+		return (int) self::get( $key, $default );
+	}
 
-        if (is_bool($value)) {
-            return $value;
-        }
+	public static function getBool( string $key, bool $default = false ): bool {
+		$value = self::get( $key, $default );
 
-        if (is_string($value)) {
-            return in_array(strtolower($value), ['true', '1', 'yes', 'on'], true);
-        }
+		if ( is_bool( $value ) ) {
+			return $value;
+		}
 
-        return (bool) $value;
-    }
+		if ( is_string( $value ) ) {
+			return in_array( strtolower( $value ), [ 'true', '1', 'yes', 'on' ], true );
+		}
 
-    public static function getArray(string $key, array $default = []): array
-    {
-        $value = self::get($key);
+		return (bool) $value;
+	}
 
-        if (null === $value) {
-            return $default;
-        }
+	public static function getArray( string $key, array $default = [] ): array {
+		$value = self::get( $key );
 
-        if (is_string($value)) {
-            return array_filter(array_map('trim', explode(',', $value)));
-        }
+		if ( null === $value ) {
+			return $default;
+		}
 
-        return (array) $value;
-    }
+		if ( is_string( $value ) ) {
+			return array_filter( array_map( 'trim', explode( ',', $value ) ) );
+		}
 
-    public static function required(string $key): mixed
-    {
-        $value = self::get($key);
+		return (array) $value;
+	}
 
-        if (null === $value || '' === $value) {
-            throw new \InvalidArgumentException(sprintf('Environment variable "%s" is required but not set', $key));
-        }
+	public static function required( string $key ): mixed {
+		$value = self::get( $key );
 
-        return $value;
-    }
+		if ( null === $value || '' === $value ) {
+			throw new \InvalidArgumentException( sprintf( 'Environment variable "%s" is required but not set', $key ) );
+		}
 
-    public static function isDevelopment(): bool
-    {
-        return 'local' === self::getString('APP_ENV', 'production');
-    }
+		return $value;
+	}
 
-    public static function isProduction(): bool
-    {
-        return 'production' === self::getString('APP_ENV', 'production');
-    }
+	public static function isDevelopment(): bool {
+		return 'local' === self::getString( 'APP_ENV', 'production' );
+	}
+
+	public static function isProduction(): bool {
+		return 'production' === self::getString( 'APP_ENV', 'production' );
+	}
 }

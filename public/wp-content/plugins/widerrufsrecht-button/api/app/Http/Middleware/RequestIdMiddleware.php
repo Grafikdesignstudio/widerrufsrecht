@@ -10,20 +10,19 @@ use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Ramsey\Uuid\Uuid;
 
-class RequestIdMiddleware implements MiddlewareInterface
-{
-    public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
-    {
-        // Generate unique request ID
-        $requestId = $request->getHeaderLine('X-Request-ID') ?: Uuid::uuid4()->toString();
+class RequestIdMiddleware implements MiddlewareInterface {
 
-        // Add to request attributes for controllers/services
-        $request = $request->withAttribute('request_id', $requestId);
+	public function process( ServerRequestInterface $request, RequestHandlerInterface $handler ): ResponseInterface {
+		// Generate unique request ID
+		$requestId = $request->getHeaderLine( 'X-Request-ID' ) ?: Uuid::uuid4()->toString();
 
-        // Process request
-        $response = $handler->handle($request);
+		// Add to request attributes for controllers/services
+		$request = $request->withAttribute( 'request_id', $requestId );
 
-        // Add request ID to response header
-        return $response->withHeader('X-Request-ID', $requestId);
-    }
+		// Process request
+		$response = $handler->handle( $request );
+
+		// Add request ID to response header
+		return $response->withHeader( 'X-Request-ID', $requestId );
+	}
 }

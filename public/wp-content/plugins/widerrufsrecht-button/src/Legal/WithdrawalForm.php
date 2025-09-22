@@ -25,9 +25,9 @@ class WithdrawalForm {
 		if ( ! empty( $order_data['order_id'] ) ) {
 			$_GET['order_id'] = $order_data['order_id'];
 		}
-		
+
 		ob_start();
-		
+
 		// Include the unified template
 		if ( file_exists( WIDERRUFSRECHT_BUTTON_PATH . 'templates/withdrawal-form.php' ) ) {
 			$_eu_legal_form = true;
@@ -37,10 +37,10 @@ class WithdrawalForm {
 			// Fallback to legacy EU form
 			echo self::render_legacy_eu_form( $order_data, $trader_info );
 		}
-		
+
 		// Restore original $_GET
 		$_GET = $original_get;
-		
+
 		return ob_get_clean();
 	}
 
@@ -51,18 +51,18 @@ class WithdrawalForm {
 			'email'   => get_option( 'admin_email', '' ),
 		);
 
-		$trader = wp_parse_args( $trader_info, $default_trader );
+		$trader  = wp_parse_args( $trader_info, $default_trader );
 		$form_id = 'eu-withdrawal-form-' . wp_generate_password( 8, false );
 
 		ob_start();
 		?>
 		<div class="widerrufsrecht-form-container">
-			<?php if ( ! empty( $order_data['order_id'] ) ): ?>
+			<?php if ( ! empty( $order_data['order_id'] ) ) : ?>
 				<div class="order-reference-box">
 					<h3>📋 <?php esc_html_e( 'Order Reference', 'widerrufsrecht-button' ); ?></h3>
 					<div class="order-details">
 						<p><strong><?php esc_html_e( 'Order Number:', 'widerrufsrecht-button' ); ?></strong> #<?php echo esc_html( $order_data['order_id'] ); ?></p>
-						<?php if ( ! empty( $order_data['order_date'] ) ): ?>
+						<?php if ( ! empty( $order_data['order_date'] ) ) : ?>
 						<p><strong><?php esc_html_e( 'Order Date:', 'widerrufsrecht-button' ); ?></strong> <?php echo esc_html( $order_data['order_date'] ); ?></p>
 						<?php endif; ?>
 					</div>
@@ -305,11 +305,13 @@ class WithdrawalForm {
 			return '';
 		}
 
-		$address_parts = array_filter( array(
-			get_option( 'woocommerce_store_address' ),
-			get_option( 'woocommerce_store_address_2' ),
-			get_option( 'woocommerce_store_postcode' ) . ' ' . get_option( 'woocommerce_store_city' ),
-		) );
+		$address_parts = array_filter(
+			array(
+				get_option( 'woocommerce_store_address' ),
+				get_option( 'woocommerce_store_address_2' ),
+				get_option( 'woocommerce_store_postcode' ) . ' ' . get_option( 'woocommerce_store_city' ),
+			)
+		);
 
 		return implode( ', ', $address_parts );
 	}
@@ -331,11 +333,11 @@ class WithdrawalForm {
 
 		// Validate required fields
 		$required_fields = array(
-			'withdrawal_declaration' => __( 'Vertragsgegenstand', 'widerrufsrecht-button' ),
-			'order_date'            => __( 'Bestell-/Erhaltdatum', 'widerrufsrecht-button' ),
-			'consumer_name'         => __( 'Name des Verbrauchers', 'widerrufsrecht-button' ),
-			'consumer_address'      => __( 'Anschrift des Verbrauchers', 'widerrufsrecht-button' ),
-			'consumer_email'        => __( 'E-Mail-Adresse', 'widerrufsrecht-button' ),
+			'withdrawal_declaration'  => __( 'Vertragsgegenstand', 'widerrufsrecht-button' ),
+			'order_date'              => __( 'Bestell-/Erhaltdatum', 'widerrufsrecht-button' ),
+			'consumer_name'           => __( 'Name des Verbrauchers', 'widerrufsrecht-button' ),
+			'consumer_address'        => __( 'Anschrift des Verbrauchers', 'widerrufsrecht-button' ),
+			'consumer_email'          => __( 'E-Mail-Adresse', 'widerrufsrecht-button' ),
 			'data_processing_consent' => __( 'Datenschutz-Einwilligung', 'widerrufsrecht-button' ),
 		);
 
@@ -358,26 +360,26 @@ class WithdrawalForm {
 
 		// Save withdrawal request
 		$withdrawal_data = array(
-			'type'                    => 'eu_standard_form',
-			'submission_date'         => current_time( 'mysql' ),
-			'consumer_name'           => sanitize_text_field( $form_data['consumer_name'] ),
-			'consumer_email'          => sanitize_email( $form_data['consumer_email'] ),
-			'consumer_address'        => sanitize_textarea_field( $form_data['consumer_address'] ),
-			'withdrawal_declaration'  => sanitize_textarea_field( $form_data['withdrawal_declaration'] ),
-			'order_date'              => sanitize_text_field( $form_data['order_date'] ),
-			'declaration_date'        => sanitize_text_field( $form_data['declaration_date'] ),
-			'additional_info'         => sanitize_textarea_field( $form_data['additional_info'] ?? '' ),
-			'order_id'                => sanitize_text_field( $form_data['order_id'] ?? '' ),
-			'ip_address'              => self::get_client_ip(),
-			'user_agent'              => sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ?? '' ),
-			'form_version'            => 'eu-2011-83',
-			'status'                  => 'submitted',
+			'type'                   => 'eu_standard_form',
+			'submission_date'        => current_time( 'mysql' ),
+			'consumer_name'          => sanitize_text_field( $form_data['consumer_name'] ),
+			'consumer_email'         => sanitize_email( $form_data['consumer_email'] ),
+			'consumer_address'       => sanitize_textarea_field( $form_data['consumer_address'] ),
+			'withdrawal_declaration' => sanitize_textarea_field( $form_data['withdrawal_declaration'] ),
+			'order_date'             => sanitize_text_field( $form_data['order_date'] ),
+			'declaration_date'       => sanitize_text_field( $form_data['declaration_date'] ),
+			'additional_info'        => sanitize_textarea_field( $form_data['additional_info'] ?? '' ),
+			'order_id'               => sanitize_text_field( $form_data['order_id'] ?? '' ),
+			'ip_address'             => self::get_client_ip(),
+			'user_agent'             => sanitize_text_field( $_SERVER['HTTP_USER_AGENT'] ?? '' ),
+			'form_version'           => 'eu-2011-83',
+			'status'                 => 'submitted',
 		);
 
 		// Store in database
-		$log = get_option( 'widerrufsrecht_button_log', array() );
+		$log           = get_option( 'widerrufsrecht_button_log', array() );
 		$withdrawal_id = 'WD-' . date( 'Ymd' ) . '-' . str_pad( (string) ( count( $log ) + 1 ), 4, '0', STR_PAD_LEFT );
-		
+
 		$log[ $withdrawal_id ] = $withdrawal_data;
 		update_option( 'widerrufsrecht_button_log', $log );
 
@@ -398,25 +400,28 @@ class WithdrawalForm {
 	 * @param string $withdrawal_id   Withdrawal ID.
 	 */
 	private static function send_confirmation_email( array $withdrawal_data, string $withdrawal_id ): void {
-		$to = $withdrawal_data['consumer_email'];
-		$subject = sprintf( 
-			__( 'Bestätigung Ihres Widerrufs - %s', 'widerrufsrecht-button' ), 
-			get_option( 'blogname' ) 
+		$to      = $withdrawal_data['consumer_email'];
+		$subject = sprintf(
+			__( 'Bestätigung Ihres Widerrufs - %s', 'widerrufsrecht-button' ),
+			get_option( 'blogname' )
 		);
 
 		$message = sprintf(
-			__( 'Sehr geehrte/r %s,
+			__(
+				'Sehr geehrte/r %1$s,
 
-wir bestätigen hiermit den Eingang Ihres Widerrufs vom %s.
+wir bestätigen hiermit den Eingang Ihres Widerrufs vom %2$s.
 
-Widerrufsnummer: %s
-Betroffener Vertrag: %s
-Bestell-/Erhaltdatum: %s
+Widerrufsnummer: %3$s
+Betroffener Vertrag: %4$s
+Bestell-/Erhaltdatum: %5$s
 
 Wir werden Ihren Widerruf entsprechend den gesetzlichen Bestimmungen bearbeiten.
 
 Mit freundlichen Grüßen
-%s', 'widerrufsrecht-button' ),
+%6$s',
+				'widerrufsrecht-button'
+			),
 			$withdrawal_data['consumer_name'],
 			$withdrawal_data['declaration_date'],
 			$withdrawal_id,
@@ -435,13 +440,13 @@ Mit freundlichen Grüßen
 	 */
 	private static function get_client_ip(): string {
 		$headers = array( 'HTTP_CLIENT_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR' );
-		
+
 		foreach ( $headers as $header ) {
 			if ( ! empty( $_SERVER[ $header ] ) && filter_var( $_SERVER[ $header ], FILTER_VALIDATE_IP ) ) {
 				return sanitize_text_field( $_SERVER[ $header ] );
 			}
 		}
-		
+
 		return '';
 	}
 }

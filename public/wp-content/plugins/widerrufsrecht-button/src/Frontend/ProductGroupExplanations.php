@@ -16,10 +16,13 @@ class ProductGroupExplanations {
 	}
 
 	public function render_explanations( array $atts = array() ): string {
-		$atts = shortcode_atts( array(
-			'show_title' => 'true',
-			'style' => 'compact'
-		), $atts );
+		$atts = shortcode_atts(
+			array(
+				'show_title' => 'true',
+				'style'      => 'compact',
+			),
+			$atts
+		);
 
 		ob_start();
 		?>
@@ -281,115 +284,115 @@ class ProductGroupExplanations {
 	private function get_product_groups(): array {
 		return array(
 			array(
-				'icon' => '🔧',
-				'title' => __( 'Maßanfertigungen und personalisierte Waren', 'widerrufsrecht-button' ),
-				'description' => __( 'Waren, die nach Kundenspezifikation angefertigt oder eindeutig auf persönliche Bedürfnisse zugeschnitten wurden.', 'widerrufsrecht-button' ),
+				'icon'         => '🔧',
+				'title'        => __( 'Maßanfertigungen und personalisierte Waren', 'widerrufsrecht-button' ),
+				'description'  => __( 'Waren, die nach Kundenspezifikation angefertigt oder eindeutig auf persönliche Bedürfnisse zugeschnitten wurden.', 'widerrufsrecht-button' ),
 				'eu_reference' => 'Art. 16 lit. c',
-				'examples' => array(
+				'examples'     => array(
 					__( 'Maßgeschneiderte Kleidung', 'widerrufsrecht-button' ),
 					__( 'Personalisierte Schmuckstücke', 'widerrufsrecht-button' ),
-					__( 'Individuell konfigurierte Möbel', 'widerrufsrecht-button' )
-				)
+					__( 'Individuell konfigurierte Möbel', 'widerrufsrecht-button' ),
+				),
 			),
 			array(
-				'icon' => '⚡',
-				'title' => __( 'Verderbliche Waren', 'widerrufsrecht-button' ),
-				'description' => __( 'Waren, die schnell verderben können oder deren Verfallsdatum schnell überschritten würde.', 'widerrufsrecht-button' ),
+				'icon'         => '⚡',
+				'title'        => __( 'Verderbliche Waren', 'widerrufsrecht-button' ),
+				'description'  => __( 'Waren, die schnell verderben können oder deren Verfallsdatum schnell überschritten würde.', 'widerrufsrecht-button' ),
 				'eu_reference' => 'Art. 16 lit. d',
-				'examples' => array(
+				'examples'     => array(
 					__( 'Frische Lebensmittel', 'widerrufsrecht-button' ),
 					__( 'Blumen und Pflanzen', 'widerrufsrecht-button' ),
-					__( 'Medikamente mit kurzer Haltbarkeit', 'widerrufsrecht-button' )
-				)
+					__( 'Medikamente mit kurzer Haltbarkeit', 'widerrufsrecht-button' ),
+				),
 			),
 			array(
-				'icon' => '🧴',
-				'title' => __( 'Hygieneartikel', 'widerrufsrecht-button' ),
-				'description' => __( 'Waren, die aus Gesundheitsschutz- oder Hygienegründen nicht zur Rückgabe geeignet sind und nach der Lieferung entsiegelt wurden.', 'widerrufsrecht-button' ),
+				'icon'         => '🧴',
+				'title'        => __( 'Hygieneartikel', 'widerrufsrecht-button' ),
+				'description'  => __( 'Waren, die aus Gesundheitsschutz- oder Hygienegründen nicht zur Rückgabe geeignet sind und nach der Lieferung entsiegelt wurden.', 'widerrufsrecht-button' ),
 				'eu_reference' => 'Art. 16 lit. e',
-				'examples' => array(
+				'examples'     => array(
 					__( 'Kosmetika nach Öffnung', 'widerrufsrecht-button' ),
 					__( 'Unterwäsche nach Anprobe', 'widerrufsrecht-button' ),
-					__( 'Medizinische Hilfsmittel', 'widerrufsrecht-button' )
-				)
+					__( 'Medizinische Hilfsmittel', 'widerrufsrecht-button' ),
+				),
 			),
 			array(
-				'icon' => '💿',
-				'title' => __( 'Audio-, Video- und Softwareprodukte', 'widerrufsrecht-button' ),
-				'description' => __( 'Ton- oder Videoaufnahmen oder Computersoftware, die in einer versiegelten Packung geliefert wurden und nach der Lieferung entsiegelt wurden.', 'widerrufsrecht-button' ),
+				'icon'         => '💿',
+				'title'        => __( 'Audio-, Video- und Softwareprodukte', 'widerrufsrecht-button' ),
+				'description'  => __( 'Ton- oder Videoaufnahmen oder Computersoftware, die in einer versiegelten Packung geliefert wurden und nach der Lieferung entsiegelt wurden.', 'widerrufsrecht-button' ),
 				'eu_reference' => 'Art. 16 lit. f',
-				'examples' => array(
+				'examples'     => array(
 					__( 'Geöffnete Software-DVDs', 'widerrufsrecht-button' ),
 					__( 'Entsiegelte Musik-CDs', 'widerrufsrecht-button' ),
-					__( 'Aktivierte Lizenzschlüssel', 'widerrufsrecht-button' )
-				)
+					__( 'Aktivierte Lizenzschlüssel', 'widerrufsrecht-button' ),
+				),
 			),
 			array(
-				'icon' => '📱',
-				'title' => __( 'Digitale Inhalte', 'widerrufsrecht-button' ),
-				'description' => __( 'Digitale Inhalte, die nicht auf einem körperlichen Datenträger geliefert werden, wenn die Ausführung mit ausdrücklicher Zustimmung des Verbrauchers vor Ablauf der Widerrufsfrist begonnen hat.', 'widerrufsrecht-button' ),
+				'icon'         => '📱',
+				'title'        => __( 'Digitale Inhalte', 'widerrufsrecht-button' ),
+				'description'  => __( 'Digitale Inhalte, die nicht auf einem körperlichen Datenträger geliefert werden, wenn die Ausführung mit ausdrücklicher Zustimmung des Verbrauchers vor Ablauf der Widerrufsfrist begonnen hat.', 'widerrufsrecht-button' ),
 				'eu_reference' => 'Art. 16 lit. m',
-				'examples' => array(
+				'examples'     => array(
 					__( 'Download-Software', 'widerrufsrecht-button' ),
 					__( 'E-Books nach Download', 'widerrufsrecht-button' ),
-					__( 'Streaming-Abonnements', 'widerrufsrecht-button' )
-				)
+					__( 'Streaming-Abonnements', 'widerrufsrecht-button' ),
+				),
 			),
 			array(
-				'icon' => '🛠️',
-				'title' => __( 'Dienstleistungen', 'widerrufsrecht-button' ),
-				'description' => __( 'Dienstleistungsverträge, nach deren vollständiger Erbringung durch den Unternehmer, wenn die Ausführung mit ausdrücklicher Zustimmung des Verbrauchers begonnen hat.', 'widerrufsrecht-button' ),
+				'icon'         => '🛠️',
+				'title'        => __( 'Dienstleistungen', 'widerrufsrecht-button' ),
+				'description'  => __( 'Dienstleistungsverträge, nach deren vollständiger Erbringung durch den Unternehmer, wenn die Ausführung mit ausdrücklicher Zustimmung des Verbrauchers begonnen hat.', 'widerrufsrecht-button' ),
 				'eu_reference' => 'Art. 16 lit. a',
-				'examples' => array(
+				'examples'     => array(
 					__( 'Vollständig erbrachte Reparaturen', 'widerrufsrecht-button' ),
 					__( 'Abgeschlossene Beratungsleistungen', 'widerrufsrecht-button' ),
-					__( 'Durchgeführte Installationen', 'widerrufsrecht-button' )
-				)
+					__( 'Durchgeführte Installationen', 'widerrufsrecht-button' ),
+				),
 			),
 			array(
-				'icon' => '📦',
-				'title' => __( 'Gemischte Waren', 'widerrufsrecht-button' ),
-				'description' => __( 'Waren, die nach ihrer Beschaffenheit mit anderen Gütern untrennbar vermischt wurden.', 'widerrufsrecht-button' ),
+				'icon'         => '📦',
+				'title'        => __( 'Gemischte Waren', 'widerrufsrecht-button' ),
+				'description'  => __( 'Waren, die nach ihrer Beschaffenheit mit anderen Gütern untrennbar vermischt wurden.', 'widerrufsrecht-button' ),
 				'eu_reference' => 'Art. 16 lit. d',
-				'examples' => array(
+				'examples'     => array(
 					__( 'Vermischte Flüssigkeiten', 'widerrufsrecht-button' ),
 					__( 'Individuell zusammengestellte Mischungen', 'widerrufsrecht-button' ),
-					__( 'Zusammengebaute Komponenten', 'widerrufsrecht-button' )
-				)
+					__( 'Zusammengebaute Komponenten', 'widerrufsrecht-button' ),
+				),
 			),
 			array(
-				'icon' => '📰',
-				'title' => __( 'Zeitungen und Zeitschriften', 'widerrufsrecht-button' ),
-				'description' => __( 'Zeitungen, Zeitschriften oder Illustrierte, außer bei Abonnementverträgen für die Lieferung solcher Publikationen.', 'widerrufsrecht-button' ),
+				'icon'         => '📰',
+				'title'        => __( 'Zeitungen und Zeitschriften', 'widerrufsrecht-button' ),
+				'description'  => __( 'Zeitungen, Zeitschriften oder Illustrierte, außer bei Abonnementverträgen für die Lieferung solcher Publikationen.', 'widerrufsrecht-button' ),
 				'eu_reference' => 'Art. 16 lit. g',
-				'examples' => array(
+				'examples'     => array(
 					__( 'Einzelne Tageszeitungen', 'widerrufsrecht-button' ),
 					__( 'Magazine und Fachzeitschriften', 'widerrufsrecht-button' ),
-					__( 'Wöchentliche Publikationen', 'widerrufsrecht-button' )
-				)
+					__( 'Wöchentliche Publikationen', 'widerrufsrecht-button' ),
+				),
 			),
 			array(
-				'icon' => '🎰',
-				'title' => __( 'Gewinnspiele und Lotterien', 'widerrufsrecht-button' ),
-				'description' => __( 'Gewinnspiele oder Lotterien mit Geldgewinn.', 'widerrufsrecht-button' ),
+				'icon'         => '🎰',
+				'title'        => __( 'Gewinnspiele und Lotterien', 'widerrufsrecht-button' ),
+				'description'  => __( 'Gewinnspiele oder Lotterien mit Geldgewinn.', 'widerrufsrecht-button' ),
 				'eu_reference' => 'Art. 16 lit. k',
-				'examples' => array(
+				'examples'     => array(
 					__( 'Lotterielos-Käufe', 'widerrufsrecht-button' ),
 					__( 'Online-Gewinnspiele', 'widerrufsrecht-button' ),
-					__( 'Sportwetten', 'widerrufsrecht-button' )
-				)
+					__( 'Sportwetten', 'widerrufsrecht-button' ),
+				),
 			),
 			array(
-				'icon' => '🏨',
-				'title' => __( 'Notwendige Reparaturen', 'widerrufsrecht-button' ),
-				'description' => __( 'Lieferung von Waren oder Erbringung von Dienstleistungen im Rahmen von Notfallreparaturen oder Instandhaltung, um die vom Verbraucher ausdrücklich gewünschten sofortigen Bedürfnisse zu befriedigen.', 'widerrufsrecht-button' ),
+				'icon'         => '🏨',
+				'title'        => __( 'Notwendige Reparaturen', 'widerrufsrecht-button' ),
+				'description'  => __( 'Lieferung von Waren oder Erbringung von Dienstleistungen im Rahmen von Notfallreparaturen oder Instandhaltung, um die vom Verbraucher ausdrücklich gewünschten sofortigen Bedürfnisse zu befriedigen.', 'widerrufsrecht-button' ),
 				'eu_reference' => 'Art. 16 lit. i',
-				'examples' => array(
+				'examples'     => array(
 					__( 'Notfall-Rohrreparaturen', 'widerrufsrecht-button' ),
 					__( 'Sofort-Glasersatz', 'widerrufsrecht-button' ),
-					__( 'Notfall-Elektrikerarbeiten', 'widerrufsrecht-button' )
-				)
-			)
+					__( 'Notfall-Elektrikerarbeiten', 'widerrufsrecht-button' ),
+				),
+			),
 		);
 	}
 }

@@ -25,26 +25,26 @@ class WithdrawalPeriods {
 		}
 
 		$deadline_type = self::determine_deadline_type( $order );
-		
+
 		switch ( $deadline_type ) {
 			case 'goods_single':
 				return self::calculate_goods_deadline( $order );
-				
+
 			case 'goods_multiple':
 				return self::calculate_multiple_goods_deadline( $order );
-				
+
 			case 'goods_installments':
 				return self::calculate_installment_goods_deadline( $order );
-				
+
 			case 'services':
 				return self::calculate_services_deadline( $order );
-				
+
 			case 'digital_content':
 				return self::calculate_digital_content_deadline( $order );
-				
+
 			case 'mixed':
 				return self::calculate_mixed_contract_deadline( $order );
-				
+
 			default:
 				return self::calculate_default_deadline( $order );
 		}
@@ -57,11 +57,11 @@ class WithdrawalPeriods {
 	 * @return string Deadline type.
 	 */
 	private static function determine_deadline_type( \WC_Order $order ): string {
-		$has_physical_goods = false;
-		$has_digital_content = false;
-		$has_services = false;
+		$has_physical_goods      = false;
+		$has_digital_content     = false;
+		$has_services            = false;
 		$has_multiple_deliveries = false;
-		$has_installments = false;
+		$has_installments        = false;
 
 		foreach ( $order->get_items() as $item ) {
 			$product = $item->get_product();
@@ -91,9 +91,9 @@ class WithdrawalPeriods {
 		}
 
 		// Determine contract type
-		$total_types = ( $has_physical_goods ? 1 : 0 ) + 
-					   ( $has_digital_content ? 1 : 0 ) + 
-					   ( $has_services ? 1 : 0 );
+		$total_types = ( $has_physical_goods ? 1 : 0 ) +
+						( $has_digital_content ? 1 : 0 ) +
+						( $has_services ? 1 : 0 );
 
 		if ( $total_types > 1 ) {
 			return 'mixed';
@@ -125,8 +125,8 @@ class WithdrawalPeriods {
 	 * Configured days from the day of receipt of goods
 	 */
 	private static function calculate_goods_deadline( \WC_Order $order ): int {
-		$delivery_date = self::get_goods_delivery_date( $order );
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$delivery_date   = self::get_goods_delivery_date( $order );
+		$options         = get_option( 'widerrufsrecht_button_options', array() );
 		$withdrawal_days = intval( $options['withdrawal_days'] ?? 14 );
 		return self::set_deadline_to_end_of_day( $delivery_date + ( $withdrawal_days * DAY_IN_SECONDS ) );
 	}
@@ -137,8 +137,8 @@ class WithdrawalPeriods {
 	 */
 	private static function calculate_multiple_goods_deadline( \WC_Order $order ): int {
 		$last_delivery_date = self::get_last_goods_delivery_date( $order );
-		$options = get_option( 'widerrufsrecht_button_options', array() );
-		$withdrawal_days = intval( $options['withdrawal_days'] ?? 14 );
+		$options            = get_option( 'widerrufsrecht_button_options', array() );
+		$withdrawal_days    = intval( $options['withdrawal_days'] ?? 14 );
 		return self::set_deadline_to_end_of_day( $last_delivery_date + ( $withdrawal_days * DAY_IN_SECONDS ) );
 	}
 
@@ -148,8 +148,8 @@ class WithdrawalPeriods {
 	 */
 	private static function calculate_installment_goods_deadline( \WC_Order $order ): int {
 		$first_delivery_date = self::get_first_installment_delivery_date( $order );
-		$options = get_option( 'widerrufsrecht_button_options', array() );
-		$withdrawal_days = intval( $options['withdrawal_days'] ?? 14 );
+		$options             = get_option( 'widerrufsrecht_button_options', array() );
+		$withdrawal_days     = intval( $options['withdrawal_days'] ?? 14 );
 		return self::set_deadline_to_end_of_day( $first_delivery_date + ( $withdrawal_days * DAY_IN_SECONDS ) );
 	}
 
@@ -158,8 +158,8 @@ class WithdrawalPeriods {
 	 * Configured days from the day of contract conclusion
 	 */
 	private static function calculate_services_deadline( \WC_Order $order ): int {
-		$contract_date = $order->get_date_created()->getTimestamp();
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$contract_date   = $order->get_date_created()->getTimestamp();
+		$options         = get_option( 'widerrufsrecht_button_options', array() );
 		$withdrawal_days = intval( $options['withdrawal_days'] ?? 14 );
 		return self::set_deadline_to_end_of_day( $contract_date + ( $withdrawal_days * DAY_IN_SECONDS ) );
 	}
@@ -170,12 +170,12 @@ class WithdrawalPeriods {
 	 * or from when performance began with consent
 	 */
 	private static function calculate_digital_content_deadline( \WC_Order $order ): int {
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$options         = get_option( 'widerrufsrecht_button_options', array() );
 		$withdrawal_days = intval( $options['withdrawal_days'] ?? 14 );
-		
+
 		// Check if performance has begun with express consent
 		$performance_start = self::get_digital_content_performance_start( $order );
-		
+
 		if ( $performance_start ) {
 			return self::set_deadline_to_end_of_day( $performance_start + ( $withdrawal_days * DAY_IN_SECONDS ) );
 		}
@@ -217,8 +217,8 @@ class WithdrawalPeriods {
 	 * Calculate default deadline (fallback)
 	 */
 	private static function calculate_default_deadline( \WC_Order $order ): int {
-		$contract_date = $order->get_date_created()->getTimestamp();
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$contract_date   = $order->get_date_created()->getTimestamp();
+		$options         = get_option( 'widerrufsrecht_button_options', array() );
 		$withdrawal_days = intval( $options['withdrawal_days'] ?? 14 );
 		return self::set_deadline_to_end_of_day( $contract_date + ( $withdrawal_days * DAY_IN_SECONDS ) );
 	}
@@ -248,9 +248,9 @@ class WithdrawalPeriods {
 		}
 
 		// Ultimate fallback: Order date + configured additional shipping days
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$options                  = get_option( 'widerrufsrecht_button_options', array() );
 		$additional_shipping_days = intval( $options['shipping_buffer_days'] ?? 0 );
-		
+
 		return $order->get_date_created()->getTimestamp() + ( $additional_shipping_days * DAY_IN_SECONDS );
 	}
 
@@ -313,14 +313,14 @@ class WithdrawalPeriods {
 	 */
 	private static function get_estimated_delivery_days( \WC_Order $order ): int {
 		// Get configured additional shipping days from settings
-		$options = get_option( 'widerrufsrecht_button_options', array() );
+		$options                  = get_option( 'widerrufsrecht_button_options', array() );
 		$additional_shipping_days = intval( $options['shipping_buffer_days'] ?? 0 );
 
 		// Check shipping method for special cases
 		$shipping_methods = $order->get_shipping_methods();
 		foreach ( $shipping_methods as $shipping_method ) {
 			$method_id = $shipping_method->get_method_id();
-			
+
 			switch ( $method_id ) {
 				case 'local_pickup':
 					return 0; // Immediate pickup
@@ -350,9 +350,9 @@ class WithdrawalPeriods {
 		}
 
 		// Check product categories
-		$categories = wp_get_post_terms( $product->get_id(), 'product_cat', array( 'fields' => 'slugs' ) );
+		$categories         = wp_get_post_terms( $product->get_id(), 'product_cat', array( 'fields' => 'slugs' ) );
 		$digital_categories = array( 'digital-downloads', 'ebooks', 'software', 'music', 'videos', 'games' );
-		
+
 		return ! empty( array_intersect( $categories, $digital_categories ) );
 	}
 
@@ -364,35 +364,35 @@ class WithdrawalPeriods {
 	 */
 	public static function get_period_information( \WC_Order $order ): array {
 		$deadline = self::calculate_withdrawal_deadline( $order );
-		
+
 		if ( ! $deadline ) {
 			return array(
 				'has_withdrawal_right' => false,
-				'reason' => __( 'Ausnahme vom Widerrufsrecht', 'widerrufsrecht-button' ),
+				'reason'               => __( 'Ausnahme vom Widerrufsrecht', 'widerrufsrecht-button' ),
 			);
 		}
 
-		$deadline_type = self::determine_deadline_type( $order );
+		$deadline_type     = self::determine_deadline_type( $order );
 		$remaining_seconds = $deadline - time();
-		$remaining_days = max( 0, (int) ceil( $remaining_seconds / DAY_IN_SECONDS ) );
+		$remaining_days    = max( 0, (int) ceil( $remaining_seconds / DAY_IN_SECONDS ) );
 
 		$type_descriptions = array(
-			'goods_single' => __( 'Frist beginnt ab Warenerhalt', 'widerrufsrecht-button' ),
-			'goods_multiple' => __( 'Frist beginnt ab Erhalt der letzten Ware', 'widerrufsrecht-button' ),
+			'goods_single'       => __( 'Frist beginnt ab Warenerhalt', 'widerrufsrecht-button' ),
+			'goods_multiple'     => __( 'Frist beginnt ab Erhalt der letzten Ware', 'widerrufsrecht-button' ),
 			'goods_installments' => __( 'Frist beginnt ab Erhalt der ersten Teillieferung', 'widerrufsrecht-button' ),
-			'services' => __( 'Frist beginnt ab Vertragsabschluss', 'widerrufsrecht-button' ),
-			'digital_content' => __( 'Frist beginnt ab Vertragsabschluss oder Beginn der Ausführung', 'widerrufsrecht-button' ),
-			'mixed' => __( 'Frist richtet sich nach Art der Leistung', 'widerrufsrecht-button' ),
+			'services'           => __( 'Frist beginnt ab Vertragsabschluss', 'widerrufsrecht-button' ),
+			'digital_content'    => __( 'Frist beginnt ab Vertragsabschluss oder Beginn der Ausführung', 'widerrufsrecht-button' ),
+			'mixed'              => __( 'Frist richtet sich nach Art der Leistung', 'widerrufsrecht-button' ),
 		);
 
 		return array(
 			'has_withdrawal_right' => $remaining_seconds > 0,
-			'deadline_timestamp' => $deadline,
-			'deadline_formatted' => wp_date( 'd.m.Y', $deadline ),
-			'remaining_days' => $remaining_days,
-			'deadline_type' => $deadline_type,
-			'type_description' => $type_descriptions[ $deadline_type ] ?? '',
-			'is_expired' => $remaining_seconds <= 0,
+			'deadline_timestamp'   => $deadline,
+			'deadline_formatted'   => wp_date( 'd.m.Y', $deadline ),
+			'remaining_days'       => $remaining_days,
+			'deadline_type'        => $deadline_type,
+			'type_description'     => $type_descriptions[ $deadline_type ] ?? '',
+			'is_expired'           => $remaining_seconds <= 0,
 		);
 	}
 
@@ -425,26 +425,30 @@ class WithdrawalPeriods {
 			<p class="form-field form-field-wide">
 				<label for="_digital_performance_start_date"><?php esc_html_e( 'Beginn digitale Leistungserbringung:', 'widerrufsrecht-button' ); ?></label>
 				<input type="datetime-local" id="_digital_performance_start_date" name="_digital_performance_start_date" 
-					   value="<?php echo esc_attr( $order->get_meta( '_digital_performance_start_date' ) ); ?>" />
+						value="<?php echo esc_attr( $order->get_meta( '_digital_performance_start_date' ) ); ?>" />
 			</p>
 			
 			<?php
 			$period_info = self::get_period_information( $order );
 			if ( $period_info['has_withdrawal_right'] || isset( $period_info['deadline_formatted'] ) ) :
-			?>
+				?>
 			<p class="form-field form-field-wide">
 				<strong><?php esc_html_e( 'Berechnete Widerrufsfrist:', 'widerrufsrecht-button' ); ?></strong><br>
 				<?php if ( $period_info['has_withdrawal_right'] ) : ?>
-					<?php printf( 
-						esc_html__( 'Bis %s (%d Tage verbleibend)', 'widerrufsrecht-button' ),
+					<?php
+					printf(
+						esc_html__( 'Bis %1$s (%2$d Tage verbleibend)', 'widerrufsrecht-button' ),
 						esc_html( $period_info['deadline_formatted'] ),
 						esc_html( $period_info['remaining_days'] )
-					); ?>
+					);
+					?>
 				<?php else : ?>
 					<span style="color: #d63638;">
-						<?php echo isset( $period_info['deadline_formatted'] ) ? 
+						<?php
+						echo isset( $period_info['deadline_formatted'] ) ?
 							sprintf( esc_html__( 'Abgelaufen seit %s', 'widerrufsrecht-button' ), esc_html( $period_info['deadline_formatted'] ) ) :
-							esc_html( $period_info['reason'] ?? __( 'Kein Widerrufsrecht', 'widerrufsrecht-button' ) ); ?>
+							esc_html( $period_info['reason'] ?? __( 'Kein Widerrufsrecht', 'widerrufsrecht-button' ) );
+						?>
 					</span>
 				<?php endif; ?>
 				<br><small><?php echo esc_html( $period_info['type_description'] ?? '' ); ?></small>
@@ -459,7 +463,7 @@ class WithdrawalPeriods {
 	 */
 	public static function save_delivery_tracking_fields( int $order_id ): void {
 		$fields = array( '_delivery_date', '_shipping_date', '_digital_performance_start_date' );
-		
+
 		foreach ( $fields as $field ) {
 			if ( isset( $_POST[ $field ] ) ) {
 				update_post_meta( $order_id, $field, sanitize_text_field( $_POST[ $field ] ) );

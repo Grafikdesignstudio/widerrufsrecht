@@ -8,8 +8,8 @@
 require_once '../../../wp-load.php';
 
 // Check if user is admin
-if (!current_user_can('manage_options')) {
-    die('Access denied');
+if ( ! current_user_can( 'manage_options' ) ) {
+	die( 'Access denied' );
 }
 
 echo "Flushing rewrite rules...\n";
@@ -21,6 +21,5 @@ echo "✅ Rewrite rules flushed successfully!\n";
 echo "The /my-account/withdrawal/ endpoint should now work.\n";
 
 // Clean up - delete this file after use
-unlink(__FILE__);
+unlink( __FILE__ );
 echo "🗑️ Temporary script deleted.\n";
-?>

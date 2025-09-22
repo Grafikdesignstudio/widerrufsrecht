@@ -11,228 +11,260 @@ use Psr\Log\LoggerInterface;
 use Widerrufsrecht\Api\Domain\Webhooks\WebhookVerifier;
 use Widerrufsrecht\Api\Support\Clock;
 
-class WebhookController
-{
-    public function __construct(
-        private WebhookVerifier $webhookVerifier,
-        private Connection $db,
-        private LoggerInterface $logger
-    ) {
-    }
+class WebhookController {
 
-    public function handle(Request $request, Response $response): Response
-    {
-        try {
-            // Get signature from header
-            $signature = $request->getHeaderLine('X-Widerruf-Signature');
-            $payload = (string) $request->getBody();
+	public function __construct(
+		private WebhookVerifier $webhookVerifier,
+		private Connection $db,
+		private LoggerInterface $logger
+	) {
+	}
 
-            // Verify webhook signature
-            if (!$this->webhookVerifier->verify($payload, $signature)) {
-                $this->logger->warning('Invalid webhook signature', [
-                    'signature' => $signature,
-                    'ip'        => $this->getClientIp($request),
-                ]);
+	public function handle( Request $request, Response $response ): Response {
+		try {
+			// Get signature from header
+			$signature = $request->getHeaderLine( 'X-Widerruf-Signature' );
+			$payload   = (string) $request->getBody();
 
-                return $this->jsonError($response, 'Invalid signature', 'INVALID_SIGNATURE', 401);
-            }
+			// Verify webhook signature
+			if ( ! $this->webhookVerifier->verify( $payload, $signature ) ) {
+				$this->logger->warning(
+					'Invalid webhook signature',
+					[
+						'signature' => $signature,
+						'ip'        => $this->getClientIp( $request ),
+					]
+				);
 
-            // Parse payload
-            $data = json_decode($payload, true);
-            if (null === $data) {
-                return $this->jsonError($response, 'Invalid JSON payload', 'INVALID_PAYLOAD', 400);
-            }
+				return $this->jsonError( $response, 'Invalid signature', 'INVALID_SIGNATURE', 401 );
+			}
 
-            $event = $data['event'] ?? '';
-            $eventData = $data['data'] ?? [];
+			// Parse payload
+			$data = json_decode( $payload, true );
+			if ( null === $data ) {
+				return $this->jsonError( $response, 'Invalid JSON payload', 'INVALID_PAYLOAD', 400 );
+			}
 
-            if (empty($event)) {
-                return $this->jsonError($response, 'Missing event field', 'MISSING_FIELD', 400);
-            }
+			$event     = $data['event'] ?? '';
+			$eventData = $data['data'] ?? [];
 
-            // Validate event data
-            if (!$this->webhookVerifier->validateEventData($event, $eventData)) {
-                return $this->jsonError($response, 'Invalid event data', 'INVALID_EVENT_DATA', 400);
-            }
+			if ( empty( $event ) ) {
+				return $this->jsonError( $response, 'Missing event field', 'MISSING_FIELD', 400 );
+			}
 
-            // Store webhook for processing
-            $this->storeWebhook($event, $eventData, $signature);
+			// Validate event data
+			if ( ! $this->webhookVerifier->validateEventData( $event, $eventData ) ) {
+				return $this->jsonError( $response, 'Invalid event data', 'INVALID_EVENT_DATA', 400 );
+			}
 
-            // Process webhook immediately (could be queued for better performance)
-            $this->processWebhook($event, $eventData);
+			// Store webhook for processing
+			$this->storeWebhook( $event, $eventData, $signature );
 
-            $this->logger->info('Webhook processed successfully', [
-                'event'       => $event,
-                'license_key' => isset($eventData['license_key']) ? substr($eventData['license_key'], 0, 8) . '...' : null,
-            ]);
+			// Process webhook immediately (could be queued for better performance)
+			$this->processWebhook( $event, $eventData );
 
-            return $this->jsonSuccess($response, [
-                'status'    => 'received',
-                'event'     => $event,
-                'timestamp' => date('c'),
-            ]);
-        } catch (\Exception $e) {
-            $this->logger->error('Webhook processing failed', [
-                'error' => $e->getMessage(),
-                'event' => $event ?? 'unknown',
-            ]);
+			$this->logger->info(
+				'Webhook processed successfully',
+				[
+					'event'       => $event,
+					'license_key' => isset( $eventData['license_key'] ) ? substr( $eventData['license_key'], 0, 8 ) . '...' : null,
+				]
+			);
 
-            return $this->jsonError($response, 'Internal server error', 'INTERNAL_ERROR', 500);
-        }
-    }
+			return $this->jsonSuccess(
+				$response,
+				[
+					'status'    => 'received',
+					'event'     => $event,
+					'timestamp' => date( 'c' ),
+				]
+			);
+		} catch ( \Exception $e ) {
+			$this->logger->error(
+				'Webhook processing failed',
+				[
+					'error' => $e->getMessage(),
+					'event' => $event ?? 'unknown',
+				]
+			);
 
-    private function storeWebhook(string $event, array $data, string $signature): void
-    {
-        try {
-            $this->db->insert('webhooks', [
-                'event'      => $event,
-                'payload'    => json_encode($data),
-                'signature'  => $signature,
-                'created_at' => Clock::now()->format('Y-m-d H:i:s'),
-            ]);
-        } catch (\Exception $e) {
-            $this->logger->warning('Failed to store webhook', [
-                'event' => $event,
-                'error' => $e->getMessage(),
-            ]);
-            // Don't fail the webhook processing if storage fails
-        }
-    }
+			return $this->jsonError( $response, 'Internal server error', 'INTERNAL_ERROR', 500 );
+		}
+	}
 
-    private function processWebhook(string $event, array $data): void
-    {
-        switch ($event) {
-            case 'license.updated':
-                $this->handleLicenseUpdated($data);
-                break;
+	private function storeWebhook( string $event, array $data, string $signature ): void {
+		try {
+			$this->db->insert(
+				'webhooks',
+				[
+					'event'      => $event,
+					'payload'    => json_encode( $data ),
+					'signature'  => $signature,
+					'created_at' => Clock::now()->format( 'Y-m-d H:i:s' ),
+				]
+			);
+		} catch ( \Exception $e ) {
+			$this->logger->warning(
+				'Failed to store webhook',
+				[
+					'event' => $event,
+					'error' => $e->getMessage(),
+				]
+			);
+			// Don't fail the webhook processing if storage fails
+		}
+	}
 
-            case 'license.revoked':
-                $this->handleLicenseRevoked($data);
-                break;
+	private function processWebhook( string $event, array $data ): void {
+		switch ( $event ) {
+			case 'license.updated':
+				$this->handleLicenseUpdated( $data );
+				break;
 
-            case 'license.created':
-                $this->handleLicenseCreated($data);
-                break;
+			case 'license.revoked':
+				$this->handleLicenseRevoked( $data );
+				break;
 
-            case 'domain.activated':
-                $this->handleDomainActivated($data);
-                break;
+			case 'license.created':
+				$this->handleLicenseCreated( $data );
+				break;
 
-            default:
-                $this->logger->info('Unknown webhook event', ['event' => $event]);
-        }
-    }
+			case 'domain.activated':
+				$this->handleDomainActivated( $data );
+				break;
 
-    private function handleLicenseUpdated(array $data): void
-    {
-        $licenseKey = $data['license_key'];
-        $updates = [];
+			default:
+				$this->logger->info( 'Unknown webhook event', [ 'event' => $event ] );
+		}
+	}
 
-        if (isset($data['status'])) {
-            $updates['status'] = $data['status'];
-        }
+	private function handleLicenseUpdated( array $data ): void {
+		$licenseKey = $data['license_key'];
+		$updates    = [];
 
-        if (isset($data['expires_at'])) {
-            $updates['expires_at'] = $data['expires_at'];
-        }
+		if ( isset( $data['status'] ) ) {
+			$updates['status'] = $data['status'];
+		}
 
-        if (isset($data['auto_renew'])) {
-            $updates['auto_renew'] = $data['auto_renew'] ? 1 : 0;
-        }
+		if ( isset( $data['expires_at'] ) ) {
+			$updates['expires_at'] = $data['expires_at'];
+		}
 
-        if (!empty($updates)) {
-            $updates['updated_at'] = Clock::now()->format('Y-m-d H:i:s');
+		if ( isset( $data['auto_renew'] ) ) {
+			$updates['auto_renew'] = $data['auto_renew'] ? 1 : 0;
+		}
 
-            try {
-                $this->db->update('licenses', $updates, ['key' => $licenseKey]);
+		if ( ! empty( $updates ) ) {
+			$updates['updated_at'] = Clock::now()->format( 'Y-m-d H:i:s' );
 
-                $this->logger->info('License updated via webhook', [
-                    'license_key' => substr($licenseKey, 0, 8) . '...',
-                    'updates'     => array_keys($updates),
-                ]);
-            } catch (\Exception $e) {
-                $this->logger->error('Failed to update license via webhook', [
-                    'license_key' => substr($licenseKey, 0, 8) . '...',
-                    'error'       => $e->getMessage(),
-                ]);
-            }
-        }
-    }
+			try {
+				$this->db->update( 'licenses', $updates, [ 'key' => $licenseKey ] );
 
-    private function handleLicenseRevoked(array $data): void
-    {
-        $licenseKey = $data['license_key'];
-        $reason = $data['reason'] ?? 'webhook';
+				$this->logger->info(
+					'License updated via webhook',
+					[
+						'license_key' => substr( $licenseKey, 0, 8 ) . '...',
+						'updates'     => array_keys( $updates ),
+					]
+				);
+			} catch ( \Exception $e ) {
+				$this->logger->error(
+					'Failed to update license via webhook',
+					[
+						'license_key' => substr( $licenseKey, 0, 8 ) . '...',
+						'error'       => $e->getMessage(),
+					]
+				);
+			}
+		}
+	}
 
-        try {
-            $this->db->update('licenses', [
-                'status'     => 'revoked',
-                'updated_at' => Clock::now()->format('Y-m-d H:i:s'),
-            ], ['key' => $licenseKey]);
+	private function handleLicenseRevoked( array $data ): void {
+		$licenseKey = $data['license_key'];
+		$reason     = $data['reason'] ?? 'webhook';
 
-            $this->logger->info('License revoked via webhook', [
-                'license_key' => substr($licenseKey, 0, 8) . '...',
-                'reason'      => $reason,
-            ]);
-        } catch (\Exception $e) {
-            $this->logger->error('Failed to revoke license via webhook', [
-                'license_key' => substr($licenseKey, 0, 8) . '...',
-                'error'       => $e->getMessage(),
-            ]);
-        }
-    }
+		try {
+			$this->db->update(
+				'licenses',
+				[
+					'status'     => 'revoked',
+					'updated_at' => Clock::now()->format( 'Y-m-d H:i:s' ),
+				],
+				[ 'key' => $licenseKey ]
+			);
 
-    private function handleLicenseCreated(array $data): void
-    {
-        // This might be used for notifications or analytics
-        $this->logger->info('License created notification received via webhook', [
-            'license_key' => substr($data['license_key'], 0, 8) . '...',
-            'plan'        => $data['plan'] ?? 'unknown',
-        ]);
-    }
+			$this->logger->info(
+				'License revoked via webhook',
+				[
+					'license_key' => substr( $licenseKey, 0, 8 ) . '...',
+					'reason'      => $reason,
+				]
+			);
+		} catch ( \Exception $e ) {
+			$this->logger->error(
+				'Failed to revoke license via webhook',
+				[
+					'license_key' => substr( $licenseKey, 0, 8 ) . '...',
+					'error'       => $e->getMessage(),
+				]
+			);
+		}
+	}
 
-    private function handleDomainActivated(array $data): void
-    {
-        // This might be used for notifications or analytics
-        $this->logger->info('Domain activated notification received via webhook', [
-            'license_key' => substr($data['license_key'], 0, 8) . '...',
-            'domain'      => $data['domain'] ?? 'unknown',
-        ]);
-    }
+	private function handleLicenseCreated( array $data ): void {
+		// This might be used for notifications or analytics
+		$this->logger->info(
+			'License created notification received via webhook',
+			[
+				'license_key' => substr( $data['license_key'], 0, 8 ) . '...',
+				'plan'        => $data['plan'] ?? 'unknown',
+			]
+		);
+	}
 
-    private function getClientIp(Request $request): string
-    {
-        $serverParams = $request->getServerParams();
+	private function handleDomainActivated( array $data ): void {
+		// This might be used for notifications or analytics
+		$this->logger->info(
+			'Domain activated notification received via webhook',
+			[
+				'license_key' => substr( $data['license_key'], 0, 8 ) . '...',
+				'domain'      => $data['domain'] ?? 'unknown',
+			]
+		);
+	}
 
-        return $serverParams['HTTP_X_FORWARDED_FOR'] ??
-               $serverParams['HTTP_X_REAL_IP'] ??
-               $serverParams['REMOTE_ADDR'] ??
-               'unknown';
-    }
+	private function getClientIp( Request $request ): string {
+		$serverParams = $request->getServerParams();
 
-    private function jsonSuccess(Response $response, array $data, int $statusCode = 200): Response
-    {
-        $payload = json_encode($data);
-        $response->getBody()->write($payload);
+		return $serverParams['HTTP_X_FORWARDED_FOR'] ??
+				$serverParams['HTTP_X_REAL_IP'] ??
+				$serverParams['REMOTE_ADDR'] ??
+				'unknown';
+	}
 
-        return $response
-            ->withStatus($statusCode)
-            ->withHeader('Content-Type', 'application/json');
-    }
+	private function jsonSuccess( Response $response, array $data, int $statusCode = 200 ): Response {
+		$payload = json_encode( $data );
+		$response->getBody()->write( $payload );
 
-    private function jsonError(Response $response, string $message, string $code, int $statusCode): Response
-    {
-        $payload = json_encode([
-            'error'     => true,
-            'message'   => $message,
-            'code'      => $code,
-            'timestamp' => date('c'),
-        ]);
+		return $response
+			->withStatus( $statusCode )
+			->withHeader( 'Content-Type', 'application/json' );
+	}
 
-        $response->getBody()->write($payload);
+	private function jsonError( Response $response, string $message, string $code, int $statusCode ): Response {
+		$payload = json_encode(
+			[
+				'error'     => true,
+				'message'   => $message,
+				'code'      => $code,
+				'timestamp' => date( 'c' ),
+			]
+		);
 
-        return $response
-            ->withStatus($statusCode)
-            ->withHeader('Content-Type', 'application/json');
-    }
+		$response->getBody()->write( $payload );
+
+		return $response
+			->withStatus( $statusCode )
+			->withHeader( 'Content-Type', 'application/json' );
+	}
 }

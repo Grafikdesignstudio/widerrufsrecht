@@ -18,7 +18,7 @@ class DomainUtil {
 		// If it looks like a URL, parse it
 		if ( strpos( $url_or_host, '://' ) !== false ) {
 			$parsed = parse_url( $url_or_host );
-			$host = $parsed['host'] ?? '';
+			$host   = $parsed['host'] ?? '';
 		} else {
 			$host = $url_or_host;
 		}

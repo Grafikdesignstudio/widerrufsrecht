@@ -18,11 +18,13 @@ class LogListTable extends \WP_List_Table {
 	private const PER_PAGE = 20;
 
 	public function __construct() {
-		parent::__construct( array(
-			'singular' => 'widerruf-log',
-			'plural'   => 'widerruf-logs',
-			'ajax'     => false,
-		) );
+		parent::__construct(
+			array(
+				'singular' => 'widerruf-log',
+				'plural'   => 'widerruf-logs',
+				'ajax'     => false,
+			)
+		);
 	}
 
 	public function get_columns(): array {
@@ -53,7 +55,7 @@ class LogListTable extends \WP_List_Table {
 		switch ( $column_name ) {
 			case 'id':
 				return '<code>' . esc_html( substr( $item['id'] ?? '', 0, 8 ) ) . '...</code>';
-			
+
 			case 'ts':
 				$date = $item['ts'] ?? '';
 				if ( $date ) {
@@ -63,14 +65,14 @@ class LogListTable extends \WP_List_Table {
 					}
 				}
 				return esc_html( $date );
-			
+
 			case 'name':
 				return esc_html( $item['name'] ?? '' );
-			
+
 			case 'email':
 				$email = $item['email'] ?? '';
 				return $email ? '<a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a>' : '';
-			
+
 			case 'order_id':
 				$order_id = $item['order_id'] ?? '';
 				if ( $order_id ) {
@@ -78,39 +80,42 @@ class LogListTable extends \WP_List_Table {
 					return '<a href="' . esc_url( $order_url ) . '" target="_blank">#' . esc_html( $order_id ) . '</a>';
 				}
 				return '<em>Keine</em>';
-			
+
 			case 'channel':
 				return esc_html( ucfirst( str_replace( '_', ' ', $item['channel'] ?? '' ) ) );
-			
+
 			case 'ip':
 				return esc_html( $item['ip'] ?? '' );
-			
+
 			case 'attachments':
 				$count = 0;
 				if ( ! empty( $item['attachment_ids'] ) && is_array( $item['attachment_ids'] ) ) {
 					$count = count( $item['attachment_ids'] );
 				}
 				return $count > 0 ? esc_html( $count ) : '—';
-			
+
 			case 'sent_ok':
 				if ( ! empty( $item['sent_ok'] ) ) {
 					return '<span style="color: #46b450;">✓ Ja</span>';
 				} else {
 					return '<span style="color: #dc3232;">✗ Nein</span>';
 				}
-			
+
 			default:
 				return esc_html( $item[ $column_name ] ?? '' );
 		}
 	}
 
 	public function column_id( $item ) {
-		$view_url = add_query_arg( array(
-			'page'     => sanitize_text_field( $_GET['page'] ?? '' ),
-			'action'   => 'view',
-			'id'       => $item['id'],
-			'_wpnonce' => wp_create_nonce( 'widerruf_admin_view' ),
-		), admin_url( 'admin.php' ) );
+		$view_url = add_query_arg(
+			array(
+				'page'     => sanitize_text_field( $_GET['page'] ?? '' ),
+				'action'   => 'view',
+				'id'       => $item['id'],
+				'_wpnonce' => wp_create_nonce( 'widerruf_admin_view' ),
+			),
+			admin_url( 'admin.php' )
+		);
 
 		$actions = array(
 			'view' => '<a href="' . esc_url( $view_url ) . '">Anzeigen</a>',
@@ -122,9 +127,9 @@ class LogListTable extends \WP_List_Table {
 	}
 
 	public function prepare_items(): void {
-		$columns = $this->get_columns();
-		$hidden = array();
-		$sortable = $this->get_sortable_columns();
+		$columns               = $this->get_columns();
+		$hidden                = array();
+		$sortable              = $this->get_sortable_columns();
 		$this->_column_headers = array( $columns, $hidden, $sortable );
 
 		// Get current page
@@ -140,26 +145,28 @@ class LogListTable extends \WP_List_Table {
 		);
 
 		// Get log data
-		$log = get_option( 'widerrufsrecht_button_log', array() );
+		$log          = get_option( 'widerrufsrecht_button_log', array() );
 		$filtered_log = $this->filter_log_entries( $log, $filters );
 
 		// Sort data
-		$orderby = sanitize_text_field( $_GET['orderby'] ?? 'ts' );
-		$order = sanitize_text_field( $_GET['order'] ?? 'desc' );
+		$orderby      = sanitize_text_field( $_GET['orderby'] ?? 'ts' );
+		$order        = sanitize_text_field( $_GET['order'] ?? 'desc' );
 		$filtered_log = $this->sort_log_entries( $filtered_log, $orderby, $order );
 
 		// Pagination
 		$total_items = count( $filtered_log );
-		$per_page = self::PER_PAGE;
-		$offset = ( $current_page - 1 ) * $per_page;
+		$per_page    = self::PER_PAGE;
+		$offset      = ( $current_page - 1 ) * $per_page;
 
 		$this->items = array_slice( $filtered_log, $offset, $per_page );
 
-		$this->set_pagination_args( array(
-			'total_items' => $total_items,
-			'per_page'    => $per_page,
-			'total_pages' => ceil( $total_items / $per_page ),
-		) );
+		$this->set_pagination_args(
+			array(
+				'total_items' => $total_items,
+				'per_page'    => $per_page,
+				'total_pages' => ceil( $total_items / $per_page ),
+			)
+		);
 	}
 
 	private function filter_log_entries( array $log, array $filters ): array {
@@ -192,8 +199,7 @@ class LogListTable extends \WP_List_Table {
 			// Email sent filter
 			if ( ! empty( $filters['email_sent'] ) ) {
 				$sent_ok = ! empty( $entry['sent_ok'] );
-				if ( 
-					( $filters['email_sent'] === 'yes' && ! $sent_ok ) ||
+				if ( ( $filters['email_sent'] === 'yes' && ! $sent_ok ) ||
 					( $filters['email_sent'] === 'no' && $sent_ok )
 				) {
 					continue;
@@ -203,12 +209,12 @@ class LogListTable extends \WP_List_Table {
 			// Search filter (name, email, order_id)
 			if ( ! empty( $filters['s'] ) ) {
 				$search_term = strtolower( $filters['s'] );
-				$searchable = strtolower( 
-					( $entry['name'] ?? '' ) . ' ' . 
-					( $entry['email'] ?? '' ) . ' ' . 
+				$searchable  = strtolower(
+					( $entry['name'] ?? '' ) . ' ' .
+					( $entry['email'] ?? '' ) . ' ' .
 					( $entry['order_id'] ?? '' )
 				);
-				
+
 				if ( strpos( $searchable, $search_term ) === false ) {
 					continue;
 				}
@@ -221,24 +227,27 @@ class LogListTable extends \WP_List_Table {
 	}
 
 	private function sort_log_entries( array $log, string $orderby, string $order ): array {
-		usort( $log, function( $a, $b ) use ( $orderby, $order ) {
-			$val_a = $a[ $orderby ] ?? '';
-			$val_b = $b[ $orderby ] ?? '';
+		usort(
+			$log,
+			function ( $a, $b ) use ( $orderby, $order ) {
+				$val_a = $a[ $orderby ] ?? '';
+				$val_b = $b[ $orderby ] ?? '';
 
-			if ( $orderby === 'ts' ) {
-				$val_a = strtotime( $val_a );
-				$val_b = strtotime( $val_b );
+				if ( $orderby === 'ts' ) {
+					$val_a = strtotime( $val_a );
+					$val_b = strtotime( $val_b );
+				}
+
+				$result = 0;
+				if ( $val_a < $val_b ) {
+					$result = -1;
+				} elseif ( $val_a > $val_b ) {
+					$result = 1;
+				}
+
+				return $order === 'desc' ? -$result : $result;
 			}
-
-			$result = 0;
-			if ( $val_a < $val_b ) {
-				$result = -1;
-			} elseif ( $val_a > $val_b ) {
-				$result = 1;
-			}
-
-			return $order === 'desc' ? -$result : $result;
-		} );
+		);
 
 		return $log;
 	}

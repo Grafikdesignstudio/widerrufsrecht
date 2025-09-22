@@ -31,7 +31,7 @@ class ProductMeta {
 
 		$tabs['withdrawal'] = array(
 			'label'    => 'Widerruf',
-			'target'   => 'withdrawal_product_data', 
+			'target'   => 'withdrawal_product_data',
 			'class'    => array(),
 			'priority' => 76,
 		);
@@ -41,15 +41,15 @@ class ProductMeta {
 
 	public function render_license_panel(): void {
 		global $post;
-		
+
 		if ( ! $post ) {
 			return;
 		}
 
 		$is_license_product = get_post_meta( $post->ID, '_wr_is_license_product', true );
-		$license_plan = get_post_meta( $post->ID, '_wr_license_plan', true );
-		$duration_months = get_post_meta( $post->ID, '_wr_license_duration_months', true );
-		$auto_renew = get_post_meta( $post->ID, '_wr_auto_renew', true );
+		$license_plan       = get_post_meta( $post->ID, '_wr_license_plan', true );
+		$duration_months    = get_post_meta( $post->ID, '_wr_license_duration_months', true );
+		$auto_renew         = get_post_meta( $post->ID, '_wr_auto_renew', true );
 
 		// Set defaults
 		if ( empty( $duration_months ) ) {
@@ -89,11 +89,11 @@ class ProductMeta {
 
 				woocommerce_wp_text_input(
 					array(
-						'id'          => '_wr_license_duration_months',
-						'label'       => 'Lizenz-Laufzeit (Monate)',
-						'description' => 'Anzahl der Monate, für die die Lizenz gültig ist.',
-						'type'        => 'number',
-						'value'       => $duration_months,
+						'id'                => '_wr_license_duration_months',
+						'label'             => 'Lizenz-Laufzeit (Monate)',
+						'description'       => 'Anzahl der Monate, für die die Lizenz gültig ist.',
+						'type'              => 'number',
+						'value'             => $duration_months,
 						'custom_attributes' => array(
 							'min'  => 1,
 							'step' => 1,
@@ -160,7 +160,7 @@ class ProductMeta {
 
 	public function render_withdrawal_panel(): void {
 		global $post;
-		
+
 		if ( ! $post ) {
 			return;
 		}
@@ -172,59 +172,59 @@ class ProductMeta {
 
 		// Comprehensive list of EU withdrawal exceptions
 		$eu_exceptions = array(
-			'custom_made' => array(
-				'label' => 'Nach Kundenspezifikation angefertigte Waren (Maßanfertigungen)',
-				'article' => 'Art. 16 lit. b / Art. 18 lit. c',
+			'custom_made'       => array(
+				'label'    => 'Nach Kundenspezifikation angefertigte Waren (Maßanfertigungen)',
+				'article'  => 'Art. 16 lit. b / Art. 18 lit. c',
 				'examples' => 'Sofa nach Maß, T-Shirt mit individuellem Aufdruck',
 			),
-			'perishable' => array(
-				'label' => 'Schnell verderbliche Waren',
-				'article' => 'Art. 16 lit. c / Art. 18 lit. b',
+			'perishable'        => array(
+				'label'    => 'Schnell verderbliche Waren',
+				'article'  => 'Art. 16 lit. c / Art. 18 lit. b',
 				'examples' => 'Frisches Obst, Fleisch, Milchprodukte',
 			),
-			'sealed_hygiene' => array(
-				'label' => 'Versiegelte Hygieneartikel',
-				'article' => 'Art. 16 lit. d / Art. 18 lit. d',
+			'sealed_hygiene'    => array(
+				'label'    => 'Versiegelte Hygieneartikel',
+				'article'  => 'Art. 16 lit. d / Art. 18 lit. d',
 				'examples' => 'Zahnbürste, Unterwäsche, Kosmetik (wenn entsiegelt)',
 			),
-			'sealed_media' => array(
-				'label' => 'Versiegelte Audio-/Video-/Software',
-				'article' => 'Art. 16 lit. g',
+			'sealed_media'      => array(
+				'label'    => 'Versiegelte Audio-/Video-/Software',
+				'article'  => 'Art. 16 lit. g',
 				'examples' => 'DVD, Blu-Ray, Computersoftware (wenn entsiegelt)',
 			),
-			'digital_content' => array(
-				'label' => 'Digitale Inhalte (sofortige Ausführung)',
-				'article' => 'Art. 18 lit. a',
+			'digital_content'   => array(
+				'label'    => 'Digitale Inhalte (sofortige Ausführung)',
+				'article'  => 'Art. 18 lit. a',
 				'examples' => 'E-Book, Download-Software, Streaming-Dienste',
 			),
 			'completed_service' => array(
-				'label' => 'Vollständig erbrachte Dienstleistungen',
-				'article' => 'Art. 16 lit. a / Art. 18 lit. e',
+				'label'    => 'Vollständig erbrachte Dienstleistungen',
+				'article'  => 'Art. 16 lit. a / Art. 18 lit. e',
 				'examples' => 'Handwerkerleistung, Online-Coaching, Reparaturservice',
 			),
-			'newspapers' => array(
-				'label' => 'Zeitungen / Zeitschriften',
-				'article' => 'Art. 16 lit. h / Art. 18 lit. f',
+			'newspapers'        => array(
+				'label'    => 'Zeitungen / Zeitschriften',
+				'article'  => 'Art. 16 lit. h / Art. 18 lit. f',
 				'examples' => 'Tageszeitung, Wochenmagazin',
 			),
-			'time_bound' => array(
-				'label' => 'Termingebundene Dienstleistungen',
-				'article' => 'Art. 16 lit. j',
+			'time_bound'        => array(
+				'label'    => 'Termingebundene Dienstleistungen',
+				'article'  => 'Art. 16 lit. j',
 				'examples' => 'Konzertticket, Flugreise, Hotelbuchung',
 			),
-			'mixed_goods' => array(
-				'label' => 'Nach Lieferung untrennbar vermischte Waren',
-				'article' => 'Art. 16 lit. e',
+			'mixed_goods'       => array(
+				'label'    => 'Nach Lieferung untrennbar vermischte Waren',
+				'article'  => 'Art. 16 lit. e',
 				'examples' => 'Heizöl im Tank, Dünger mit Erde vermischt',
 			),
-			'public_auction' => array(
-				'label' => 'Öffentliche Versteigerungen',
-				'article' => 'Art. 16 lit. i',
+			'public_auction'    => array(
+				'label'    => 'Öffentliche Versteigerungen',
+				'article'  => 'Art. 16 lit. i',
 				'examples' => 'Auktion vor Ort, Gerichtsvollzieher-Versteigerung',
 			),
-			'urgent_repair' => array(
-				'label' => 'Dringende Reparaturen / Wartungen',
-				'article' => 'Art. 16 lit. l',
+			'urgent_repair'     => array(
+				'label'    => 'Dringende Reparaturen / Wartungen',
+				'article'  => 'Art. 16 lit. l',
 				'examples' => 'Sanitär-Notdienst, Schlüsselnotdienst',
 			),
 		);
@@ -520,14 +520,14 @@ class ProductMeta {
 				
 				<div class="wr-card-body">
 					<div class="exception-items">
-						<?php foreach ( $eu_exceptions as $type => $exception ): ?>
+						<?php foreach ( $eu_exceptions as $type => $exception ) : ?>
 						<div class="exception-item <?php echo in_array( $type, $withdrawal_exceptions ) ? 'checked' : ''; ?>" data-type="<?php echo esc_attr( $type ); ?>">
 							<input type="checkbox" 
-								   class="exception-checkbox"
-								   name="_withdrawal_exceptions[]" 
-								   value="<?php echo esc_attr( $type ); ?>"
-								   id="exception_<?php echo esc_attr( $type ); ?>"
-								   <?php checked( in_array( $type, $withdrawal_exceptions ) ); ?> />
+									class="exception-checkbox"
+									name="_withdrawal_exceptions[]" 
+									value="<?php echo esc_attr( $type ); ?>"
+									id="exception_<?php echo esc_attr( $type ); ?>"
+									<?php checked( in_array( $type, $withdrawal_exceptions ) ); ?> />
 							<div class="exception-content">
 								<label for="exception_<?php echo esc_attr( $type ); ?>" class="exception-label">
 									<?php echo esc_html( $exception['label'] ); ?>
@@ -578,7 +578,7 @@ class ProductMeta {
 		}
 
 		$withdrawal_exceptions = array();
-		
+
 		// Define all valid exception types
 		$valid_exception_types = array(
 			'custom_made',
@@ -591,9 +591,9 @@ class ProductMeta {
 			'time_bound',
 			'mixed_goods',
 			'public_auction',
-			'urgent_repair'
+			'urgent_repair',
 		);
-		
+
 		if ( isset( $_POST['_withdrawal_exceptions'] ) && is_array( $_POST['_withdrawal_exceptions'] ) ) {
 			foreach ( $_POST['_withdrawal_exceptions'] as $exception ) {
 				$exception = sanitize_text_field( $exception );

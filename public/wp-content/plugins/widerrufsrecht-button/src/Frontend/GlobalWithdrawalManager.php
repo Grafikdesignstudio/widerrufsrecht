@@ -1,7 +1,7 @@
 <?php
 /**
  * Global Withdrawal Form Manager
- * 
+ *
  * Manages the dual availability system for withdrawal forms:
  * 1. Global accessibility for all customers (including guests)
  * 2. My Account integration for registered customers with auto-filled data
@@ -66,7 +66,7 @@ class GlobalWithdrawalManager {
 
 		if ( $page_id && ! is_wp_error( $page_id ) ) {
 			$this->update_page_option( $page_id );
-			
+
 			// Add meta to mark this as auto-created
 			update_post_meta( $page_id, '_widerruf_auto_created', true );
 		}
@@ -76,7 +76,7 @@ class GlobalWithdrawalManager {
 	 * Update the option with the new page ID
 	 */
 	private function update_page_option( int $page_id ): void {
-		$options = get_option( self::OPTION_NAME, array() );
+		$options                           = get_option( self::OPTION_NAME, array() );
 		$options['global_withdrawal_page'] = $page_id;
 		update_option( self::OPTION_NAME, $options );
 	}
@@ -126,9 +126,12 @@ class GlobalWithdrawalManager {
 	 */
 	public static function get_order_withdrawal_url( int $order_id ): string {
 		$my_account_url = wc_get_page_permalink( 'myaccount' );
-		return add_query_arg( array(
-			'order_id' => $order_id
-		), $my_account_url . 'withdrawal/' );
+		return add_query_arg(
+			array(
+				'order_id' => $order_id,
+			),
+			$my_account_url . 'withdrawal/'
+		);
 	}
 
 	/**
@@ -143,7 +146,7 @@ class GlobalWithdrawalManager {
 		// Check if we're on the global withdrawal page
 		$options = get_option( self::OPTION_NAME, array() );
 		$page_id = $options['global_withdrawal_page'] ?? 0;
-		
+
 		if ( $page_id > 0 && is_page( $page_id ) ) {
 			return true;
 		}
@@ -163,7 +166,7 @@ class GlobalWithdrawalManager {
 	public static function get_current_order_id(): int {
 		// Check URL parameter first (from order-specific link)
 		$order_id = absint( $_GET['order_id'] ?? 0 );
-		
+
 		// Verify user has access to this order
 		if ( $order_id > 0 && is_user_logged_in() ) {
 			$order = wc_get_order( $order_id );
